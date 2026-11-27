@@ -966,3 +966,38 @@ body { margin: 0; }
 .ukr-viewer__thumb:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 .ukr-viewer__thumb[aria-selected="true"] { border-color: var(--border-interactive); }
 .ukr-viewer__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Signals toolbar: Expand all · Filter · Sort ---------- */
+
+.ukr-link-btn { display: inline-flex; align-items: center; gap: var(--spacing-4); }
+.ukr-link-btn svg { width: 16px; height: 16px; }
+
+/* Open state: the trigger takes the interactive border, as in the design */
+.ukr .tds-filter-button--open > .tds-btn.tds-btn--secondary.tds-btn--sm,
+.ukr .tds-sort-button--open > .tds-btn.tds-btn--secondary.tds-btn--sm {
+  border-color: var(--border-interactive);
+  box-shadow: 0 0 0 1px var(--border-interactive);
+}
+
+/* DropdownPanel menu text matches the 14px body style used across the report */
+.tds-dropdown-panel--filter-menu .tds-action-list-item,
+.tds-dropdown-panel--sort-menu .tds-action-list-item { font-family: var(--font-family); }
+
+/* While filtering, show every matching signal — including rows folded behind "N More" */
+.ukr-filtering .ukr-sig-table tbody.ukr-extra[hidden] { display: table-row-group; }
+.ukr-filtering .ukr-group__body > .ukr-more { display: none; }
+
+.ukr-empty {
+  margin: 0;
+  padding: var(--spacing-24) var(--spacing-8);
+  font-size: var(--font-size-sm);
+  line-height: 22px;
+  color: var(--text-description);
+  text-align: center;
+}
+.ukr-empty[hidden] { display: none; }
+
+/* Result counters: amber = medium risk */
+.ukr-count--warn { background: var(--surface-intermediate); color: var(--text-intermediate); }
+.ukr-count--warn.ukr-count--outlined { border: 1px solid var(--border-intermediate); background: transparent; }
+.ukr-status--plain.ukr-status--warn svg { color: var(--icon-intermediate); }

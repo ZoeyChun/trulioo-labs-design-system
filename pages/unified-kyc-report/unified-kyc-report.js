@@ -68,7 +68,7 @@
         g.classList.toggle('is-open', anyClosed);
         g.querySelector('.ukr-group__head').setAttribute('aria-expanded', anyClosed ? 'true' : 'false');
       });
-      expandAll.textContent = anyClosed ? 'Collapse All' : 'Expand All';
+      expandAll.querySelector('[data-expand-label]').textContent = anyClosed ? 'Collapse All' : 'Expand All';
       return;
     }
 
@@ -79,8 +79,9 @@
       // Swap every document-specific block (images, summary, details, signals); client details are shared.
       var kind = docBtn.dataset.docSelect;
       document.querySelectorAll('#panel-document [data-doc]').forEach(function (el) { el.hidden = el.dataset.doc !== kind; });
-      var toggle = document.querySelector('#panel-document [data-expand-all]');
+      var toggle = document.querySelector('#panel-document [data-expand-label]');
       if (toggle) { toggle.textContent = 'Expand All'; }
+      if (window.ukrRefreshSignals) { window.ukrRefreshSignals(); }
       return;
     }
 
@@ -306,4 +307,148 @@
     else if (e.key === 'ArrowRight' && items.length > 1) { show((index + 1) % items.length); }
     else if (e.key === 'ArrowLeft' && items.length > 1) { show((index - 1 + items.length) % items.length); }
   });
+})();
+
+
+/* Signals toolbar — Filter and Sort built from the TDS FilterButton / SortButton / DropdownPanel.
+   dropdown-panel.js owns open, close and positioning; this wires what the menu items do. */
+(function () {
+  'use strict';
+
+  var DEFAULT_SORT = 'severity-desc';
+
+  function scopeOf(menu) { return menu.closest('.ukr-main'); }
+  function containers(scope) { return Array.prototype.slice.call(scope.querySelectorAll('.ukr-signals')); }
+  function labelOf(item) { return item.querySelector('.tds-action-list-item__label').textContent; }
+
+  function state(scope) {
+    if (!scope.__ukr) {
+      scope.__ukr = { filter: 'all' };
+      // Remember the source order so Clear can restore it.
+      containers(scope).forEach(function (c) {
+        Array.prototype.forEach.call(c.children, function (g, i) { g.dataset.i = i; });
+        c.querySelectorAll('tbody').forEach(function (tb) {
+          Array.prototype.forEach.call(tb.rows, function (r, i) { r.dataset.i = i; });
+        });
+      });
+      var empty = document.createElement('p');
+      empty.className = 'ukr-empty';
+      empty.hidden = true;
+      empty.textContent = 'No signals match this filter.';
+      scope.appendChild(empty);
+      scope.__ukr.empty = empty;
+    }
+    return scope.__ukr;
+  }
+
+  function refresh(scope) {
+    var st = state(scope), f = st.filter, any = false;
+    scope.classList.toggle('ukr-filtering', f !== 'all');
+    containers(scope).forEach(function (c) {
+      var live = !c.closest('[hidden]');
+      c.querySelectorAll('.ukr-group').forEach(function (g) {
+        var shown = 0;
+        g.querySelectorAll('tr[data-result]').forEach(function (r) {
+          var ok = f === 'all' || r.dataset.result === f;
+          r.hidden = !ok;
+          if (ok) { shown++; }
+        });
+        g.hidden = f !== 'all' && shown === 0;
+        if (f !== 'all' && shown > 0) {
+          g.classList.add('is-open');
+          g.querySelector('.ukr-group__head').setAttribute('aria-expanded', 'true');
+        }
+        if (!g.hidden && live) { any = true; }
+      });
+    });
+    st.empty.hidden = any;
+  }
+  window.ukrRefreshSignals = function () {
+    document.querySelectorAll('.ukr-main').forEach(function (s) { if (s.__ukr) { refresh(s); } });
+  };
+
+  function groupName(g) {
+    return Array.prototype.filter.call(g.querySelector('.ukr-group__head').childNodes, function (n) { return n.nodeType === 3; })
+      .map(function (n) { return n.textContent; }).join('').trim().toLowerCase();
+  }
+  function groupSeverity(g) {
+    return Array.prototype.reduce.call(g.querySelectorAll('tr[data-severity]'), function (m, r) { return Math.max(m, +r.dataset.severity); }, 0);
+  }
+  function rowName(r) { return (r.cells[0].querySelector('b') || r.cells[0]).textContent.trim().toLowerCase(); }
+  function bySource(a, b) { return (+a.dataset.i) - (+b.dataset.i); }
+
+  function sortScope(scope, mode) {
+    containers(scope).forEach(function (c) {
+      var groups = Array.prototype.filter.call(c.children, function (g) { return g.classList.contains('ukr-group'); });
+      groups.sort(function (a, b) {
+        if (mode === 'name') { return groupName(a).localeCompare(groupName(b)) || bySource(a, b); }
+        if (mode === 'severity-asc') { return (groupSeverity(a) - groupSeverity(b)) || bySource(a, b); }
+        if (mode === 'severity-desc') { return (groupSeverity(b) - groupSeverity(a)) || bySource(a, b); }
+        return bySource(a, b);
+      }).forEach(function (g) { c.appendChild(g); });
+      c.querySelectorAll('tbody').forEach(function (tb) {
+        Array.prototype.slice.call(tb.rows).sort(function (a, b) {
+          if (mode === 'name') { return rowName(a).localeCompare(rowName(b)) || bySource(a, b); }
+          if (mode === 'severity-asc') { return (+a.dataset.severity - +b.dataset.severity) || bySource(a, b); }
+          if (mode === 'severity-desc') { return (+b.dataset.severity - +a.dataset.severity) || bySource(a, b); }
+          return bySource(a, b);
+        }).forEach(function (r) { tb.appendChild(r); });
+      });
+    });
+  }
+
+  function check(items, value) {
+    items.forEach(function (it) {
+      var on = it.dataset.ukrFilter === value || it.dataset.ukrSort === value;
+      it.setAttribute('aria-checked', on ? 'true' : 'false');
+      it.classList.toggle('tds-action-list-item--selected', on);
+    });
+  }
+
+  document.querySelectorAll('[data-ukr-filter-menu]').forEach(function (menu) {
+    var scope = scopeOf(menu), items = Array.prototype.slice.call(menu.querySelectorAll('[data-ukr-filter]'));
+    var label = menu.querySelector('[data-ukr-filter-label]');
+    function set(value, text) {
+      state(scope).filter = value;
+      check(items, value);
+      menu.classList.toggle('tds-filter-button--selected', value !== 'all');
+      label.textContent = value === 'all' ? '' : text;
+      refresh(scope);
+    }
+    items.forEach(function (it) { it.addEventListener('click', function () { set(it.dataset.ukrFilter, labelOf(it)); }); });
+    menu.__ukrReset = function () { set('all', ''); };
+  });
+
+  document.querySelectorAll('[data-ukr-sort-menu]').forEach(function (menu) {
+    var scope = scopeOf(menu), items = Array.prototype.slice.call(menu.querySelectorAll('[data-ukr-sort]'));
+    var label = menu.querySelector('[data-ukr-sort-label]');
+    state(scope);
+    items.forEach(function (it) {
+      it.addEventListener('click', function () {
+        var v = it.dataset.ukrSort;
+        check(items, v);
+        menu.classList.toggle('tds-sort-button--selected', v !== DEFAULT_SORT);
+        label.textContent = labelOf(it);
+        sortScope(scope, v);
+      });
+    });
+    // The clear (x) button restores the source order and the default selection.
+    menu.__ukrReset = function () {
+      check(items, DEFAULT_SORT);
+      label.textContent = '';
+      sortScope(scope, 'original');
+    };
+  });
+
+  // dropdown-panel.js resets the button's own state, then fires these events on the menu.
+  document.addEventListener('tds-filter-clear', function (e) {
+    var m = e.target.closest('[data-ukr-filter-menu]');
+    if (m && m.__ukrReset) { m.__ukrReset(); }
+  });
+  document.addEventListener('tds-sort-clear', function (e) {
+    var m = e.target.closest('[data-ukr-sort-menu]');
+    if (m && m.__ukrReset) { m.__ukrReset(); }
+  });
+
+  if (window.TdsDropdownPanel) { window.TdsDropdownPanel.initMenus(document); }
 })();
