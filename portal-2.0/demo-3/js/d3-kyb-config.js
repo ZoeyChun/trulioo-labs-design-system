@@ -248,22 +248,11 @@
   /* ---- the manual search form: show the saved setup as one line + Edit ---- */
   var editing = false;
 
-  /* The level this account starts from: the saved configuration, else the one
-     the product marks Default. */
-  function defaultLevel() {
-    var saved = S.savedConfig();
-    if (saved) return saved.package;
-    var rec = S.packages.filter(function (p) { return p.recommended; })[0];
-    return rec ? rec.id : S.packages[0].id;
-  }
-
-  /* Whether what the form will run is still the default setup, level and
-     package both. Edited and left unsaved, it is applied, not default. */
+  /* The account has one default — one package of one level — and the package
+     component owns it. Edited and left unsaved, the form is applied, not default. */
   function onDefaults() {
-    var id = S.get().package;
-    if (id !== defaultLevel()) return false;
     var P = window.D3KybPackage;
-    return !P || P.subAccount(id) === P.subDefault(id);
+    return !P || P.onDefault();
   }
 
   /* The manual form starts with the default configuration (package + sub-account) already
@@ -296,7 +285,11 @@
     if (src === "reset" || src === "config") editing = false;
     syncSaved();
   });
-  document.addEventListener("d3-kyb:config-change", function () { editing = false; syncSaved(); });
+  document.addEventListener("d3-kyb:config-change", function () {
+    editing = false;
+    if (window.D3KybPackage) window.D3KybPackage.syncSaveBtn();
+    syncSaved();
+  });
 
   window.D3Config = { open: open };
   loadDraft();

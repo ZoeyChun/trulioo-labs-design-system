@@ -815,6 +815,16 @@
 
 .d3-kyb-defaultcfg__edit { display: flex; flex-direction: column; gap: var(--spacing-12, 12px); }
 .d3-kyb-defaultcfg__done { align-self: flex-end; }
+
+/* Save as default sits beside Done, so saving the default and closing the
+   editor read as the two separate acts they are. */
+.d3-kyb-defaultcfg__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-8, 8px);
+  flex-wrap: wrap;
+}
 .vb-prefill--saved .d3-kyb-defaultcfg__edit { display: none; }
 
 

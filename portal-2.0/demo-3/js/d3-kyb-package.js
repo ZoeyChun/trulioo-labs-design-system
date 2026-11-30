@@ -114,61 +114,75 @@
     );
   }
 
-  /* Sub-accounts: each package bills to one. One of them is that level's
-     default — kept in this browser; another can be picked for this verification
-     alone, or ticked to become the new default. */
+  /* Sub-accounts: each package bills to one. The account has a single default
+     package — one package of one level — so a level that does not own it shows
+     no Default tag at all. Kept in this browser. */
   var SUB_ACCOUNTS = {
     essentials: ["BusinessEssentials", "BusinessEssentials-Sandbox"],
     insights: ["BusinessInsights", "BusinessInsights-EU", "BusinessInsights-Sandbox"],
     complete: ["BusinessComplete", "BusinessComplete-Sandbox"]
   };
   var SUB_KEY = "d3-kyb-subaccount";
-  /* Picked for this verification, not saved as the default. */
+  /* Picked for this verification, not saved as the account default. */
   var chosen = {};
 
-  /* The package marked Default for a level: the saved one, else the first. */
-  function subDefault(pkgId) {
-    var list = SUB_ACCOUNTS[pkgId] || [];
+  /* The account default: { level, sub }. Unsaved, it is the level the product
+     marks Default (or the saved configuration's) and that level's first package. */
+  function accountDefault() {
     try {
-      var saved = JSON.parse(window.localStorage.getItem(SUB_KEY) || "{}");
-      if (saved[pkgId] && list.indexOf(saved[pkgId]) !== -1) return saved[pkgId];
+      var saved = JSON.parse(window.localStorage.getItem(SUB_KEY) || "null");
+      if (saved && SUB_ACCOUNTS[saved.level] && SUB_ACCOUNTS[saved.level].indexOf(saved.sub) !== -1) return saved;
     } catch (e) { /* storage blocked */ }
-    return list[0] || "";
+    var cfg = S.savedConfig();
+    var level = cfg ? cfg.package : (S.packages.filter(function (p) { return p.recommended; })[0] || S.packages[0]).id;
+    return { level: level, sub: (SUB_ACCOUNTS[level] || [])[0] || "" };
   }
 
-  /* What this verification runs on — the default until another is picked. */
+  /* Only the level that owns the account default has a default package. */
+  function subDefault(pkgId) {
+    var def = accountDefault();
+    return pkgId === def.level ? def.sub : "";
+  }
+
+  /* What this verification runs on. A level with no default starts on its first. */
   function subAccount(pkgId) {
     var list = SUB_ACCOUNTS[pkgId] || [];
     if (chosen[pkgId] && list.indexOf(chosen[pkgId]) !== -1) return chosen[pkgId];
-    return subDefault(pkgId);
+    return subDefault(pkgId) || list[0] || "";
   }
 
   function setSubAccount(pkgId, name) {
     chosen[pkgId] = name;
   }
 
-  /* "Save as default setting": this package becomes the level's default. */
-  function saveSubDefault(pkgId, name) {
-    try {
-      var saved = JSON.parse(window.localStorage.getItem(SUB_KEY) || "{}");
-      saved[pkgId] = name;
-      window.localStorage.setItem(SUB_KEY, JSON.stringify(saved));
-    } catch (e) { /* ignore */ }
-    chosen[pkgId] = name;
+  /* Is the form sitting on the account default, level and package both? */
+  function onDefault() {
+    var def = accountDefault();
+    var id = S.get().package;
+    return id === def.level && subAccount(id) === def.sub;
   }
 
-  /* Default is said of the package, not of the level: it is this product
-     type's default package. Picking any other one offers to save it. */
+  /* "Save as default" — this level and this package become the account's one
+     default, so whichever level held it before loses its tag. */
+  function saveDefault() {
+    var id = S.get().package;
+    try {
+      window.localStorage.setItem(SUB_KEY, JSON.stringify({ level: id, sub: subAccount(id) }));
+    } catch (e) { /* ignore */ }
+  }
+
   var DEFAULT_TAG = '<span class="tds-tag tds-tag--sm tds-tag--positive">Default</span>';
   var SUB_CARET =
     '<span class="tds-caret tds-caret--default" aria-hidden="true"><svg viewBox="0 0 8 11" fill="currentColor"><path d="M4 0l3.5 4h-7L4 0z"/><path d="M4 11L.5 7h7L4 11z"/></svg></span>';
 
+  /* The level's Package select. Default is said of the package, not of the
+     level: it marks the one package the account runs by default. */
   function subSelect(pkgId) {
     var list = SUB_ACCOUNTS[pkgId];
     if (!list) return "";
     var cur = subAccount(pkgId);
     var def = subDefault(pkgId);
-    var isDefault = cur === def;
+    var isDefault = cur !== "" && cur === def;
     return (
       '<span class="d3-kyb-pkgcards__sub"><span class="d3-kyb-pkgcards__sublabel">Package</span>' +
       '<span class="tds-select tds-select--interactive" data-menu-type="recommended" data-d3-kyb-sub>' +
@@ -183,16 +197,12 @@
           return (
             '<span class="tds-action-list-item' + (n === cur ? " tds-action-list-item--selected" : "") + '" role="option" data-value="' + esc(n) + '">' +
             '<span class="tds-action-list-item__label">' + esc(n) + "</span>" +
-            (n === def ? '<span class="tds-action-list-item__trailing-visual" aria-hidden="true">' + DEFAULT_TAG + "</span>" : "") +
+            (n !== "" && n === def ? '<span class="tds-action-list-item__trailing-visual" aria-hidden="true">' + DEFAULT_TAG + "</span>" : "") +
             "</span>"
           );
         })
         .join("") +
-      "</span></span></span>" +
-      '<label class="d3-kyb-pkgcards__savedefault" data-d3-kyb-sub-save' + (isDefault ? " hidden" : "") + ">" +
-      '<input type="checkbox" class="tds-checkbox" data-d3-kyb-sub-save-input>' +
-      '<span class="d3-kyb-pkgcards__savedefault-text">Save as default setting</span></label>' +
-      "</span>"
+      "</span></span></span></span>"
     );
   }
 
@@ -251,37 +261,39 @@
     });
   }
 
+  /* "Save as default" sits beside Done, and is spent once the form is on the
+     account default — nothing left to save. */
+  function syncSaveBtn() {
+    var done = onDefault();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-d3-kyb-save-default]"), function (btn) {
+      btn.setAttribute("aria-disabled", done ? "true" : "false");
+      btn.textContent = done ? "Saved as default" : "Save as default";
+    });
+  }
+
   document.addEventListener("tds-select:change", function (event) {
     var root = event.target.closest && event.target.closest("[data-d3-kyb-sub]");
     var item = event.detail && event.detail.item;
     if (!root || !item) return;
-    var id = S.get().package;
-    var name = item.getAttribute("data-value");
-    setSubAccount(id, name);
-    /* Anything but the default offers to be saved as the new one. The row is
-       toggled in place — re-rendering here would pull the select out from
-       under the menu that just closed. */
-    var save = root.parentNode && root.parentNode.querySelector("[data-d3-kyb-sub-save]");
-    if (save) {
-      var box = save.querySelector("[data-d3-kyb-sub-save-input]");
-      if (box) box.checked = false;
-      save.hidden = name === subDefault(id);
-    }
-    document.dispatchEvent(new CustomEvent("d3-kyb:subaccount-change"));
-  });
-
-  /* Ticking "Save as default setting" moves the Default tag onto this package. */
-  document.addEventListener("change", function (event) {
-    var box = event.target.closest && event.target.closest("[data-d3-kyb-sub-save-input]");
-    if (!box || !box.checked) return;
-    var id = S.get().package;
-    saveSubDefault(id, subAccount(id));
-    refresh();
+    /* The select's own DOM is left alone — re-rendering here would pull it out
+       from under the menu that just closed. */
+    setSubAccount(S.get().package, item.getAttribute("data-value"));
+    syncSaveBtn();
     document.dispatchEvent(new CustomEvent("d3-kyb:subaccount-change"));
   });
 
   document.addEventListener("click", function (event) {
-    if (event.target.closest && event.target.closest("[data-d3-kyb-sub], [data-d3-kyb-sub-save]")) return;
+    var btn = event.target.closest && event.target.closest("[data-d3-kyb-save-default]");
+    if (!btn || btn.getAttribute("aria-disabled") === "true") return;
+    saveDefault();
+    /* The Default tag moves — off whichever level held it before. */
+    refresh();
+    syncSaveBtn();
+    document.dispatchEvent(new CustomEvent("d3-kyb:subaccount-change"));
+  });
+
+  document.addEventListener("click", function (event) {
+    if (event.target.closest && event.target.closest("[data-d3-kyb-sub]")) return;
     var btn = event.target.closest && event.target.closest("[data-d3-kyb-pkg-pick]");
     if (!btn) return;
     event.preventDefault();
@@ -293,7 +305,10 @@
 
   document.addEventListener(S.EVENT, function (event) {
     var d = event.detail || {};
-    if (d.changed && d.changed.indexOf("package") !== -1) refresh();
+    if (d.changed && d.changed.indexOf("package") !== -1) {
+      refresh();
+      syncSaveBtn();
+    }
   });
 
   function mountAll() {
@@ -306,8 +321,11 @@
   window.D3KybPackage = {
     subAccount: function (id) { return subAccount(id || S.get().package); },
     subDefault: function (id) { return subDefault(id || S.get().package); },
+    onDefault: onDefault,
+    syncSaveBtn: syncSaveBtn,
     render: render,
     mountAll: mountAll,
     refresh: refresh
   };
+  syncSaveBtn();
 })();

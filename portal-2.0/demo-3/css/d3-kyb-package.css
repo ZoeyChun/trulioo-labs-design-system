@@ -218,28 +218,3 @@
 }
 
 .d3-kyb-pkgcards__sub .tds-select { width: 100%; }
-
-/* "Save as default setting" — shown only while the picked package is not the
-   level's default, so ticking it is the one way the default moves. */
-.d3-kyb-pkgcards__savedefault {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-8, 8px);
-  margin-top: var(--spacing-8, 8px);
-  cursor: pointer;
-}
-
-/* The browser's own margin on a checkbox adds 4px before and 3px after the
-   gap. The DS pairs box and label at a flat 8px, so clear it. */
-.d3-kyb-pkgcards__savedefault .tds-checkbox {
-  flex: 0 0 auto;
-  margin: 0;
-}
-
-.d3-kyb-pkgcards__savedefault[hidden] { display: none; }
-
-.d3-kyb-pkgcards__savedefault-text {
-  color: var(--text-default, #172d2d);
-  font-size: var(--font-size-sm, 14px);
-  line-height: var(--line-height-sm, 18px);
-}

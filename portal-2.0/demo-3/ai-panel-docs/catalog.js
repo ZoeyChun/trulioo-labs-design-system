@@ -613,7 +613,7 @@
       '<button type="button" class="tds-btn tds-btn--md tds-btn--secondary">Edit</button></div></div>';
   }
   var SAVEDLINE = savedLine("Default configuration", "Business Insights \u00b7 BusinessInsights");
-  var APPLIEDLINE = savedLine("Applied configuration", "Business Insights \u00b7 BusinessInsights-Sandbox");
+  var APPLIEDLINE = savedLine("Applied configuration", "Business Insights \u00b7 BusinessInsights-EU");
 
   var STEP_CHECK = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 0a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.707 7.293-5.5 5.5a1 1 0 0 1-1.414 0l-2.5-2.5a1 1 0 1 1 1.414-1.414L8.5 10.586l4.793-4.793a1 1 0 0 1 1.414 1.414z"/></svg>';
   var FIELD_CHEVRON = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="m4 6 4 4 4-4"/></svg>';
@@ -666,7 +666,11 @@
           '<span class="tds-radio-card__description">' + p.note + "</span>" +
           (on ? subSelect(sub || "BusinessInsights", !sub) : "") + "</span></span>";
       }).join("") + "</div></div>" +
-      '<button type="button" class="tds-btn tds-btn--md tds-btn--primary d3-kyb-defaultcfg__done">Done</button></div></div></div>';
+      '<div class="d3-kyb-defaultcfg__actions">' +
+      '<button type="button" class="tds-btn tds-btn--md tds-btn--secondary"' + (sub ? "" : ' aria-disabled="true"') + ">" +
+      (sub ? "Save as default" : "Saved as default") + "</button>" +
+      '<button type="button" class="tds-btn tds-btn--md tds-btn--primary">Done</button>' +
+      "</div></div></div></div>";
   }
 
   function subSelect(value, isDefault) {
@@ -676,11 +680,7 @@
       '<span class="tds-select__value">' + value + "</span>" +
       '<span class="tds-select__trailing-group">' +
       (isDefault ? '<span class="tds-tag tds-tag--sm tds-tag--positive tds-select__tag">Default</span>' : "") +
-      CARET + "</span></button></span>" +
-      (isDefault ? "" :
-        '<label class="d3-kyb-pkgcards__savedefault"><input type="checkbox" class="tds-checkbox" readonly>' +
-        '<span class="d3-kyb-pkgcards__savedefault-text">Save as default setting</span></label>') +
-      "</span>";
+      CARET + "</span></button></span></span>";
   }
 
   /* Business Finder: the button, and the candidate list it opens. */
@@ -1252,13 +1252,13 @@
         changes: ["The configuration sits above the fields as one line: the product and the package it bills to.",
                   "<strong>Edit</strong> opens the three levels as radio cards under <em>Select Verification Level</em>.",
                   "Only the selected card carries a <strong>Package</strong> select — the billing sub-account for that level.",
-                  "<em>Default</em> is tagged on the package, not on the level: it is that product type's default package.",
-                  "Picking any other package offers <strong>Save as default setting</strong> — ticking it moves the tag.",
+                  "<em>Default</em> is tagged on the package, not on the level — the account has one default package, so no other level carries the tag.",
+                  "Picking any other package arms <strong>Save as default</strong> beside <strong>Done</strong>; saving moves the tag, <strong>Done</strong> only closes the editor.",
                   "Left unsaved, the closed line reads <em>Applied configuration</em> instead of <em>Default configuration</em>."],
-        view: function () { return X.cap("Closed, on the defaults:") + X.sheet(SAVEDLINE) +
-          X.cap("Open, after Edit:") + X.sheet(levelCards("insights")) +
-          X.cap("Another package picked — offered as the new default:") +
-          X.sheet(levelCards("insights", "BusinessInsights-Sandbox")) +
+        view: function () { return X.cap("Closed, on the default:") + X.sheet(SAVEDLINE) +
+          X.cap("Open, after Edit — Save as default is spent:") + X.sheet(levelCards("insights")) +
+          X.cap("Another package picked — Save as default is armed:") +
+          X.sheet(levelCards("insights", "BusinessInsights-EU")) +
           X.cap("Closed again, edited but not saved as the default:") + X.sheet(APPLIEDLINE); } },
 
       { num: "4", title: "Optional fields", actor: "Action",
