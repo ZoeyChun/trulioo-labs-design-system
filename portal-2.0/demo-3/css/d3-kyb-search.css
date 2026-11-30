@@ -367,9 +367,14 @@
   display: none !important;
 }
 
-/* Keep typeahead / country menus from clipping inside the scrolling detail pane. */
-.d3-workspace[data-d3-kyb-surface="resume"] .d3-workspace__detail:has(.tds-combobox--open),
-.d3-workspace[data-d3-kyb-surface="resume"] .d3-workspace__detail:has(.tds-select--open) {
+/* Keep the typeahead from clipping inside the scrolling detail pane. This one
+   is the demo's own combobox, which draws its menu in place.
+
+   Select menus are deliberately NOT listed here. TdsDropdownPanel portals them
+   to <body> and positions them fixed, so they cannot be clipped — and dropping
+   overflow on an open select destroyed the pane's scroll position, snapping the
+   form back to the top the moment any select was opened. */
+.d3-workspace[data-d3-kyb-surface="resume"] .d3-workspace__detail:has(.tds-combobox--open) {
   overflow: visible;
 }
 

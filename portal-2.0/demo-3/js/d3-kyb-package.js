@@ -231,6 +231,33 @@
     );
   }
 
+  /* Picking a level reveals that card's Package select. The last card, Business
+     Complete, lands flush against the bottom of the scrolling form, leaving the
+     menu nowhere to open but back over the card. Scroll just enough to clear it. */
+  var MENU_ROOM = 148;
+
+  function scrollPort(el) {
+    var node = el.parentElement;
+    while (node && node !== document.documentElement) {
+      var o = window.getComputedStyle(node);
+      if (/auto|scroll|overlay/.test(o.overflow + o.overflowX + o.overflowY) && node.scrollHeight > node.clientHeight) return node;
+      node = node.parentElement;
+    }
+    return null;
+  }
+
+  function revealSub(host) {
+    var sub = host && host.querySelector(".d3-kyb-pkgcards__sub");
+    if (!sub) return;
+    var port = scrollPort(sub);
+    if (!port) return;
+    var over = sub.getBoundingClientRect().bottom + MENU_ROOM - port.getBoundingClientRect().bottom;
+    if (over <= 0) return;
+    var room = port.scrollHeight - port.clientHeight - port.scrollTop;
+    var by = Math.min(over, room);
+    if (by > 0) port.scrollBy({ top: by, behavior: "smooth" });
+  }
+
   function markup(el) {
     var v = el && el.getAttribute("data-variant");
     return v === "cards" ? cards() : v === "default" ? defaults() : segmented();
@@ -240,9 +267,16 @@
     if (window.TdsInteractiveSelect && el.querySelector("[data-d3-kyb-sub]")) window.TdsInteractiveSelect.init(el);
   }
 
+  /* While a select menu is open it lives in <body>, not in the select. Replacing
+     the markup under it would strand it there, floating over the page. */
+  function closeOpenMenus(el) {
+    if (el.querySelector(".tds-select--open") && window.TdsInteractiveSelect) window.TdsInteractiveSelect.closeAll();
+  }
+
   function render(el) {
     if (!el) return;
     el.classList.add("d3-kyb-pkg");
+    closeOpenMenus(el);
     el.innerHTML = markup(el);
     initSelects(el);
     if (mounted.indexOf(el) === -1) mounted.push(el);
@@ -255,6 +289,7 @@
     mounted.forEach(function (el) {
       var html = markup(el);
       if (el.innerHTML !== html) {
+        closeOpenMenus(el);
         el.innerHTML = html;
         initSelects(el);
       }
@@ -298,7 +333,10 @@
     if (!btn) return;
     event.preventDefault();
     var id = btn.getAttribute("data-d3-kyb-pkg-pick");
+    var host = btn.closest("[data-d3-kyb-pkg]");
     S.set({ package: id }, "ui");
+    /* The re-render above moved the Package select onto this card. */
+    if (host && host.getAttribute("data-variant") === "default") revealSub(host);
     /* Fires even when the choice did not change (picking the default). */
     document.dispatchEvent(new CustomEvent("d3-kyb:package-pick", { detail: { id: id } }));
   });
