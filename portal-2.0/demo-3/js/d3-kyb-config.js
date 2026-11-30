@@ -248,6 +248,24 @@
   /* ---- the manual search form: show the saved setup as one line + Edit ---- */
   var editing = false;
 
+  /* The level this account starts from: the saved configuration, else the one
+     the product marks Default. */
+  function defaultLevel() {
+    var saved = S.savedConfig();
+    if (saved) return saved.package;
+    var rec = S.packages.filter(function (p) { return p.recommended; })[0];
+    return rec ? rec.id : S.packages[0].id;
+  }
+
+  /* Whether what the form will run is still the default setup, level and
+     package both. Edited and left unsaved, it is applied, not default. */
+  function onDefaults() {
+    var id = S.get().package;
+    if (id !== defaultLevel()) return false;
+    var P = window.D3KybPackage;
+    return !P || P.subAccount(id) === P.subDefault(id);
+  }
+
   /* The manual form starts with the default configuration (package + sub-account) already
      chosen, as one line with Edit. Edit opens the choices; Done folds them back. */
   function syncSaved() {
@@ -257,9 +275,11 @@
     line.hidden = editing;
     prefill.classList.toggle("vb-prefill--saved", !editing);
     var text = line.querySelector("[data-d3-saved-text]");
+    var label = line.querySelector("[data-d3-saved-label]");
     var P = window.D3KybPackage;
     var id = S.get().package;
     if (text) text.textContent = S.package(id).name + (P ? " · " + P.subAccount(id) : "");
+    if (label) label.textContent = onDefaults() ? "Default configuration" : "Applied configuration";
   }
 
   document.addEventListener("click", function (event) {

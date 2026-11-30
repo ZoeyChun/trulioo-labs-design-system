@@ -605,9 +605,15 @@
       "</div>";
   }
 
-  var SAVEDLINE = '<div class="d3-kyb-defaultcfg"><div class="d3-kyb-savedline">' +
-    '<span class="d3-kyb-savedline__text"><b>Default configuration</b><span>Business Insights \u00b7 BusinessInsights</span></span>' +
-    '<button type="button" class="tds-btn tds-btn--md tds-btn--secondary">Edit</button></div></div>';
+  /* The line reads Default only while level and package are both the default;
+     edited and left unsaved, it reads Applied. */
+  function savedLine(label, value) {
+    return '<div class="d3-kyb-defaultcfg"><div class="d3-kyb-savedline">' +
+      '<span class="d3-kyb-savedline__text"><b>' + label + "</b><span>" + value + "</span></span>" +
+      '<button type="button" class="tds-btn tds-btn--md tds-btn--secondary">Edit</button></div></div>';
+  }
+  var SAVEDLINE = savedLine("Default configuration", "Business Insights \u00b7 BusinessInsights");
+  var APPLIEDLINE = savedLine("Applied configuration", "Business Insights \u00b7 BusinessInsights-Sandbox");
 
   var STEP_CHECK = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 0a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.707 7.293-5.5 5.5a1 1 0 0 1-1.414 0l-2.5-2.5a1 1 0 1 1 1.414-1.414L8.5 10.586l4.793-4.793a1 1 0 0 1 1.414 1.414z"/></svg>';
   var FIELD_CHEVRON = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="m4 6 4 4 4-4"/></svg>';
@@ -646,7 +652,7 @@
   }
 
   /* The three verification levels as the radio cards the manual form draws. */
-  function levelCards(current) {
+  function levelCards(current, sub) {
     return '<div class="vb-prefill dx-noanim"><div class="d3-kyb-defaultcfg"><div class="d3-kyb-defaultcfg__edit">' +
       '<p class="d3-kyb-defaultcfg__title">Default configuration</p>' +
       '<div class="d3-kyb-pkg"><div class="d3-kyb-addons__title">Select Verification Level</div>' +
@@ -656,20 +662,25 @@
         return '<span class="tds-radio-card' + (on ? " tds-radio-card--selected" : "") + '" role="radio" aria-checked="' + on + '">' +
           '<input type="radio" class="tds-radio"' + (on ? " checked" : "") + ' aria-hidden="true" readonly>' +
           '<span class="tds-radio-card__content">' +
-          '<span class="tds-radio-card__label-row"><span class="tds-radio-card__label">' + p.name + "</span>" +
-          (p.badge ? ' <span class="tds-tag tds-tag--sm tds-tag--positive">' + p.badge + "</span>" : "") + "</span>" +
+          '<span class="tds-radio-card__label-row"><span class="tds-radio-card__label">' + p.name + "</span></span>" +
           '<span class="tds-radio-card__description">' + p.note + "</span>" +
-          (on ? subSelect("BusinessInsights") : "") + "</span></span>";
+          (on ? subSelect(sub || "BusinessInsights", !sub) : "") + "</span></span>";
       }).join("") + "</div></div>" +
       '<button type="button" class="tds-btn tds-btn--md tds-btn--primary d3-kyb-defaultcfg__done">Done</button></div></div></div>';
   }
 
-  function subSelect(value) {
+  function subSelect(value, isDefault) {
     return '<span class="d3-kyb-pkgcards__sub"><span class="d3-kyb-pkgcards__sublabel">Package</span>' +
       '<span class="tds-select tds-select--interactive">' +
       '<button type="button" class="tds-select__trigger tds-select__trigger--md" aria-haspopup="listbox" aria-expanded="false">' +
       '<span class="tds-select__value">' + value + "</span>" +
-      '<span class="tds-select__trailing-group">' + CARET + "</span></button></span></span>";
+      '<span class="tds-select__trailing-group">' +
+      (isDefault ? '<span class="tds-tag tds-tag--sm tds-tag--positive tds-select__tag">Default</span>' : "") +
+      CARET + "</span></button></span>" +
+      (isDefault ? "" :
+        '<label class="d3-kyb-pkgcards__savedefault"><input type="checkbox" class="tds-checkbox" readonly>' +
+        '<span class="d3-kyb-pkgcards__savedefault-text">Save as default setting</span></label>') +
+      "</span>";
   }
 
   /* Business Finder: the button, and the candidate list it opens. */
@@ -1241,9 +1252,14 @@
         changes: ["The configuration sits above the fields as one line: the product and the package it bills to.",
                   "<strong>Edit</strong> opens the three levels as radio cards under <em>Select Verification Level</em>.",
                   "Only the selected card carries a <strong>Package</strong> select — the billing sub-account for that level.",
-                  "Business Insights is tagged <em>Default</em>; <strong>Done</strong> closes the editor back to the one-line summary."],
-        view: function () { return X.cap("Closed, as one line:") + X.sheet(SAVEDLINE) +
-          X.cap("Open, after Edit:") + X.sheet(levelCards("insights")); } },
+                  "<em>Default</em> is tagged on the package, not on the level: it is that product type's default package.",
+                  "Picking any other package offers <strong>Save as default setting</strong> — ticking it moves the tag.",
+                  "Left unsaved, the closed line reads <em>Applied configuration</em> instead of <em>Default configuration</em>."],
+        view: function () { return X.cap("Closed, on the defaults:") + X.sheet(SAVEDLINE) +
+          X.cap("Open, after Edit:") + X.sheet(levelCards("insights")) +
+          X.cap("Another package picked — offered as the new default:") +
+          X.sheet(levelCards("insights", "BusinessInsights-Sandbox")) +
+          X.cap("Closed again, edited but not saved as the default:") + X.sheet(APPLIEDLINE); } },
 
       { num: "4", title: "Optional fields", actor: "Action",
         trigger: "opens the <strong>View all fields</strong> accordion",

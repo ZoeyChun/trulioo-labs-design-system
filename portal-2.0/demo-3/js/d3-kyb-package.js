@@ -114,15 +114,20 @@
     );
   }
 
-  /* Sub-accounts: each package bills to one; the first is the default. Kept in this browser. */
+  /* Sub-accounts: each package bills to one. One of them is that level's
+     default — kept in this browser; another can be picked for this verification
+     alone, or ticked to become the new default. */
   var SUB_ACCOUNTS = {
     essentials: ["BusinessEssentials", "BusinessEssentials-Sandbox"],
     insights: ["BusinessInsights", "BusinessInsights-EU", "BusinessInsights-Sandbox"],
     complete: ["BusinessComplete", "BusinessComplete-Sandbox"]
   };
   var SUB_KEY = "d3-kyb-subaccount";
+  /* Picked for this verification, not saved as the default. */
+  var chosen = {};
 
-  function subAccount(pkgId) {
+  /* The package marked Default for a level: the saved one, else the first. */
+  function subDefault(pkgId) {
     var list = SUB_ACCOUNTS[pkgId] || [];
     try {
       var saved = JSON.parse(window.localStorage.getItem(SUB_KEY) || "{}");
@@ -131,16 +136,68 @@
     return list[0] || "";
   }
 
+  /* What this verification runs on — the default until another is picked. */
+  function subAccount(pkgId) {
+    var list = SUB_ACCOUNTS[pkgId] || [];
+    if (chosen[pkgId] && list.indexOf(chosen[pkgId]) !== -1) return chosen[pkgId];
+    return subDefault(pkgId);
+  }
+
   function setSubAccount(pkgId, name) {
+    chosen[pkgId] = name;
+  }
+
+  /* "Save as default setting": this package becomes the level's default. */
+  function saveSubDefault(pkgId, name) {
     try {
       var saved = JSON.parse(window.localStorage.getItem(SUB_KEY) || "{}");
       saved[pkgId] = name;
       window.localStorage.setItem(SUB_KEY, JSON.stringify(saved));
     } catch (e) { /* ignore */ }
+    chosen[pkgId] = name;
+  }
+
+  /* Default is said of the package, not of the level: it is this product
+     type's default package. Picking any other one offers to save it. */
+  var DEFAULT_TAG = '<span class="tds-tag tds-tag--sm tds-tag--positive">Default</span>';
+  var SUB_CARET =
+    '<span class="tds-caret tds-caret--default" aria-hidden="true"><svg viewBox="0 0 8 11" fill="currentColor"><path d="M4 0l3.5 4h-7L4 0z"/><path d="M4 11L.5 7h7L4 11z"/></svg></span>';
+
+  function subSelect(pkgId) {
+    var list = SUB_ACCOUNTS[pkgId];
+    if (!list) return "";
+    var cur = subAccount(pkgId);
+    var def = subDefault(pkgId);
+    var isDefault = cur === def;
+    return (
+      '<span class="d3-kyb-pkgcards__sub"><span class="d3-kyb-pkgcards__sublabel">Package</span>' +
+      '<span class="tds-select tds-select--interactive" data-menu-type="recommended" data-d3-kyb-sub>' +
+      '<button type="button" class="tds-select__trigger tds-select__trigger--md" aria-haspopup="listbox" aria-expanded="false" aria-label="Package, ' + esc(cur) + (isDefault ? " (default)" : "") + '">' +
+      '<span class="tds-select__value">' + esc(cur) + "</span>" +
+      '<span class="tds-select__trailing-group">' +
+      (isDefault ? '<span class="tds-tag tds-tag--sm tds-tag--positive tds-select__tag" aria-hidden="true">Default</span>' : "") +
+      SUB_CARET + "</span></button>" +
+      '<span class="tds-select__menu" role="listbox" aria-label="Package" hidden><span class="tds-dropdown-panel">' +
+      list
+        .map(function (n) {
+          return (
+            '<span class="tds-action-list-item' + (n === cur ? " tds-action-list-item--selected" : "") + '" role="option" data-value="' + esc(n) + '">' +
+            '<span class="tds-action-list-item__label">' + esc(n) + "</span>" +
+            (n === def ? '<span class="tds-action-list-item__trailing-visual" aria-hidden="true">' + DEFAULT_TAG + "</span>" : "") +
+            "</span>"
+          );
+        })
+        .join("") +
+      "</span></span></span>" +
+      '<label class="d3-kyb-pkgcards__savedefault" data-d3-kyb-sub-save' + (isDefault ? " hidden" : "") + ">" +
+      '<input type="checkbox" class="tds-checkbox" data-d3-kyb-sub-save-input>' +
+      '<span class="d3-kyb-pkgcards__savedefault-text">Save as default setting</span></label>' +
+      "</span>"
+    );
   }
 
   /* Default configuration on the manual form: the three packages as TDS radio
-     cards; the chosen one carries its Sub-account select. */
+     cards; the chosen one carries its Package select. */
   function defaults() {
     var current = S.get().package;
     return (
@@ -149,31 +206,13 @@
       S.packages
         .map(function (p) {
           var on = p.id === current;
-          var sub = "";
-          if (on && SUB_ACCOUNTS[p.id]) {
-            var cur = subAccount(p.id);
-            sub =
-              '<span class="d3-kyb-pkgcards__sub"><span class="d3-kyb-pkgcards__sublabel">Package</span>' +
-              '<span class="tds-select tds-select--interactive" data-d3-kyb-sub>' +
-              '<button type="button" class="tds-select__trigger tds-select__trigger--md" aria-haspopup="listbox" aria-expanded="false" aria-label="Package, ' + esc(cur) + '">' +
-              '<span class="tds-select__value">' + esc(cur) + "</span>" +
-              '<span class="tds-select__trailing-group"><span class="tds-caret tds-caret--default" aria-hidden="true"><svg viewBox="0 0 8 11" fill="currentColor"><path d="M4 0l3.5 4h-7L4 0z"/><path d="M4 11L.5 7h7L4 11z"/></svg></span></span></button>' +
-              '<span class="tds-select__menu" role="listbox" aria-label="Package" hidden><span class="tds-dropdown-panel">' +
-              SUB_ACCOUNTS[p.id]
-                .map(function (n) {
-                  return '<span class="tds-action-list-item' + (n === cur ? " tds-action-list-item--selected" : "") + '" role="option" data-value="' + esc(n) + '"><span class="tds-action-list-item__label">' + esc(n) + "</span></span>";
-                })
-                .join("") +
-              "</span></span></span></span>";
-          }
           return (
             '<span class="tds-radio-card' + (on ? " tds-radio-card--selected" : "") + '" role="radio" tabindex="0" aria-checked="' + (on ? "true" : "false") + '" data-d3-kyb-pkg-pick="' + p.id + '">' +
             '<input type="radio" class="tds-radio" name="d3-kyb-pkg-default" tabindex="-1"' + (on ? " checked" : "") + ' aria-hidden="true">' +
             '<span class="tds-radio-card__content">' +
-            '<span class="tds-radio-card__label-row"><span class="tds-radio-card__label">' + esc(p.name) + "</span>" +
-            (p.recommended ? ' <span class="tds-tag tds-tag--sm tds-tag--positive">Default</span>' : "") + "</span>" +
+            '<span class="tds-radio-card__label-row"><span class="tds-radio-card__label">' + esc(p.name) + "</span></span>" +
             '<span class="tds-radio-card__description">' + esc(S.levelNote(p.id)) + "</span>" +
-            sub +
+            (on ? subSelect(p.id) : "") +
             "</span></span>"
           );
         })
@@ -216,12 +255,33 @@
     var root = event.target.closest && event.target.closest("[data-d3-kyb-sub]");
     var item = event.detail && event.detail.item;
     if (!root || !item) return;
-    setSubAccount(S.get().package, item.getAttribute("data-value"));
+    var id = S.get().package;
+    var name = item.getAttribute("data-value");
+    setSubAccount(id, name);
+    /* Anything but the default offers to be saved as the new one. The row is
+       toggled in place — re-rendering here would pull the select out from
+       under the menu that just closed. */
+    var save = root.parentNode && root.parentNode.querySelector("[data-d3-kyb-sub-save]");
+    if (save) {
+      var box = save.querySelector("[data-d3-kyb-sub-save-input]");
+      if (box) box.checked = false;
+      save.hidden = name === subDefault(id);
+    }
+    document.dispatchEvent(new CustomEvent("d3-kyb:subaccount-change"));
+  });
+
+  /* Ticking "Save as default setting" moves the Default tag onto this package. */
+  document.addEventListener("change", function (event) {
+    var box = event.target.closest && event.target.closest("[data-d3-kyb-sub-save-input]");
+    if (!box || !box.checked) return;
+    var id = S.get().package;
+    saveSubDefault(id, subAccount(id));
+    refresh();
     document.dispatchEvent(new CustomEvent("d3-kyb:subaccount-change"));
   });
 
   document.addEventListener("click", function (event) {
-    if (event.target.closest && event.target.closest("[data-d3-kyb-sub]")) return;
+    if (event.target.closest && event.target.closest("[data-d3-kyb-sub], [data-d3-kyb-sub-save]")) return;
     var btn = event.target.closest && event.target.closest("[data-d3-kyb-pkg-pick]");
     if (!btn) return;
     event.preventDefault();
@@ -243,5 +303,11 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountAll);
   else mountAll();
 
-  window.D3KybPackage = { subAccount: function (id) { return subAccount(id || S.get().package); }, render: render, mountAll: mountAll, refresh: refresh };
+  window.D3KybPackage = {
+    subAccount: function (id) { return subAccount(id || S.get().package); },
+    subDefault: function (id) { return subDefault(id || S.get().package); },
+    render: render,
+    mountAll: mountAll,
+    refresh: refresh
+  };
 })();
