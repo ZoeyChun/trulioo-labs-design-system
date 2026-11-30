@@ -807,6 +807,9 @@
 
 .d3-kyb-defaultcfg__title {
   margin: 0;
+  /* The hero above centres its text and this inherits it. The folded line says
+     the same words, so a centred title made Edit look like it moved them. */
+  text-align: left;
   color: var(--text-default, #172d2d);
   font-size: var(--font-size-sm, 14px);
   font-weight: 600;
