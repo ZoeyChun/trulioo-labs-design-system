@@ -236,7 +236,16 @@
     var card = btn.closest('.ukr-img-card');
     items = [];
     var start = 0;
-    if (card) {
+    if (btn.hasAttribute('data-viewer-faces')) {
+      // "+N more" on the matched-faces grid: slideshow of every matched face.
+      var faces = btn.parentElement.querySelectorAll('.ukr-face:not(.ukr-face--more) img');
+      var srcs = Array.prototype.map.call(faces, function (f) { return f.getAttribute('src'); })
+        .concat((btn.dataset.viewerExtra || '').split(',').filter(Boolean));
+      srcs.forEach(function (s, n) {
+        items.push({ title: 'Matched face ' + (n + 1), src: s, alt: 'Matched face ' + (n + 1) });
+      });
+      start = Math.min(faces.length, items.length - 1);
+    } else if (card) {
       var cards = card.parentElement.querySelectorAll(':scope > .ukr-img-card');
       Array.prototype.forEach.call(cards, function (c, n) {
         var im = c.querySelector('img');

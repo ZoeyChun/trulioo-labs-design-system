@@ -690,7 +690,12 @@
   background: var(--surface-neutral-01);
   font-size: var(--font-size-sm);
   color: var(--text-description);
+  font-family: inherit;
+  cursor: pointer;
+  padding: 0;
 }
+.ukr-face--more:hover { background: var(--surface-neutral-02); color: var(--text-default); }
+.ukr-face--more:focus-visible { outline: 2px solid var(--interactive-default); outline-offset: 2px; }
 
 .ukr-thumb {
   position: relative;
