@@ -1023,3 +1023,190 @@ body { margin: 0; }
 .ukr-count--warn { background: var(--surface-intermediate); color: var(--text-intermediate); }
 .ukr-count--warn.ukr-count--outlined { border: 1px solid var(--border-intermediate); background: transparent; }
 .ukr-status--plain.ukr-status--warn svg, .ukr-status--plain.ukr-status--warn i { color: var(--icon-intermediate); }
+
+
+/* ============================================================
+   Report states — loading (skeleton) · review · not verified ·
+   no data · error. One attribute pair on <main class="ukr-page">:
+
+     data-variant  verified | review | not-verified | no-data | error
+     data-state    loading  | ready  | empty        | error
+
+   The page chrome (title, tabs, actions) never moves between states;
+   only the panel bodies swap. Shimmer matches the KYB report's skeleton.
+   ============================================================ */
+
+.ukr-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Tweaks dropdown (next to the verdict tag) ---- */
+
+.ukr-tweaks { position: relative; display: inline-flex; margin-left: var(--spacing-8); }
+.ukr-tweaks .tds-btn { gap: var(--spacing-4); }
+.ukr-tweaks__key { color: var(--text-caption); font-weight: var(--font-weight-regular); }
+.ukr-tweaks__value { color: var(--text-default); }
+.ukr-tweaks .tds-btn__trailing-icon { color: var(--icon-faint); }
+
+/* ---- Review / Not verified (Figma 117:124393, 117:125202) ---- */
+
+.ukr-hero__verdict--review { background: linear-gradient(180deg, var(--surface-intermediate), #fbe3a8); }
+.ukr-hero__verdict--negative { background: linear-gradient(180deg, var(--surface-negative), #ffd2d2); }
+.ukr-hero__verdict--review .ukr-hero__verdict-title { color: var(--text-intermediate); }
+.ukr-hero__verdict--negative .ukr-hero__verdict-title { color: var(--text-negative); }
+
+/* Review shows the submitted document, not a face — no grey multiply */
+.ukr-portrait--doc { mix-blend-mode: normal; object-position: 50% 50%; }
+
+/* ---- Which body shows ---- */
+
+.ukr-state { display: none; }
+.ukr-bone.ukr-head__bone { display: none; }
+
+.ukr-page[data-state="loading"] .ukr-panel > :not(.ukr-state) { display: none !important; }
+
+.ukr-page[data-state="loading"] .ukr-state--loading { display: flex; flex-direction: column; gap: var(--spacing-24); }
+
+/* With no verdict to show, the tag steps aside; while loading, a bone holds its place */
+.ukr-page[data-state="loading"] [data-ukr-tag],
+.ukr-page[data-state="empty"] [data-ukr-tag],
+.ukr-page[data-state="error"] [data-ukr-tag] { display: none; }
+.ukr-page[data-state="loading"] .ukr-head__bone { display: block; }
+
+/* ---- Skeleton bones ---- */
+
+.ukr-bone {
+  display: block;
+  max-width: 100%;
+  height: 12px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, #e8ece9 0%, #f4f6f4 45%, #e8ece9 90%);
+  background-size: 200% 100%;
+  animation: ukr-skel 1.2s ease-in-out infinite;
+}
+.ukr-bone--pill { border-radius: var(--radius-full); }
+.ukr-bone--circle { width: 16px; height: 16px; border-radius: var(--radius-full); flex-shrink: 0; }
+.ukr-bone--fill { width: 100%; height: 100%; border-radius: var(--radius-md); }
+.ukr-head__bone { width: 72px; height: 24px; }
+
+@keyframes ukr-skel {
+  0%   { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ukr-bone { animation: none; background: #e8ece9; }
+}
+
+/* ---- Skeleton layouts — same geometry as the loaded panels ---- */
+
+.ukr-sk-verdict {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-section);
+  background: var(--surface-neutral-02);
+}
+.ukr-sk-photo { width: 225px; flex-shrink: 0; min-height: 286px; padding: 8px; border-radius: var(--radius-xl); background: var(--surface-neutral-01); }
+.ukr-sk-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--spacing-16);
+  padding: var(--spacing-16);
+  border-radius: var(--radius-xl);
+  background: var(--surface-neutral-01);
+}
+.ukr-sk-reason { display: flex; align-items: center; gap: var(--spacing-12); padding: var(--spacing-12) 0; }
+.ukr-sk-reason + .ukr-sk-reason { border-top: 1px solid var(--border-subtle); }
+.ukr-sk-rows { display: flex; flex-direction: column; gap: var(--spacing-16); }
+.ukr-sk-row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-12); min-height: 22px; }
+.ukr-sk-ev { display: flex; flex-direction: column; gap: var(--spacing-16); padding: var(--spacing-16); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); background: var(--surface-neutral-01); }
+.ukr-sk-ev .ukr-bone--icon { width: 56px; height: 56px; border-radius: var(--radius-lg); margin-bottom: var(--spacing-16); }
+.ukr-sk-ev__text { display: flex; flex-direction: column; gap: var(--spacing-8); }
+.ukr-sk-table .ukr-sk-row { padding: var(--spacing-12) 0; border-top: 1px solid var(--border-subtle); min-height: 46px; }
+.ukr-sk-table .ukr-sk-row:first-of-type { border-top: 0; }
+.ukr-sk-group { display: flex; flex-direction: column; gap: var(--spacing-16); padding: var(--spacing-8) 0; }
+.ukr-sk-group + .ukr-sk-group { border-top: 1px solid var(--border-subtle); padding-top: var(--spacing-16); }
+
+/* ---- No data and error: the page keeps its containers; only their content is swapped ---- */
+
+/* Neither state is the reader's to fix, so neither gets an icon, a colour or an action. Only the words differ.
+   The dashed box sits inside each container, under that container's own title. */
+.ukr-hollow {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-4);
+  min-height: 120px;
+  padding: var(--spacing-24) var(--spacing-16);
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+.ukr-hollow--block { min-height: 220px; }
+.ukr-page[data-state="empty"] .ukr-hollow--empty,
+.ukr-page[data-state="error"] .ukr-hollow--error { display: flex; }
+
+/* Containers keep their title; everything else inside them gives way to the box */
+.ukr-page[data-state="empty"] .ukr-hollow-host > :not(.ukr-card__title):not(.ukr-h2):not(.ukr-hollow),
+.ukr-page[data-state="error"] .ukr-hollow-host > :not(.ukr-card__title):not(.ukr-h2):not(.ukr-hollow),
+.ukr-page[data-state="empty"] .ukr-main :is(.ukr-signals, .ukr-table, .ukr-indicators, .ukr-banner, .ukr-warn, .ukr-toolbar, .ukr-legend),
+.ukr-page[data-state="error"] .ukr-main :is(.ukr-signals, .ukr-table, .ukr-indicators, .ukr-banner, .ukr-warn, .ukr-toolbar, .ukr-legend),
+.ukr-page[data-state="empty"] .ukr-evidence,
+.ukr-page[data-state="error"] .ukr-evidence,
+.ukr-page[data-state="empty"] .ukr-card--collapsible .ukr-card__body,
+.ukr-page[data-state="error"] .ukr-card--collapsible .ukr-card__body { display: none !important; }
+
+/* Overview hero: the verdict container turns neutral grey and carries the headline */
+.ukr-hero__verdict--neutral { background: var(--surface-neutral-02); }
+.ukr-hero__verdict--neutral .ukr-hero__verdict-title { color: var(--text-description); }
+.ukr-hero__note { display: none; margin: 0; font-size: var(--font-size-sm); line-height: 22px; color: var(--text-caption); }
+.ukr-page[data-state="empty"] .ukr-hero__note,
+.ukr-page[data-state="error"] .ukr-hero__note { display: block; }
+.ukr-page[data-state="empty"] .ukr-hero__photo,
+.ukr-page[data-state="error"] .ukr-hero__photo,
+.ukr-page[data-state="empty"] .ukr-reasons,
+.ukr-page[data-state="error"] .ukr-reasons { display: none; }
+
+/* The side cards keep their labels; their values step aside for a dash */
+.ukr-page[data-state="empty"] .ukr-meta dd,
+.ukr-page[data-state="error"] .ukr-meta dd { font-size: 0; }
+.ukr-page[data-state="empty"] .ukr-meta dd::after,
+.ukr-page[data-state="error"] .ukr-meta dd::after { content: "—"; font-size: var(--font-size-sm); color: var(--text-caption); }
+.ukr-page[data-state="empty"] .ukr-risk-card__row,
+.ukr-page[data-state="error"] .ukr-risk-card__row { display: none; }
+.ukr-page[data-state="empty"] .ukr-risk-card::after,
+.ukr-page[data-state="error"] .ukr-risk-card::after { content: "—"; font-size: var(--font-size-md); line-height: 20px; color: var(--text-caption); }
+
+/* Overview hero: the right-hand cards stretch to the verdict card's height */
+.ukr-hero__aside { align-self: stretch; }
+.ukr-hero__aside > .ukr-card:first-child { flex: 1; display: flex; flex-direction: column; }
+.ukr-hero__aside > .ukr-card:first-child .ukr-meta { flex: 1; justify-content: space-between; }
+
+.ukr-state__title { margin: 0; font-size: var(--font-size-md); line-height: 24px; font-weight: var(--font-weight-medium); color: var(--text-description); }
+.ukr-state__note { margin: 0; max-width: 44ch; font-size: var(--font-size-sm); line-height: 22px; color: var(--text-caption); }
+
+.ukr-sk { display: flex; flex-direction: column; gap: var(--spacing-24); width: 100%; }
+.ukr-sk .ukr-main { display: block; align-self: stretch; min-width: 0; }
+.ukr-sk .ukr-main > .ukr-card { width: 100%; }
+.ukr-page[data-state="empty"] .ukr-meta dd,
+.ukr-page[data-state="error"] .ukr-meta dd { justify-content: flex-start; }
+.ukr-page[data-state="empty"] .ukr-meta dd > button,
+.ukr-page[data-state="error"] .ukr-meta dd > button { display: none; }
+.ukr-page[data-state="empty"] .ukr-main .ukr-more,
+.ukr-page[data-state="error"] .ukr-main .ukr-more { display: none; }

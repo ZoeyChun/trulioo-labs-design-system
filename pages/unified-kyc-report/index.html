@@ -107,12 +107,19 @@
   </nav>
 
   <!-- ===================== Page ===================== -->
-  <main class="ukr-page">
+  <main class="ukr-page" data-state="loading" data-variant="verified" aria-busy="true">
+
+    <p class="ukr-visually-hidden" role="status" data-ukr-live></p>
 
     <header class="ukr-head">
       <div class="ukr-head__title">
         <h1>Jane Doe</h1>
-        <span class="tds-tag tds-tag--md tds-tag--positive">Verified</span>
+        <span class="tds-tag tds-tag--md tds-tag--positive" data-ukr-tag>Verified</span>
+        <span class="ukr-bone ukr-bone--pill ukr-head__bone" aria-hidden="true"></span>
+        <div class="tds-button-menu ukr-tweaks" data-dropdown-align="start" data-ukr-tweaks>
+          <button type="button" class="tds-btn tds-btn--secondary tds-btn--sm" aria-haspopup="menu" aria-expanded="false" aria-label="Tweaks: report variant"><span class="ukr-tweaks__key">Tweaks</span><span class="ukr-tweaks__value" data-ukr-tweaks-label>Verified</span><span class="tds-btn__trailing-icon" aria-hidden="true"><svg width="12" height="12"><use href="#i-caret"/></svg></span></button>
+          <div class="tds-dropdown-panel ukr-menu" role="menu" hidden><button type="button" class="tds-action-list-item tds-action-list-item--selected" role="menuitemradio" aria-checked="true" data-ukr-variant="verified"><span class="tds-action-list-item__label">Verified</span><span class="tds-action-list-item__check" aria-hidden="true"><i class="fa-solid fa-check"></i></span></button><button type="button" class="tds-action-list-item" role="menuitemradio" aria-checked="false" data-ukr-variant="review"><span class="tds-action-list-item__label">Review</span><span class="tds-action-list-item__check" aria-hidden="true"><i class="fa-solid fa-check"></i></span></button><button type="button" class="tds-action-list-item" role="menuitemradio" aria-checked="false" data-ukr-variant="not-verified"><span class="tds-action-list-item__label">Not Verified</span><span class="tds-action-list-item__check" aria-hidden="true"><i class="fa-solid fa-check"></i></span></button><button type="button" class="tds-action-list-item" role="menuitemradio" aria-checked="false" data-ukr-variant="no-data"><span class="tds-action-list-item__label">No data</span><span class="tds-action-list-item__check" aria-hidden="true"><i class="fa-solid fa-check"></i></span></button><button type="button" class="tds-action-list-item" role="menuitemradio" aria-checked="false" data-ukr-variant="error"><span class="tds-action-list-item__label">Error</span><span class="tds-action-list-item__check" aria-hidden="true"><i class="fa-solid fa-check"></i></span></button></div>
+        </div>
       </div>
       <div class="ukr-head__actions">
         <button type="button" class="tds-btn tds-btn--secondary tds-btn--sm" data-dialog-open="ukr-raw-dialog">
@@ -141,15 +148,15 @@
     <!-- ============ Overview (92:94180) ============ -->
     <section class="ukr-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
       <div class="ukr-hero">
-        <div class="ukr-hero__verdict">
+        <div class="ukr-hero__verdict" data-ukr-hero>
           <div class="ukr-hero__photo">
-            <div class="ukr-hero__photo-frame">
-              <img class="ukr-portrait ukr-portrait--grey" src="assets/face-portrait.png" alt="Captured selfie of Jane Doe">
+            <div class="ukr-hero__photo-frame" data-ukr-photo-frame>
+              <img class="ukr-portrait ukr-portrait--grey" src="assets/face-portrait.png" alt="Captured selfie of Jane Doe" data-ukr-photo>
             </div>
           </div>
           <div class="ukr-hero__body">
-            <h2 class="ukr-hero__verdict-title">Verified</h2>
-            <ul class="ukr-reasons">
+            <h2 class="ukr-hero__verdict-title" data-ukr-verdict-title>Verified</h2>
+            <ul class="ukr-reasons" data-ukr-reasons>
               <li><i class="fa-regular fa-circle-check ukr-pos" style="font-size:16px" aria-hidden="true"></i>All document signals passed. The document is authentic and valid.</li>
               <li><i class="fa-regular fa-circle-check ukr-pos" style="font-size:16px" aria-hidden="true"></i>Face match scored above the acceptance threshold and liveness passed.</li>
               <li><i class="fa-regular fa-circle-check ukr-pos" style="font-size:16px" aria-hidden="true"></i>No network-level or device risk indicators were detected.</li>

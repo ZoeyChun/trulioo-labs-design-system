@@ -462,3 +462,190 @@
 
   if (window.TdsDropdownPanel) { window.TdsDropdownPanel.initMenus(document); }
 })();
+
+
+/* Report states — variants from the Tweaks menu, and the skeleton → loaded / no data / error flow.
+   One attribute pair on <main class="ukr-page"> (data-variant, data-state) drives all the CSS. */
+(function () {
+  'use strict';
+
+  var page = document.querySelector('.ukr-page');
+  if (!page) { return; }
+
+  var LOAD_MS = 1400;
+  var live = page.querySelector('[data-ukr-live]');
+  var tag = page.querySelector('[data-ukr-tag]');
+  var hero = page.querySelector('[data-ukr-hero]');
+  var heroTitle = page.querySelector('[data-ukr-verdict-title]');
+  var reasons = page.querySelector('[data-ukr-reasons]');
+  var photo = page.querySelector('[data-ukr-photo]');
+  var tweaks = page.querySelector('[data-ukr-tweaks]');
+  var actions = page.querySelectorAll('.ukr-head__actions button');
+
+  function reason(ok, text) {
+    return '<li><i class="fa-regular ' + (ok ? 'fa-circle-check ukr-pos' : 'fa-circle-xmark ukr-neg') + '" style="font-size:16px" aria-hidden="true"></i>' + text + '</li>';
+  }
+
+  var FAILED = [
+    reason(false, 'Face match of 41% is below the 80% acceptance threshold.'),
+    reason(false, 'Liveness check failed. Possible presentation attack detected.'),
+    reason(true, 'Document is valid and not expired.')
+  ].join('');
+
+  // The loaded Overview verdict, captured once, is the "verified" variant.
+  var heroNote = document.createElement('p');
+  heroNote.className = 'ukr-hero__note';
+  heroTitle.insertAdjacentElement('afterend', heroNote);
+
+  var VARIANTS = {
+    'verified': { label: 'Verified', state: 'ready', tag: ['tds-tag--positive', 'Verified'], title: 'Verified', reasons: reasons.innerHTML, hero: '', photo: 'assets/face-portrait.png', doc: false },
+    'review': { label: 'Review', state: 'ready', tag: ['tds-tag--intermediate', 'Review'], title: 'Review', reasons: FAILED, hero: 'ukr-hero__verdict--review', photo: 'assets/license-front.png', doc: true },
+    'not-verified': { label: 'Not Verified', state: 'ready', tag: ['tds-tag--negative', 'Not Verified'], title: 'Not Verified', reasons: FAILED, hero: 'ukr-hero__verdict--negative', photo: 'assets/face-portrait.png', doc: false },
+    'no-data': { label: 'No data', state: 'empty', title: 'No verification data', note: 'Results appear here once this transaction has been run.' },
+    'error': { label: 'Error', state: 'error', title: 'Something went wrong', note: 'We couldn’t load this report. Try again later.' }
+  };
+
+  /* ---------- Per-panel state bodies ---------- */
+
+  function bones(n, cls) { var s = ''; for (var i = 0; i < n; i++) { s += '<span class="ukr-bone ' + (cls || '') + '"></span>'; } return s; }
+  function bone(w, h, extra) { return '<span class="ukr-bone ' + (extra || '') + '" style="width:' + w + ';height:' + (h || '12px') + '"></span>'; }
+  function row(wl, wr) { return '<div class="ukr-sk-row">' + bone(wl, '12px') + bone(wr, '12px') + '</div>'; }
+
+  function overviewSkeleton() {
+    var reasonsSk = '';
+    [88, 96, 74].forEach(function (w) { reasonsSk += '<div class="ukr-sk-reason"><span class="ukr-bone ukr-bone--circle"></span>' + bone(w + '%', '12px') + '</div>'; });
+    var ev = '';
+    for (var i = 0; i < 5; i++) {
+      ev += '<div class="ukr-sk-ev"><span class="ukr-bone ukr-bone--icon"></span><div class="ukr-sk-ev__text">' + bone('64px', '10px') + bone('70%', '16px') + bone('90%', '10px') + '</div>' + bone('64px', '24px') + '</div>';
+    }
+    return '<div class="ukr-sk" aria-hidden="true">'
+      + '<div class="ukr-hero">'
+      +   '<div class="ukr-sk-verdict"><div class="ukr-sk-photo"><span class="ukr-bone ukr-bone--fill"></span></div>'
+      +   '<div class="ukr-sk-body">' + bone('150px', '28px') + '<div>' + reasonsSk + '</div></div></div>'
+      +   '<div class="ukr-hero__aside"><div class="ukr-card"><div class="ukr-sk-rows">' + bone('96px', '10px') + bone('70%', '14px') + bone('96px', '10px') + bone('60%', '14px') + bone('96px', '10px') + bone('85%', '14px') + '</div></div>'
+      +   '<div class="ukr-card"><div class="ukr-sk-rows">' + bone('80px', '10px') + '<div class="ukr-sk-row">' + bone('48px', '20px') + bone('90px', '8px', 'ukr-bone--pill') + bone('64px', '20px', 'ukr-bone--pill') + '</div></div></div></div>'
+      + '</div>'
+      + bone('300px', '24px')
+      + '<div class="ukr-evidence">' + ev + '</div>'
+      + '<div class="ukr-card ukr-sk-table">' + bone('160px', '20px') + row('18%', '12%') + row('22%', '30%') + row('16%', '24%') + row('28%', '34%') + '</div>'
+      + '</div>';
+  }
+
+  function genericSkeleton() {
+    var side = '<div class="ukr-card"><div class="ukr-sk-rows">' + bone('120px', '16px') + row('40%', '30%') + row('34%', '36%') + row('44%', '24%') + '</div></div>';
+    var groups = '';
+    for (var i = 0; i < 4; i++) {
+      groups += '<div class="ukr-sk-group">' + bone('180px', '14px') + row('46%', '12%') + row('52%', '12%') + '</div>';
+    }
+    return '<div class="ukr-sk" aria-hidden="true"><div class="ukr-cols"><aside class="ukr-side">' + side + side + '</aside><div class="ukr-main"><div class="ukr-card">' + bone('96px', '20px') + groups + '</div></div></div></div>';
+  }
+
+  Array.prototype.forEach.call(page.querySelectorAll('.ukr-panel'), function (panel) {
+    var key = panel.id.replace('panel-', '');
+    var wrap = document.createElement('div');
+    wrap.className = 'ukr-state ukr-state--loading';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.innerHTML = key === 'overview' ? overviewSkeleton() : genericSkeleton();
+    // The skeleton carries its own layout; unwrap so its children sit directly in the panel's flow.
+    panel.appendChild(wrap);
+  });
+
+  /* ---------- No data / error: the dashed box goes inside each existing container ---------- */
+
+  function hollowHtml(cls) {
+    return '<div class="ukr-hollow ukr-hollow--empty ' + cls + '"><p class="ukr-state__title">No data to show</p><p class="ukr-state__note">Results appear here once this transaction has been run.</p></div>'
+         + '<div class="ukr-hollow ukr-hollow--error ' + cls + '"><p class="ukr-state__title">Something went wrong</p><p class="ukr-state__note">We couldn’t load this section. Try again later.</p></div>';
+  }
+
+  Array.prototype.forEach.call(page.querySelectorAll('.ukr-panel'), function (panel) {
+    // Cards with a title: the box replaces everything under the title
+    Array.prototype.forEach.call(panel.querySelectorAll('.ukr-card'), function (card) {
+      if (card.matches('details, .ukr-risk-card') || card.closest('.ukr-hero__aside')) { return; }
+      var title = card.querySelector(':scope > .ukr-card__title, :scope > .ukr-h2');
+      if (!title) { return; }
+      card.classList.add('ukr-hollow-host');
+      title.insertAdjacentHTML('afterend', hollowHtml(''));
+    });
+    // Overview evidence cards sit under their own heading
+    var ev = panel.querySelector('.ukr-evidence');
+    if (ev) { ev.insertAdjacentHTML('afterend', hollowHtml('ukr-hollow--block')); }
+    // Main-column content (signal groups, tables, indicators): the box follows its section heading
+    Array.prototype.forEach.call(panel.querySelectorAll('.ukr-main :is(.ukr-signals, .ukr-table, .ukr-indicators)'), function (blk) {
+      blk.insertAdjacentHTML('afterend', hollowHtml('ukr-hollow--block'));
+      // Per-document signal blocks carry data-doc; the box must follow the document switcher too.
+      if (blk.dataset.doc) {
+        [blk.nextElementSibling, blk.nextElementSibling.nextElementSibling].forEach(function (h) {
+          h.dataset.doc = blk.dataset.doc;
+          h.hidden = blk.hidden;
+        });
+      }
+    });
+  });
+
+  /* ---------- Variants ---------- */
+
+  function paintVariant(v) {
+    if (v.state !== 'ready') {
+      // Same container as the verdict, in neutral grey, carrying the headline
+      hero.className = 'ukr-hero__verdict ukr-hero__verdict--neutral';
+      heroTitle.textContent = v.title;
+      heroNote.textContent = v.note;
+      return;
+    }
+    tag.className = 'tds-tag tds-tag--md ' + v.tag[0];
+    tag.textContent = v.tag[1];
+    heroTitle.textContent = v.title;
+    reasons.innerHTML = v.reasons;
+    hero.className = 'ukr-hero__verdict' + (v.hero ? ' ' + v.hero : '');
+    photo.src = v.photo;
+    photo.alt = v.doc ? 'Submitted document for Jane Doe' : 'Captured selfie of Jane Doe';
+    photo.classList.toggle('ukr-portrait--doc', v.doc);
+    photo.classList.toggle('ukr-portrait--grey', !v.doc);
+  }
+
+  var timer = null;
+
+  function setState(state) {
+    page.dataset.state = state;
+    if (state === 'loading') { page.setAttribute('aria-busy', 'true'); } else { page.removeAttribute('aria-busy'); }
+    Array.prototype.forEach.call(actions, function (b) { b.disabled = state !== 'ready'; });
+    if (live) {
+      live.textContent = state === 'loading' ? 'Loading report…' : state === 'empty' ? 'No data to show.' : state === 'error' ? 'The report is unavailable.' : 'Report updated.';
+    }
+  }
+
+  function show(key, withLoad) {
+    var v = VARIANTS[key];
+    if (!v) { return; }
+    clearTimeout(timer);
+    page.dataset.variant = key;
+    paintVariant(v);
+    if (tweaks) {
+      tweaks.querySelector('[data-ukr-tweaks-label]').textContent = v.label;
+      Array.prototype.forEach.call(tweaks.querySelectorAll('[data-ukr-variant]'), function (it) {
+        var on = it.dataset.ukrVariant === key;
+        it.setAttribute('aria-checked', on ? 'true' : 'false');
+        it.classList.toggle('tds-action-list-item--selected', on);
+      });
+    }
+    if (!withLoad) { setState(v.state); return; }
+    setState('loading');
+    timer = setTimeout(function () {
+      setState(v.state);
+      // Replay the device gauge if the Device Intelligence tab is the one now showing.
+      var dev = document.getElementById('panel-device');
+      if (v.state === 'ready' && dev && !dev.hidden && window.ScoreGauge) { window.ScoreGauge.renderAll(dev); }
+    }, LOAD_MS);
+  }
+
+  if (tweaks) {
+    Array.prototype.forEach.call(tweaks.querySelectorAll('[data-ukr-variant]'), function (it) {
+      it.addEventListener('click', function () { show(it.dataset.ukrVariant, true); });
+    });
+  }
+
+  // First paint is the skeleton (data-state="loading" in the markup); the verified report lands after LOAD_MS.
+  show('verified', true);
+
+  if (window.TdsDropdownPanel) { window.TdsDropdownPanel.initMenus(document); }
+})();
