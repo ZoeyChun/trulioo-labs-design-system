@@ -68,7 +68,9 @@
       groups.forEach(function (g) {
         g.classList.toggle('is-open', anyClosed);
         g.querySelector('.ukr-group__head').setAttribute('aria-expanded', anyClosed ? 'true' : 'false');
+        if (anyClosed) { window.ukrRevealRows(g); }
       });
+      if (!anyClosed) { window.ukrApplyRowCap(scope); }
       expandAll.querySelector('[data-expand-label]').textContent = anyClosed ? 'Collapse All' : 'Expand All';
       return;
     }
@@ -238,14 +240,17 @@
     items = [];
     var start = 0;
     if (btn.hasAttribute('data-viewer-faces')) {
-      // "+N more" on the matched-faces grid: slideshow of every matched face.
-      var faces = btn.parentElement.querySelectorAll('.ukr-face:not(.ukr-face--more) img');
-      var srcs = Array.prototype.map.call(faces, function (f) { return f.getAttribute('src'); })
-        .concat((btn.dataset.viewerExtra || '').split(',').filter(Boolean));
+      // Any tile in the matched-faces grid (or "+N more") opens a slideshow of every matched face.
+      var grid = btn.closest('.ukr-faces');
+      var tiles = grid.querySelectorAll('.ukr-face:not(.ukr-face--more)');
+      var moreBtn = grid.querySelector('[data-viewer-extra]');
+      var srcs = Array.prototype.map.call(tiles, function (f) { return f.querySelector('img').getAttribute('src'); })
+        .concat(moreBtn ? (moreBtn.dataset.viewerExtra || '').split(',').filter(Boolean) : []);
       srcs.forEach(function (s, n) {
         items.push({ title: 'Matched face ' + (n + 1), src: s, alt: 'Matched face ' + (n + 1) });
       });
-      start = Math.min(faces.length, items.length - 1);
+      var at = Array.prototype.indexOf.call(tiles, btn);
+      start = at > -1 ? at : Math.min(tiles.length, items.length - 1);
     } else if (card) {
       var cards = card.parentElement.querySelectorAll(':scope > .ukr-img-card');
       Array.prototype.forEach.call(cards, function (c, n) {
@@ -320,6 +325,90 @@
 })();
 
 
+/* Signal row cap — every signal group shows its first CAP rows and folds the rest behind "N More".
+   Applies the same way whether the group opens by default or the reader opens it. Re-splits after a sort so the
+   cap always follows the current order; "Expand All" reveals the folded rows. */
+(function () {
+  'use strict';
+
+  var CAP = 5;
+
+  function parts(g) {
+    var body = g.querySelector('.ukr-group__body');
+    var table = body && body.querySelector('table.ukr-sig-table');
+    return table ? { body: body, table: table } : null;
+  }
+
+  // Put every row back in the first tbody, in source order, and drop the fold.
+  function merge(g) {
+    var p = parts(g);
+    if (!p) { return; }
+    var main = p.table.tBodies[0];
+    Array.prototype.forEach.call(main.rows, function (r, i) { if (r.dataset.i === undefined) { r.dataset.i = i; } });
+    Array.prototype.slice.call(p.table.querySelectorAll('tbody.ukr-extra')).forEach(function (ex) {
+      Array.prototype.slice.call(ex.rows).forEach(function (r) {
+        if (r.dataset.i === undefined) { r.dataset.i = main.rows.length; }
+        main.appendChild(r);
+      });
+      ex.remove();
+    });
+    Array.prototype.forEach.call(p.body.querySelectorAll(':scope > .ukr-more[data-more]'), function (m) { m.remove(); });
+  }
+
+  function split(g) {
+    var p = parts(g);
+    if (!p) { return; }
+    var rows = Array.prototype.slice.call(p.table.tBodies[0].rows).filter(function (r) { return r.hasAttribute('data-result'); });
+    if (rows.length <= CAP) { return; }
+    var extra = document.createElement('tbody');
+    extra.className = 'ukr-extra';
+    extra.hidden = true;
+    rows.slice(CAP).forEach(function (r) { extra.appendChild(r); });
+    p.table.appendChild(extra);
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ukr-more';
+    b.setAttribute('data-more', '');
+    b.innerHTML = '<svg width="12" height="12" aria-hidden="true"><use href="#i-plus"/></svg><span>' + (rows.length - CAP) + ' More</span>';
+    p.body.appendChild(b);
+  }
+
+  function groupsIn(root) { return Array.prototype.slice.call((root || document).querySelectorAll('.ukr-group')); }
+
+  window.ukrUncapRows = function (root) { groupsIn(root).forEach(merge); };
+  window.ukrApplyRowCap = function (root) { groupsIn(root).forEach(function (g) { merge(g); split(g); }); };
+  window.ukrRevealRows = function (g) {
+    Array.prototype.forEach.call(g.querySelectorAll('tbody.ukr-extra'), function (ex) { ex.hidden = false; });
+    Array.prototype.forEach.call(g.querySelectorAll('.ukr-more[data-more]'), function (m) { m.remove(); });
+  };
+
+  // Risk Indicators (a plain list, not an accordion) follow the same cap.
+  function capLists(root) {
+    Array.prototype.forEach.call((root || document).querySelectorAll('ul.ukr-indicators'), function (ul) {
+      var items = Array.prototype.slice.call(ul.children);
+      var host = ul.parentElement;
+      Array.prototype.forEach.call(host.querySelectorAll(':scope > .ukr-more[data-more-list]'), function (m) { m.remove(); });
+      items.forEach(function (li, i) {
+        li.classList.toggle('ukr-extra', i >= CAP);
+        li.hidden = i >= CAP;
+      });
+      if (items.length <= CAP) { return; }
+      var n = items.length - CAP;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ukr-more';
+      b.style.marginLeft = '0';
+      b.setAttribute('data-more-list', '');
+      b.innerHTML = '<svg width="12" height="12" aria-hidden="true"><use href="#i-plus"/></svg><span>' + n + ' more indicator' + (n === 1 ? '' : 's') + '</span>';
+      ul.insertAdjacentElement('afterend', b);
+    });
+  }
+
+  window.ukrApplyRowCap(document);
+  capLists(document);
+})();
+
+
 /* Signals toolbar — Filter and Sort built from the TDS FilterButton / SortButton / DropdownPanel.
    dropdown-panel.js owns open, close and positioning; this wires what the menu items do. */
 (function () {
@@ -338,7 +427,7 @@
       containers(scope).forEach(function (c) {
         Array.prototype.forEach.call(c.children, function (g, i) { g.dataset.i = i; });
         c.querySelectorAll('tbody').forEach(function (tb) {
-          Array.prototype.forEach.call(tb.rows, function (r, i) { r.dataset.i = i; });
+          Array.prototype.forEach.call(tb.rows, function (r, i) { if (r.dataset.i === undefined) { r.dataset.i = i; } });
         });
       });
       var empty = document.createElement('p');
@@ -388,6 +477,7 @@
   function bySource(a, b) { return (+a.dataset.i) - (+b.dataset.i); }
 
   function sortScope(scope, mode) {
+    window.ukrUncapRows(scope);
     containers(scope).forEach(function (c) {
       var groups = Array.prototype.filter.call(c.children, function (g) { return g.classList.contains('ukr-group'); });
       groups.sort(function (a, b) {
@@ -405,6 +495,7 @@
         }).forEach(function (r) { tb.appendChild(r); });
       });
     });
+    window.ukrApplyRowCap(scope);
   }
 
   function check(items, value) {

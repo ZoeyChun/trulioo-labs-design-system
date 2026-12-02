@@ -664,6 +664,10 @@
   background: var(--surface-neutral-02);
 }
 
+button.ukr-face { padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+button.ukr-face:hover { border-color: var(--border-strong); }
+button.ukr-face:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
 .ukr-face img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 
 .ukr-face__n {
@@ -725,6 +729,9 @@
 .ukr-indicators { margin: 0; padding: 0; list-style: none; }
 .ukr-indicators li { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--border-subtle); font-size: var(--font-size-sm); line-height: 22px; }
 .ukr-indicators li:first-child { padding-top: 8px; }
+/* No rule under the last visible item — the last in the list, or the one just before the folded rows */
+.ukr-indicators li:last-child,
+.ukr-indicators li:has(+ li[hidden]) { border-bottom: 0; }
 
 /* ---------- Electronic ID ---------- */
 
@@ -1174,7 +1181,7 @@ body { margin: 0; }
 
 /* Overview hero: the verdict container turns neutral grey and carries the headline */
 .ukr-hero__verdict--neutral { background: var(--surface-neutral-02); }
-.ukr-hero__verdict--neutral .ukr-hero__verdict-title { color: var(--text-description); }
+.ukr-hero__verdict--neutral .ukr-hero__verdict-title { color: var(--text-default); }
 .ukr-hero__note { display: none; margin: 0; font-size: var(--font-size-sm); line-height: 22px; color: var(--text-caption); }
 .ukr-page[data-state="empty"] .ukr-hero__note,
 .ukr-page[data-state="error"] .ukr-hero__note { display: block; }
