@@ -268,12 +268,11 @@
 .ukr-h2 {
   margin: 0;
   font-size: var(--font-size-lg);
-  line-height: 22px;
+  line-height: var(--line-height-lg);
   font-weight: var(--font-weight-semibold);
   color: var(--text-default);
 }
 
-.ukr-h2--xl { font-size: var(--font-size-xl); line-height: 26px; }
 
 .ukr-section-head {
   display: flex;
