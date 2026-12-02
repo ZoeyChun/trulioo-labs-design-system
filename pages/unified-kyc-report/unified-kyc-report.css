@@ -28,6 +28,7 @@
 .ukr *::after { box-sizing: border-box; }
 
 .ukr svg { display: block; flex-shrink: 0; }
+.ukr i.fa-regular { display: block; flex-shrink: 0; line-height: 1; }
 
 /* ---------- Nav rail ---------- */
 
@@ -478,10 +479,11 @@
 }
 
 .ukr-status svg { width: 16px; height: 16px; color: var(--icon-positive); }
+.ukr-status i { font-size: 16px; line-height: 1; width: 16px; text-align: center; flex-shrink: 0; color: var(--icon-positive); }
 .ukr-status--plain { font-weight: var(--font-weight-regular); color: var(--text-default); }
-.ukr-status--plain svg { color: var(--icon-positive); }
+.ukr-status--plain svg, .ukr-status--plain i { color: var(--icon-positive); }
 .ukr-status--negative { color: var(--text-negative); }
-.ukr-status--negative svg { color: var(--icon-negative); }
+.ukr-status--negative svg, .ukr-status--negative i { color: var(--icon-negative); }
 
 /* ---------- Signal groups ---------- */
 
@@ -645,7 +647,7 @@
 
 .ukr-doc-list button:hover { background: var(--surface-hover); }
 .ukr-doc-list button[aria-current="true"] { background: var(--surface-selected); }
-.ukr-doc-list svg { color: var(--icon-muted); }
+.ukr-doc-list svg, .ukr-doc-list i { color: var(--icon-muted); }
 
 /* Biometrics */
 .ukr-selfie { position: relative; height: 385px; overflow: hidden; border-radius: var(--radius-lg); border: 1px solid var(--border-subtle); background: #bebebe; }
@@ -718,9 +720,7 @@
 
 /* ---------- Device intelligence ---------- */
 
-.ukr-gauge { position: relative; width: 200px; height: 140px; margin: 8px auto 0; }
-.ukr-gauge__score { position: absolute; inset: 40px 0 auto; text-align: center; font-size: 64px; line-height: 64px; font-weight: var(--font-weight-regular); }
-.ukr-gauge__tag { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); white-space: nowrap; }
+.ukr-gauge { display: flex; justify-content: center; margin: 8px auto 0; }
 
 .ukr-indicators { margin: 0; padding: 0; list-style: none; }
 .ukr-indicators li { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--border-subtle); font-size: var(--font-size-sm); line-height: 22px; }
@@ -753,7 +753,7 @@
 }
 
 .ukr-warn > span { display: inline-flex; align-items: center; gap: 8px; }
-.ukr-warn svg { color: var(--icon-intermediate); }
+.ukr-warn svg, .ukr-warn i { color: var(--icon-intermediate); }
 .ukr-warn button { border: 0; background: transparent; font: inherit; font-weight: var(--font-weight-medium); color: var(--text-link); cursor: pointer; }
 
 .ukr-match-table td { padding-top: 14px; padding-bottom: 14px; }
@@ -772,7 +772,7 @@
 }
 
 .ukr-banner b { display: block; font-weight: var(--font-weight-medium); }
-.ukr-banner svg { margin-top: 2px; color: var(--icon-positive); }
+.ukr-banner svg, .ukr-banner i { margin-top: 2px; color: var(--icon-positive); }
 
 /* ---------- Responsive ---------- */
 
@@ -838,13 +838,13 @@ body { margin: 0; }
 
 
 .ukr-status--missing { color: var(--text-intermediate); }
-.ukr-status--missing svg { color: var(--icon-intermediate); }
+.ukr-status--missing svg, .ukr-status--missing i { color: var(--icon-intermediate); }
 
 .ukr-match-table { table-layout: fixed; }
 .ukr-match-table td:first-child { width: 25%; }
 
 .ukr-status--muted { color: var(--text-description); font-weight: var(--font-weight-regular); }
-.ukr-status--muted svg { color: var(--icon-faint); }
+.ukr-status--muted svg, .ukr-status--muted i { color: var(--icon-faint); }
 
 /* Result counters: green = accepted, red = declined, grey = not run */
 .ukr-count--neg { background: var(--surface-negative); color: var(--text-negative); }
@@ -984,9 +984,26 @@ body { margin: 0; }
   box-shadow: 0 0 0 1px var(--border-interactive);
 }
 
-/* DropdownPanel menu text matches the 14px body style used across the report */
-.tds-dropdown-panel--filter-menu .tds-action-list-item,
-.tds-dropdown-panel--sort-menu .tds-action-list-item { font-family: var(--font-family); }
+/* Filter / Sort triggers — leading icon is faint, per the Figma FilterButton / SortButton */
+[data-ukr-filter-menu] > .tds-btn .tds-btn__leading-icon,
+[data-ukr-sort-menu] > .tds-btn .tds-btn__leading-icon { color: var(--icon-faint); }
+
+/* Filter / Sort menu (Figma 32:51823, 32:51824): 156px rows on a 34px pitch,
+   selected option shown with a trailing check instead of a highlight. */
+.tds-dropdown-panel.ukr-menu .tds-action-list-item.tds-action-list-item:not([class*="tds-action-list-item--lg"]) {
+  min-width: 156px;
+  height: 34px;
+  min-height: 34px;
+  max-height: 34px;
+  padding: 0 var(--padding-xs);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  line-height: 22px;
+}
+.ukr-menu .tds-action-list-item--selected { background-color: transparent; }
+.ukr-menu .tds-action-list-item--selected:hover { background-color: var(--surface-hover); }
+.ukr-menu .tds-action-list-item__label { flex: 1; min-width: 0; }
+.ukr-menu .tds-action-list-item__check { width: auto; height: auto; color: var(--icon-default); font-size: 12px; line-height: 1; }
 
 /* While filtering, show every matching signal — including rows folded behind "N More" */
 .ukr-filtering .ukr-sig-table tbody.ukr-extra[hidden] { display: table-row-group; }
@@ -1005,4 +1022,4 @@ body { margin: 0; }
 /* Result counters: amber = medium risk */
 .ukr-count--warn { background: var(--surface-intermediate); color: var(--text-intermediate); }
 .ukr-count--warn.ukr-count--outlined { border: 1px solid var(--border-intermediate); background: transparent; }
-.ukr-status--plain.ukr-status--warn svg { color: var(--icon-intermediate); }
+.ukr-status--plain.ukr-status--warn svg, .ukr-status--plain.ukr-status--warn i { color: var(--icon-intermediate); }

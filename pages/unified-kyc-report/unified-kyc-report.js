@@ -17,6 +17,7 @@
       if (on && focus) { t.focus(); }
     });
     Object.keys(panels).forEach(function (k) { panels[k].hidden = k !== name; });
+    if (name === 'device' && window.ScoreGauge) { window.ScoreGauge.renderAll(panels[name]); }
     try { history.replaceState(null, '', '#' + name); } catch (e) { /* file:// or sandboxed */ }
   }
 
