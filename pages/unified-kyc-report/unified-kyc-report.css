@@ -12,6 +12,7 @@
 .ukr {
   --ukr-nav-bg: #172d2d;
   --ukr-nav-border: #666666;
+  --ukr-nav-divider: #808080;
   --ukr-nav-active: #004c45;
   --ukr-nav-text: #f2f2f2;
   --ukr-nav-muted: #e5e5e5;
@@ -56,6 +57,9 @@
 
 .ukr-nav__main {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-16);
@@ -65,12 +69,17 @@
 .ukr-nav__group {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-8);
 }
 
-.ukr-nav__group + .ukr-nav__group {
-  padding-top: var(--spacing-16);
-  border-top: 1px solid var(--ukr-nav-border);
+/* Section divider: a 40px rule, 26px below the previous group, as in the Figma rail */
+.ukr-nav__group + .ukr-nav__group::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 26px;
+  box-sizing: border-box;
+  margin-bottom: var(--spacing-8);
+  border-bottom: 1px solid var(--ukr-nav-divider);
 }
 
 .ukr-nav__item {
@@ -90,11 +99,14 @@
 .ukr-nav__item:hover { background: rgba(255, 255, 255, 0.08); }
 .ukr-nav__item:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 
-.ukr-nav__item i { font-size: 21px; width: 24px; text-align: center; line-height: 24px; }
+.ukr-nav__item i { font-size: 20px; width: 24px; text-align: center; line-height: 24px; }
+.ukr-nav__item--active .fa7 { font-weight: 900; }
 .ukr-nav__item--active {
   background: var(--ukr-nav-active);
   color: var(--ukr-nav-text);
 }
+
+.ukr-nav__group--plain::before { display: none !important; }
 
 .ukr-nav__bottom {
   display: flex;

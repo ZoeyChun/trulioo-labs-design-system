@@ -1,0 +1,25 @@
+/* Font Awesome 7 Pro — desktop OTF fonts, used by ligature (icon name as the text), the same way the Figma file does.
+   Usage: <i class="fa7 fa7-regular" aria-hidden="true">user-group</i>   (fa7-solid for the selected/filled state) */
+@font-face { font-family: "FA7 Pro"; font-weight: 300; font-style: normal; font-display: block;
+  src: url("Font%20Awesome%207%20Pro-Light-300.otf") format("opentype"); }
+@font-face { font-family: "FA7 Pro"; font-weight: 400; font-style: normal; font-display: block;
+  src: url("Font%20Awesome%207%20Pro-Regular-400.otf") format("opentype"); }
+@font-face { font-family: "FA7 Pro"; font-weight: 900; font-style: normal; font-display: block;
+  src: url("Font%20Awesome%207%20Pro-Solid-900.otf") format("opentype"); }
+
+.fa7 {
+  display: inline-block;
+  font-family: "FA7 Pro";
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: none;
+  white-space: nowrap;
+  letter-spacing: normal;
+  font-feature-settings: "liga" 1;
+  font-variant-ligatures: common-ligatures;
+  -webkit-font-smoothing: antialiased;
+}
+.fa7-light { font-weight: 300; }
+.fa7-regular { font-weight: 400; }
+.fa7-solid { font-weight: 900; }

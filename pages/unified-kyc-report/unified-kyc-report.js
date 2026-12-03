@@ -45,18 +45,9 @@
       return;
     }
 
-    var more = e.target.closest('[data-more]');
+    var more = e.target.closest('[data-more], [data-more-list]');
     if (more) {
-      var extra = more.parentElement.querySelector('.ukr-extra');
-      if (extra) { extra.hidden = false; }
-      more.remove();
-      return;
-    }
-
-    var moreList = e.target.closest('[data-more-list]');
-    if (moreList) {
-      moreList.parentElement.querySelectorAll('.ukr-extra').forEach(function (el) { el.hidden = false; });
-      moreList.remove();
+      window.ukrToggleMore(more);
       return;
     }
 
@@ -377,9 +368,19 @@
 
   window.ukrUncapRows = function (root) { groupsIn(root).forEach(merge); };
   window.ukrApplyRowCap = function (root) { groupsIn(root).forEach(function (g) { merge(g); split(g); }); };
+  // "+ N more" and "Show less" are one button: it flips the folded rows and its own label.
+  function setMore(btn, expanded) {
+    var label = btn.querySelector('span');
+    var icon = btn.querySelector('use');
+    if (!btn.dataset.label) { btn.dataset.label = label.textContent; }
+    Array.prototype.forEach.call(btn.parentElement.querySelectorAll('.ukr-extra'), function (el) { el.hidden = !expanded; });
+    label.textContent = expanded ? 'Show less' : btn.dataset.label;
+    icon.setAttribute('href', expanded ? '#i-minus-plain' : '#i-plus');
+    btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  }
+  window.ukrToggleMore = function (btn) { setMore(btn, btn.getAttribute('aria-expanded') !== 'true'); };
   window.ukrRevealRows = function (g) {
-    Array.prototype.forEach.call(g.querySelectorAll('tbody.ukr-extra'), function (ex) { ex.hidden = false; });
-    Array.prototype.forEach.call(g.querySelectorAll('.ukr-more[data-more]'), function (m) { m.remove(); });
+    Array.prototype.forEach.call(g.querySelectorAll('.ukr-more[data-more]'), function (m) { setMore(m, true); });
   };
 
   // Risk Indicators (a plain list, not an accordion) follow the same cap.
