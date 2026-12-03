@@ -150,9 +150,20 @@
     if (text && parked) text.textContent = ASKBAR_PARKED;
   }
 
+  /* Parked there is no conversation to expand into, so the control goes quiet —
+     really disabled, not just dimmed, since CSS alone still leaves it clickable
+     by keyboard. */
+  function paintExpand() {
+    var btn = document.querySelector("[data-d3-chat-expand]");
+    if (!btn) return;
+    btn.disabled = parked;
+    btn.setAttribute("aria-disabled", parked ? "true" : "false");
+  }
+
   function paint() {
     shell.setAttribute(ATTR, parked ? "on" : "off");
     if (parked) mountCard();
+    paintExpand();
     paintAskbar();
   }
 

@@ -17,9 +17,25 @@
   display: flex;
 }
 
-/* The parked panel is not where the work is happening — it steps back. */
+/* The parked panel is not where the work is happening — it steps back, onto the
+   same neutral the canvas and the panel's own cards already use. */
 .d1-shell[data-d3-form-focus="on"] .d3-chat-pane {
   background: var(--surface-neutral-02, #f4f6f4);
+}
+
+/* The header paints a white gradient so the thread can scroll away under it.
+   Parked there is no thread, and the white read as a band across the top. */
+.d1-shell[data-d3-form-focus="on"] .d3-chat-pane__head {
+  background: none;
+}
+
+.d1-shell[data-d3-form-focus="on"] .d3-chat-pane__head::after {
+  display: none;
+}
+
+/* Nothing to expand into while parked. */
+.d1-shell[data-d3-form-focus="on"] .d3-chat-pane__expand {
+  pointer-events: none;
 }
 
 .d1-shell[data-d3-form-focus="on"] .d3-chat-pane__empty,
@@ -45,7 +61,7 @@
   height: 48px;
   margin-bottom: var(--spacing-4, 4px);
   border-radius: 50%;
-  background: var(--surface-neutral-01, #fff);
+  background: var(--surface-neutral-03, #e8ede8);
   color: var(--text-description, #5c6b6b);
 }
 

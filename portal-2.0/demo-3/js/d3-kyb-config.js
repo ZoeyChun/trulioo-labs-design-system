@@ -287,7 +287,8 @@
   });
   document.addEventListener("d3-kyb:config-change", function () {
     editing = false;
-    if (window.D3KybPackage) window.D3KybPackage.syncSaveBtn();
+    /* Settings just changed the account default, so the form's tag moves with it. */
+    if (window.D3KybPackage) window.D3KybPackage.refresh();
     syncSaved();
   });
 

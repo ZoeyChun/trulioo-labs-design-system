@@ -661,7 +661,8 @@
   /* The three verification levels as the radio cards the manual form draws. */
   function levelCards(current, sub) {
     return '<div class="vb-prefill dx-noanim"><div class="d3-kyb-defaultcfg"><div class="d3-kyb-defaultcfg__edit">' +
-      '<p class="d3-kyb-defaultcfg__title">Default configuration</p>' +
+      '<div class="d3-kyb-defaultcfg__titlerow"><p class="d3-kyb-defaultcfg__title">Default configuration</p>' +
+      '<button type="button" class="tds-btn tds-btn--sm tds-btn--invisible d3-kyb-defaultcfg__manage">Manage in Settings</button></div>' +
       '<div class="d3-kyb-pkg"><div class="d3-kyb-addons__title">Select Verification Level</div>' +
       '<div class="d3-kyb-pkgcards" role="radiogroup" aria-label="Verification level">' +
       X.LEVELS.map(function (p) {
@@ -674,8 +675,6 @@
           (on ? subSelect(sub || "BusinessInsights", !sub) : "") + "</span></span>";
       }).join("") + "</div></div>" +
       '<div class="d3-kyb-defaultcfg__actions">' +
-      '<button type="button" class="tds-btn tds-btn--md tds-btn--secondary"' + (sub ? "" : ' aria-disabled="true"') + ">" +
-      (sub ? "Save as default" : "Saved as default") + "</button>" +
       '<button type="button" class="tds-btn tds-btn--md tds-btn--primary">Done</button>' +
       "</div></div></div></div>";
   }
@@ -1260,11 +1259,11 @@
                   "<strong>Edit</strong> opens the three levels as radio cards under <em>Select Verification Level</em>.",
                   "Only the selected card carries a <strong>Package</strong> select — the billing sub-account for that level.",
                   "<em>Default</em> is tagged on the package, not on the level — the account has one default package, so no other level carries the tag.",
-                  "Picking any other package arms <strong>Save as default</strong> beside <strong>Done</strong>; saving moves the tag, <strong>Done</strong> only closes the editor.",
+                  "The default itself is set in Settings → Configuration; <strong>Manage in Settings</strong> beside the title goes there, and <strong>Done</strong> only closes the editor.",
                   "Left unsaved, the closed line reads <em>Applied configuration</em> instead of <em>Default configuration</em>."],
         view: function () { return X.cap("Closed, on the default:") + X.sheet(SAVEDLINE) +
-          X.cap("Open, after Edit — Save as default is spent:") + X.sheet(levelCards("insights")) +
-          X.cap("Another package picked — Save as default is armed:") +
+          X.cap("Open, after Edit:") + X.sheet(levelCards("insights")) +
+          X.cap("Another package picked for this verification only:") +
           X.sheet(levelCards("insights", "BusinessInsights-EU")) +
           X.cap("Closed again, edited but not saved as the default:") + X.sheet(APPLIEDLINE); } },
 

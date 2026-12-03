@@ -125,17 +125,13 @@
     complete: ["BusinessComplete", "BusinessComplete-Sandbox"],
     horizon: ["BusinessRiskHorizon", "BusinessRiskHorizon-Sandbox"]
   };
-  var SUB_KEY = "d3-kyb-subaccount";
   /* Picked for this verification, not saved as the account default. */
   var chosen = {};
 
-  /* The account default: { level, sub }. Unsaved, it is the level the product
-     marks Default (or the saved configuration's) and that level's first package. */
+  /* The account default: { level, sub }. Settings → Configuration owns it — the
+     form only links there — so it is read from the saved configuration, never
+     written from here. */
   function accountDefault() {
-    try {
-      var saved = JSON.parse(window.localStorage.getItem(SUB_KEY) || "null");
-      if (saved && SUB_ACCOUNTS[saved.level] && SUB_ACCOUNTS[saved.level].indexOf(saved.sub) !== -1) return saved;
-    } catch (e) { /* storage blocked */ }
     var cfg = S.savedConfig();
     var level = cfg ? cfg.package : (S.packages.filter(function (p) { return p.recommended; })[0] || S.packages[0]).id;
     return { level: level, sub: (SUB_ACCOUNTS[level] || [])[0] || "" };
@@ -163,15 +159,6 @@
     var def = accountDefault();
     var id = S.get().package;
     return id === def.level && subAccount(id) === def.sub;
-  }
-
-  /* "Save as default" — this level and this package become the account's one
-     default, so whichever level held it before loses its tag. */
-  function saveDefault() {
-    var id = S.get().package;
-    try {
-      window.localStorage.setItem(SUB_KEY, JSON.stringify({ level: id, sub: subAccount(id) }));
-    } catch (e) { /* ignore */ }
   }
 
   var DEFAULT_TAG = '<span class="tds-tag tds-tag--sm tds-tag--positive">Default</span>';
@@ -299,16 +286,6 @@
     });
   }
 
-  /* "Save as default" sits beside Done, and is spent once the form is on the
-     account default — nothing left to save. */
-  function syncSaveBtn() {
-    var done = onDefault();
-    Array.prototype.forEach.call(document.querySelectorAll("[data-d3-kyb-save-default]"), function (btn) {
-      btn.setAttribute("aria-disabled", done ? "true" : "false");
-      btn.textContent = done ? "Saved as default" : "Save as default";
-    });
-  }
-
   document.addEventListener("tds-select:change", function (event) {
     var root = event.target.closest && event.target.closest("[data-d3-kyb-sub]");
     var item = event.detail && event.detail.item;
@@ -316,18 +293,13 @@
     /* The select's own DOM is left alone — re-rendering here would pull it out
        from under the menu that just closed. */
     setSubAccount(S.get().package, item.getAttribute("data-value"));
-    syncSaveBtn();
     document.dispatchEvent(new CustomEvent("d3-kyb:subaccount-change"));
   });
 
+  /* The default itself is set in Settings → Configuration, not here. */
   document.addEventListener("click", function (event) {
-    var btn = event.target.closest && event.target.closest("[data-d3-kyb-save-default]");
-    if (!btn || btn.getAttribute("aria-disabled") === "true") return;
-    saveDefault();
-    /* The Default tag moves — off whichever level held it before. */
-    refresh();
-    syncSaveBtn();
-    document.dispatchEvent(new CustomEvent("d3-kyb:subaccount-change"));
+    if (!event.target.closest || !event.target.closest("[data-d3-kyb-manage-defaults]")) return;
+    if (window.D3Org && window.D3Org.openConfig) window.D3Org.openConfig();
   });
 
   document.addEventListener("click", function (event) {
@@ -346,10 +318,7 @@
 
   document.addEventListener(S.EVENT, function (event) {
     var d = event.detail || {};
-    if (d.changed && d.changed.indexOf("package") !== -1) {
-      refresh();
-      syncSaveBtn();
-    }
+    if (d.changed && d.changed.indexOf("package") !== -1) refresh();
   });
 
   function mountAll() {
@@ -363,10 +332,8 @@
     subAccount: function (id) { return subAccount(id || S.get().package); },
     subDefault: function (id) { return subDefault(id || S.get().package); },
     onDefault: onDefault,
-    syncSaveBtn: syncSaveBtn,
     render: render,
     mountAll: mountAll,
     refresh: refresh
   };
-  syncSaveBtn();
 })();

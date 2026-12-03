@@ -1,0 +1,2251 @@
+<meta charset="utf-8">
+<title>Modular Home Grid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap">
+
+<style>
+/* ============================================================
+   Palette, type and spacing are taken from the repo's own ADS
+   tokens (tokens/tokens.css) rather than invented: teal ramp,
+   violet reserved for AI, green-biased neutrals, Inter body,
+   Tobias display (Newsreader stands in where Tobias isn't
+   licensed to load).
+   ============================================================ */
+
+:root {
+  --ground:      #f4f6f4;
+  --surface:     #ffffff;
+  --surface-2:   #e8ede8;
+  --ink:         #172d2d;
+  --ink-2:       #526660;
+  --ink-3:       #617269;
+  --line:        #dde2de;
+  --line-2:      #c5cec8;
+  --accent:      #004c45;
+  --accent-2:    #006b5c;
+  --accent-soft: #e6f8f4;
+  --ai:          #592d80;
+  --ai-soft:     #f5eefb;
+  --ai-line:     #dcc0f5;
+  --warn:        #775516;
+  --warn-bg:     #fff4db;
+  --warn-line:   #d8a13b;
+  --good:        #166534;
+  --good-bg:     #eaf7f0;
+  --good-line:   #6fb38a;
+  --bad:         #ba151d;
+  --bad-bg:      #fff1f1;
+  --shadow:      0 1px 2px rgba(23,45,45,.05), 0 8px 24px -12px rgba(23,45,45,.18);
+
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-disp: "Tobias", "Newsreader", Georgia, "Times New Roman", serif;
+  --f-mono: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+
+  --col: 68ch;
+  --rail: 232px;
+}
+
+/* Light by default: the viewer's OS dark preference is deliberately not
+   followed, so a system-dark reader still opens the document in light. An
+   explicit dark choice in the viewer is still honoured below. */
+
+:root[data-theme="dark"] {
+  --ground:      #00201e;
+  --surface:     #11302c;
+  --surface-2:   #1b3b36;
+  --ink:         #f4f6f4;
+  --ink-2:       #a8b4ac;
+  --ink-3:       #8a9a90;
+  --line:        #2a3f3b;
+  --line-2:      #3d524d;
+  --accent:      #5ac0ae;
+  --accent-2:    #8ed8ca;
+  --accent-soft: #003530;
+  --ai:          #c8a0ea;
+  --ai-soft:     #2e1548;
+  --ai-line:     #592d80;
+  --warn:        #e0b464;
+  --warn-bg:     #332812;
+  --warn-line:   #775516;
+  --good:        #8ed8ca;
+  --good-bg:     #0f2e26;
+  --good-line:   #166534;
+  --bad:         #f0a0a0;
+  --bad-bg:      #3a1a1a;
+  --shadow:      0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.6);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--accent-soft); color: var(--ink); }
+
+a { color: var(--accent-2); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+:is(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* ---------- shell ---------- */
+
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px 120px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .toc { display: none; }
+}
+
+/* ---------- masthead ---------- */
+
+.mast {
+  padding: 72px 0 40px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 48px;
+}
+
+.eyebrow {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 0 20px;
+}
+.eyebrow span { color: var(--line-2); padding: 0 .4em; }
+
+.mast h1 {
+  font-family: var(--f-disp);
+  font-weight: 400;
+  font-size: clamp(38px, 5.5vw, 62px);
+  line-height: 1.04;
+  letter-spacing: -.015em;
+  margin: 0 0 28px;
+  text-wrap: balance;
+  max-width: 16ch;
+}
+
+.goal {
+  max-width: 62ch;
+  margin: 0 0 32px;
+  padding-left: 20px;
+  border-left: 2px solid var(--accent);
+  font-family: var(--f-disp);
+  font-size: clamp(19px, 2.2vw, 23px);
+  line-height: 1.45;
+  color: var(--ink);
+}
+.goal em { font-style: italic; color: var(--ink-2); }
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 8px;
+  align-items: center;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 9999px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: .04em;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.chip--on   { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-2); }
+.chip--off  { opacity: .55; }
+.chip--rec  { border-color: var(--good-line); background: var(--good-bg); color: var(--good); }
+
+/* ---------- table of contents ---------- */
+
+.toc {
+  position: sticky;
+  top: 32px;
+  padding-top: 4px;
+}
+.toc__head {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.toc__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.toc__list a {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 6px;
+  padding: 5px 8px 5px 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--ink-2);
+  text-decoration: none;
+  border-radius: 4px;
+  transition: color .15s ease;
+}
+.toc__list a:hover { color: var(--ink); }
+.toc__list a b { font-family: var(--f-mono); font-weight: 400; font-size: 11px; color: var(--line-2); padding-top: 2px; }
+.toc__list a.is-current { color: var(--accent-2); font-weight: 500; }
+.toc__list a.is-current b { color: var(--accent); }
+
+/* ---------- sections ---------- */
+
+section { scroll-margin-top: 24px; }
+section + section { margin-top: 72px; }
+
+.h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0 0 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.h2 b {
+  font-family: var(--f-mono);
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: .05em;
+}
+.h2 h2 {
+  font-family: var(--f-disp);
+  font-weight: 400;
+  font-size: clamp(25px, 3vw, 33px);
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  margin: 0;
+  flex: 1;
+  text-wrap: balance;
+}
+
+.lede { max-width: var(--col); color: var(--ink-2); font-size: 16.5px; margin: 20px 0 0; }
+.body { max-width: var(--col); }
+.body p { margin: 16px 0 0; }
+
+.h3 {
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 40px 0 14px;
+}
+
+/* ---------- tables ---------- */
+
+.tw { overflow-x: auto; margin: 22px 0 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 580px; font-size: 14.5px; }
+th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th {
+  font-family: var(--f-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: var(--surface-2);
+  white-space: nowrap;
+}
+tbody tr:last-child td { border-bottom: 0; }
+td b { font-weight: 600; }
+td code, .mono { font-family: var(--f-mono); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- option cards ---------- */
+
+.opts { display: grid; gap: 14px; margin-top: 24px; }
+@media (min-width: 760px) { .opts--2 { grid-template-columns: 1fr 1fr; } }
+
+.opt {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.opt--pick { border-color: var(--good-line); box-shadow: inset 3px 0 0 var(--good-line); }
+.opt--ai   { border-color: var(--ai-line); }
+
+.opt__top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.opt__id {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 3px 7px;
+  border-radius: 4px;
+}
+.opt--ai .opt__id { color: var(--ai); background: var(--ai-soft); }
+.opt__name { font-weight: 600; font-size: 16.5px; margin: 0; }
+.opt p { margin: 0; font-size: 14.5px; color: var(--ink-2); line-height: 1.55; }
+.opt p strong { color: var(--ink); font-weight: 600; }
+
+.cost {
+  font-size: 13.5px;
+  color: var(--ink-3);
+  padding-top: 9px;
+  border-top: 1px dashed var(--line-2);
+}
+.cost b { font-weight: 600; color: var(--ink-2); font-style: normal; }
+
+/* ---------- callouts ---------- */
+
+.call {
+  margin: 26px 0 0;
+  padding: 18px 22px;
+  border-radius: 12px;
+  border: 1px solid var(--good-line);
+  background: var(--good-bg);
+  max-width: var(--col);
+}
+.call__k {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--good);
+  margin: 0 0 7px;
+}
+.call p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink); }
+.call p + p { margin-top: 10px; }
+.call--warn { border-color: var(--warn-line); background: var(--warn-bg); }
+.call--warn .call__k { color: var(--warn); }
+.call--ai { border-color: var(--ai-line); background: var(--ai-soft); }
+.call--ai .call__k { color: var(--ai); }
+
+/* ---------- grid demo ---------- */
+
+.gridlab { margin-top: 26px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.gridlab__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 14px 16px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  align-items: center;
+}
+.gridlab__lbl {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-right: 6px;
+}
+.seg {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.seg:hover { border-color: var(--accent); color: var(--ink); }
+.seg[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--ground); }
+
+.gridlab__stage { padding: 22px 16px 10px; }
+.ruler { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; margin-bottom: 10px; }
+.ruler span {
+  height: 20px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(45deg, var(--surface-2) 0 4px, transparent 4px 8px);
+  border: 1px solid var(--line);
+  font-family: var(--f-mono);
+  font-size: 9px;
+  color: var(--ink-3);
+  display: grid;
+  place-items: center;
+}
+.demo { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; }
+.demo div {
+  min-height: 72px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-2);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 12px;
+  animation: pop .22s ease both;
+}
+@keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .demo div { animation: none; } }
+.demo b { font-size: 13px; font-weight: 600; line-height: 1.25; }
+.demo em { font-family: var(--f-mono); font-style: normal; font-size: 10.5px; opacity: .8; }
+.gridlab__note { padding: 0 16px 16px; font-family: var(--f-mono); font-size: 11.5px; color: var(--ink-3); }
+
+/* ---------- card anatomy ---------- */
+
+.anat { display: grid; gap: 28px; margin-top: 26px; align-items: start; }
+@media (min-width: 820px) { .anat { grid-template-columns: 320px minmax(0,1fr); gap: 36px; } }
+
+.spec {
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.spec__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.spec__label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+.spec__dot { width: 9px; height: 9px; border-radius: 3px; background: var(--accent); }
+.spec__fresh { font-family: var(--f-mono); font-size: 10.5px; color: var(--ink-3); }
+.spec__handles { font-family: var(--f-mono); font-size: 12px; color: var(--line-2); letter-spacing: .2em; }
+.spec__body {
+  border: 1px dashed var(--line-2);
+  border-radius: 8px;
+  padding: 18px 12px;
+  text-align: center;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+  background: var(--surface-2);
+}
+.spec__foot {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-2);
+}
+.spec__cap { font-family: var(--f-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+
+/* ---------- catalogue ---------- */
+
+.fam { margin-top: 26px; }
+.fam__head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.fam__id {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  padding: 2px 7px;
+}
+.fam__name { font-size: 17px; font-weight: 600; margin: 0; }
+.fam__job { font-size: 13.5px; color: var(--ink-3); font-style: italic; }
+
+.sz {
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.bt {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--ai);
+  background: var(--ai-soft);
+  border: 1px solid var(--ai-line);
+  border-radius: 4px;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+.has { color: var(--good); font-weight: 600; }
+
+/* ---------- presets ---------- */
+
+.presets { display: grid; gap: 16px; margin-top: 26px; }
+@media (min-width: 780px) { .presets { grid-template-columns: 1fr 1fr; } }
+
+.pre { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.pre__head { padding: 15px 18px 12px; border-bottom: 1px solid var(--line); }
+.pre__name { display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 600; margin: 0 0 4px; }
+.pre__q { margin: 0; font-size: 13.5px; color: var(--ink-3); font-style: italic; }
+.pre__grid { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 6px; }
+.pre__row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; }
+.pre__row > span {
+  border-radius: 6px;
+  padding: 9px 9px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.pre__row > span.k { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-2); }
+
+/* ---------- directions ---------- */
+
+.dirs { display: grid; gap: 16px; margin-top: 26px; }
+@media (min-width: 900px) { .dirs { grid-template-columns: repeat(3, 1fr); } }
+.dir {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dir--rec { border-color: var(--good-line); background: var(--good-bg); }
+.dir__size { font-family: var(--f-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.dir--rec .dir__size { color: var(--good); }
+.dir__name { font-family: var(--f-disp); font-size: 25px; font-weight: 400; line-height: 1.12; margin: 0; letter-spacing: -.01em; }
+.dir__recipe { font-family: var(--f-mono); font-size: 11.5px; color: var(--accent-2); line-height: 1.6; padding: 8px 10px; background: var(--surface-2); border-radius: 6px; }
+.dir--rec .dir__recipe { background: color-mix(in srgb, var(--surface) 55%, transparent); }
+.dir p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+.dir dl { margin: 0; display: flex; flex-direction: column; gap: 9px; }
+.dir dt { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.dir dd { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.dir dt.g { color: var(--good); }
+.dir dt.b { color: var(--bad); }
+
+/* ---------- questions ---------- */
+
+.qs { list-style: none; margin: 26px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; counter-reset: q; }
+.qs li {
+  counter-increment: q;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 14px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.qs li::before {
+  content: "Q" counter(q);
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+  padding-top: 3px;
+}
+.qs li.hot::before { color: var(--warn); font-weight: 500; }
+.qs h4 { margin: 0 0 5px; font-size: 16px; font-weight: 600; }
+.qs p { margin: 0; font-size: 14.5px; color: var(--ink-2); line-height: 1.55; max-width: 64ch; }
+.qs .flag {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 13px;
+  padding: 6px 11px;
+  border-radius: 6px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  color: var(--warn);
+  font-weight: 500;
+}
+
+/* ---------- steps ---------- */
+
+.steps { list-style: none; margin: 24px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: s; }
+.steps li {
+  counter-increment: s;
+  display: grid;
+  grid-template-columns: 30px minmax(0,1fr);
+  gap: 14px;
+  align-items: start;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 15px 18px;
+}
+.steps li::before {
+  content: counter(s);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  width: 24px; height: 24px;
+  display: grid; place-items: center;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-2);
+}
+.steps b { font-weight: 600; }
+.steps span { display: block; font-size: 14px; color: var(--ink-2); margin-top: 3px; line-height: 1.5; }
+
+/* ---------- footer ---------- */
+
+.foot {
+  margin-top: 80px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.foot code { font-family: var(--f-mono); font-size: 12px; color: var(--ink-2); }
+
+/* ---------- research stat ---------- */
+
+.stat-pair { display: grid; gap: 14px; margin-top: 26px; }
+@media (min-width: 680px) { .stat-pair { grid-template-columns: 1fr 1fr; } }
+.bigstat {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bigstat--hero { border-color: var(--accent); background: var(--accent-soft); }
+.bigstat__n {
+  font-family: var(--f-disp);
+  font-size: clamp(42px, 6vw, 60px);
+  line-height: 1;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.bigstat--hero .bigstat__n { color: var(--accent-2); }
+.bigstat__k { font-size: 15px; font-weight: 600; margin: 4px 0 0; }
+.bigstat__s { font-size: 14px; color: var(--ink-2); margin: 0; line-height: 1.5; }
+
+/* ---------- personas ---------- */
+
+.people { display: grid; gap: 14px; margin-top: 26px; }
+@media (min-width: 760px) { .people { grid-template-columns: 1fr 1fr; } }
+
+.p-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.p-card__top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.p-tag {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent-2);
+  border: 1px solid var(--accent);
+}
+.p-card__name { font-size: 17px; font-weight: 600; margin: 0; }
+.p-card__freq { font-family: var(--f-mono); font-size: 11px; color: var(--ink-3); margin-left: auto; }
+.p-card p { margin: 0; font-size: 14.5px; color: var(--ink-2); line-height: 1.55; }
+.p-quote {
+  margin: 0;
+  padding: 11px 14px;
+  border-left: 2px solid var(--accent);
+  background: var(--surface-2);
+  border-radius: 0 7px 7px 0;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.p-need { font-size: 13.5px; color: var(--ink-3); }
+.p-need b { color: var(--ink-2); font-weight: 600; font-style: normal; }
+
+/* ---------- interactive form ---------- */
+
+.form {
+  margin-top: 26px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.form__grid { display: grid; }
+@media (min-width: 880px) { .form__grid { grid-template-columns: minmax(0,1fr) 420px; } }
+
+.form__qs { padding: 24px 26px; display: flex; flex-direction: column; gap: 22px; }
+.q__n {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 0 7px;
+}
+.q__t { font-size: 16px; font-weight: 600; margin: 0 0 12px; line-height: 1.35; }
+.q__opts { display: flex; flex-direction: column; gap: 7px; }
+.q__opts--row { flex-direction: row; flex-wrap: wrap; }
+
+.qopt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  font-family: inherit;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, color .15s ease;
+}
+.qopt:hover { border-color: var(--accent); color: var(--ink); }
+.qopt__mark {
+  width: 15px; height: 15px;
+  flex: 0 0 15px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-2);
+  display: grid; place-items: center;
+}
+.qopt--multi .qopt__mark { border-radius: 4px; }
+.qopt__mark::after { content: ""; width: 7px; height: 7px; border-radius: inherit; background: transparent; transition: background .15s ease; }
+.qopt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 500; }
+.qopt[aria-pressed="true"] .qopt__mark { border-color: var(--accent); }
+.qopt[aria-pressed="true"] .qopt__mark::after { background: var(--accent); }
+
+.form__out {
+  background: var(--surface-2);
+  border-left: 1px solid var(--line);
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+@media (max-width: 879px) { .form__out { border-left: 0; border-top: 1px solid var(--line); } }
+.form__outk {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0;
+}
+.form__who { font-size: 15px; margin: 0; color: var(--ink-2); line-height: 1.5; }
+.form__who b { color: var(--ink); }
+
+/* W / S / S slot row — the real 1.44fr 1fr 1fr template */
+.slotrow { display: grid; grid-template-columns: 1.44fr 1fr 1fr; gap: 8px; }
+.slotrow > div {
+  border-radius: 9px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-2);
+  padding: 12px 12px;
+  min-height: 84px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  animation: pop .22s ease both;
+}
+@media (prefers-reduced-motion: reduce) { .slotrow > div { animation: none; } }
+.slotrow b { font-size: 13px; font-weight: 600; line-height: 1.25; }
+.slotrow em { font-family: var(--f-mono); font-style: normal; font-size: 10px; opacity: .75; letter-spacing: .04em; }
+.slotrow--ghost > div { border-color: var(--line-2); background: var(--surface); color: var(--ink-3); border-style: dashed; }
+.form__note { font-size: 13px; color: var(--ink-3); margin: 0; line-height: 1.5; }
+.form__note b { color: var(--warn); font-weight: 600; }
+.btn-reset {
+  align-self: flex-start;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.btn-reset:hover { border-color: var(--accent); color: var(--ink); }
+
+/* ---------- slot template figure ---------- */
+
+.tpl { margin-top: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 20px; }
+.tpl__row { display: grid; grid-template-columns: 1.44fr 1fr 1fr; gap: 16px; }
+.tpl__row > div {
+  border: 1px dashed var(--line-2);
+  border-radius: 10px;
+  padding: 16px 14px;
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: var(--surface-2);
+}
+.tpl__s { font-family: var(--f-disp); font-size: 26px; line-height: 1; color: var(--accent-2); }
+.tpl__w { font-family: var(--f-mono); font-size: 11px; color: var(--ink-3); }
+.tpl__c { font-size: 13px; color: var(--ink-2); margin-top: auto; }
+
+/* ---------- direction diagrams ---------- */
+
+.dd { display: flex; flex-direction: column; gap: 5px; margin: 2px 0 4px; }
+.dd__row { display: grid; grid-template-columns: 1.44fr 1fr 1fr; gap: 5px; }
+.dd__row > span {
+  height: 26px;
+  border-radius: 5px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+}
+.dd__row--add > span { border-style: dashed; border-color: var(--line-2); background: transparent; }
+.dd__fold {
+  font-family: var(--f-mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  border-top: 1px dashed var(--line-2);
+  padding-top: 5px;
+  margin-top: 3px;
+}
+.dd__row > span.pin { position: relative; border-width: 2px; }
+.dd__row > span.pin::after {
+  content: "PIN";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--f-mono);
+  font-size: 8px;
+  letter-spacing: .1em;
+  color: var(--accent-2);
+}
+.dd__row > span.shift { background: transparent; border-style: dotted; }
+.dd__lock {
+  font-family: var(--f-mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-top: 3px;
+}
+
+/* ---------- locked / allowed lists ---------- */
+
+.rule { display: grid; gap: 14px; margin-top: 24px; }
+@media (min-width: 740px) { .rule { grid-template-columns: 1fr 1fr; } }
+.rule__box { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 18px 20px; }
+.rule__box--lock { border-color: var(--line-2); background: var(--surface-2); }
+.rule__k { font-family: var(--f-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink-3); }
+.rule__box--ok .rule__k { color: var(--good); }
+.rule__box ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.rule__box li { font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+.rule__box li code { font-size: 12px; }
+
+/* ---------- the three verbs ---------- */
+
+.verbs { display: grid; gap: 14px; margin-top: 26px; }
+@media (min-width: 820px) { .verbs { grid-template-columns: repeat(3, 1fr); } }
+.verb {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.verb__n {
+  font-family: var(--f-disp);
+  font-size: 27px;
+  line-height: 1;
+  color: var(--accent-2);
+  letter-spacing: -.01em;
+}
+.verb p { margin: 0; font-size: 14.5px; color: var(--ink-2); line-height: 1.55; }
+.verb__have {
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+  padding-top: 9px;
+  border-top: 1px dashed var(--line-2);
+  line-height: 1.6;
+}
+.strike { text-decoration: line-through; color: var(--ink-3); opacity: .7; }
+
+/* ---------- locked / free split ---------- */
+
+.lf { display: grid; gap: 14px; margin-top: 24px; }
+@media (min-width: 820px) { .lf { grid-template-columns: 1fr 1fr 1fr; } }
+.lf__box { border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; background: var(--surface); }
+.lf__box--lock { background: var(--surface-2); border-color: var(--line-2); }
+.lf__box--free { border-color: var(--good-line); background: var(--good-bg); }
+.lf__k { font-family: var(--f-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 10px; color: var(--ink-3); }
+.lf__box--free .lf__k { color: var(--good); }
+.lf__box p { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+.lf__box code { font-size: 12px; }
+
+/* ---------- 24-col ruler ---------- */
+
+.ruler--24 { grid-template-columns: repeat(24, 1fr); gap: 3px; }
+.ruler--24 span { font-size: 8px; border-radius: 2px; }
+.demo--24 { grid-template-columns: repeat(24, 1fr); gap: 6px; }
+
+/* ---------- answered questions ---------- */
+
+.ans td:first-child { white-space: nowrap; }
+.ans .yes { color: var(--good); font-weight: 600; }
+.ans .no  { color: var(--bad);  font-weight: 600; }
+
+.elab {
+  margin-top: 26px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 22px 24px;
+}
+.elab__h { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.elab__q { font-family: var(--f-mono); font-size: 11.5px; color: var(--accent); background: var(--accent-soft); padding: 3px 8px; border-radius: 5px; }
+.elab__t { font-size: 18px; font-weight: 600; margin: 0; }
+.elab p { margin: 0 0 13px; font-size: 15px; line-height: 1.6; color: var(--ink-2); max-width: 66ch; }
+.elab p:last-child { margin-bottom: 0; }
+.elab p strong { color: var(--ink); }
+.elab ul { margin: 0 0 13px; padding-left: 20px; display: flex; flex-direction: column; gap: 7px; }
+.elab li { font-size: 14.5px; color: var(--ink-2); line-height: 1.5; }
+.elab__ask {
+  margin-top: 4px;
+  padding: 14px 16px;
+  border-radius: 9px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+}
+.elab__ask p { margin: 0; font-size: 14.5px; color: var(--ink); }
+.elab__ask b { color: var(--warn); }
+
+/* Persona references are always the full name — no abbreviations, so the
+   chip has to read as words rather than as a code. */
+.p-tag {
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background: var(--accent-soft);
+  color: var(--accent-2);
+  border: 1px solid var(--accent);
+  white-space: nowrap;
+  display: inline-block;
+}
+td .p-tag { margin: 1px 2px 1px 0; }
+.p-card__name { font-size: 18px; }
+.p-card__top { gap: 12px; }
+
+/* ---------- prototype: page schematic ---------- */
+
+.proto {
+  margin-top: 26px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.proto__hero {
+  background: #00201e;
+  color: #8ed8ca;
+  padding: 30px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  position: relative;
+}
+.proto__hero span {
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.proto__orb {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 1px dashed rgba(142,216,202,.55);
+}
+.proto__badge {
+  position: absolute;
+  right: 14px; top: 14px;
+  font-family: var(--f-mono);
+  font-size: 9.5px;
+  letter-spacing: .14em;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  border: 1px solid rgba(142,216,202,.5);
+  color: #8ed8ca;
+}
+.proto__body { padding: 20px 22px 18px; background: var(--surface-2); }
+.proto__row { display: grid; grid-template-columns: 10fr 7fr 7fr; gap: 14px; }
+.proto__slot {
+  border: 1px dashed var(--line-2);
+  border-radius: 14px;
+  background: var(--surface);
+  min-height: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--ink-3);
+}
+.proto__slot b { font-family: var(--f-mono); font-size: 12px; color: var(--accent-2); font-weight: 500; }
+.proto__slot em { font-style: normal; font-size: 11.5px; }
+.proto__foot {
+  padding: 11px 22px 16px;
+  background: var(--surface-2);
+  text-align: right;
+  font-size: 12.5px;
+  color: var(--accent-2);
+  font-weight: 500;
+}
+
+/* ---------- prototype: phases ---------- */
+
+.phases { display: grid; gap: 12px; margin-top: 22px; counter-reset: ph; }
+@media (min-width: 860px) { .phases { grid-template-columns: repeat(3, 1fr); } }
+.phase {
+  counter-increment: ph;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.phase::before {
+  content: "Phase " counter(ph);
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.phase h4 { margin: 0; font-size: 16.5px; font-weight: 600; line-height: 1.3; }
+.phase p { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.55; }
+.phase__why { font-size: 13.5px; color: var(--ink-3); padding-top: 9px; border-top: 1px dashed var(--line-2); line-height: 1.5; }
+
+/* ---------- prototype: real card mockups ---------- */
+
+.mocks { display: grid; gap: 16px; margin-top: 22px; }
+@media (min-width: 760px) { .mocks { grid-template-columns: 1fr 1fr; } }
+
+.mock { display: flex; flex-direction: column; gap: 10px; }
+.mock__meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); }
+
+/* Mirrors the portal's card chrome: --radius-2xl, white surface, 1px inset. */
+.mcard {
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 176px;
+}
+.mcard__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mcard__label {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 11.5px; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ink);
+}
+.mcard__dot { width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+.mcard__upd { font-family: var(--f-mono); font-size: 10px; color: var(--ink-3); white-space: nowrap; }
+.mcard__body { display: flex; flex-direction: column; gap: 9px; flex: 1; }
+.mcard__foot { font-size: 13px; font-weight: 600; color: var(--accent-2); margin-top: auto; }
+
+.mrow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13.5px; }
+.mrow b { font-weight: 500; color: var(--ink); }
+.mrow em { font-style: normal; font-family: var(--f-mono); font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+.mrow .live { color: var(--warn); }
+
+.mdig { display: flex; gap: 10px; align-items: baseline; font-size: 13.5px; }
+.mdig b { font-weight: 600; color: var(--ink); }
+.mdig span { color: var(--ink-2); }
+.mdig em { font-style: normal; font-family: var(--f-mono); font-size: 10.5px; color: var(--ink-3); margin-left: auto; white-space: nowrap; }
+
+.mmeter__top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+.mmeter__pkg { font-family: var(--f-mono); font-size: 11.5px; color: var(--ink-2); }
+.mmeter__pct { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mmeter__track { height: 9px; border-radius: 9999px; background: var(--surface-2); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.mmeter__fill { height: 100%; width: 68%; border-radius: 9999px; background: var(--accent); }
+.mmeter__sub { font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+.mprog { display: flex; gap: 3px; }
+.mprog i { width: 15px; height: 5px; border-radius: 9999px; background: var(--line-2); }
+.mprog i.on { background: var(--accent); }
+
+/* ---------- prototype: scope-out list ---------- */
+
+.nots { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 9px; }
+@media (min-width: 700px) { .nots { grid-template-columns: 1fr 1fr; } }
+.nots li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 10px;
+  align-items: start;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 12px 14px;
+}
+.nots li::before { content: "✕"; color: var(--bad); font-size: 12px; line-height: 1.5; }
+.nots b { color: var(--ink); font-weight: 600; }
+
+
+/* ---------- prior art ---------- */
+
+.pat { margin-top: 26px; display: grid; gap: 22px; }
+@media (min-width: 880px) { .pat { grid-template-columns: 300px minmax(0,1fr); gap: 32px; align-items: start; } }
+
+.pat__h { display: flex; align-items: baseline; gap: 11px; flex-wrap: wrap; margin: 40px 0 0; }
+.pat__n {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 5px;
+  padding: 3px 8px;
+}
+.pat__t { font-size: 18px; font-weight: 600; margin: 0; }
+.pat__src { font-family: var(--f-mono); font-size: 11px; color: var(--ink-3); margin-left: auto; }
+
+.pat p { margin: 0 0 13px; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.pat p:last-child { margin-bottom: 0; }
+.pat strong { color: var(--ink); }
+
+/* schematic frames */
+.sk2 {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sk2__cap {
+  font-family: var(--f-mono);
+  font-size: 9.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.sk2__row { display: grid; grid-template-columns: 10fr 7fr 7fr; gap: 7px; }
+.sk2__card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; height: 56px; }
+.sk2__slot {
+  border: 1.5px dashed var(--accent);
+  border-radius: 8px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  font-size: 18px;
+  background: transparent;
+}
+.sk2__panes { display: grid; grid-template-columns: 5fr 7fr; gap: 7px; }
+.sk2__list { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 5px; }
+.sk2__li { height: 9px; border-radius: 3px; background: var(--surface-2); }
+.sk2__li.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.sk2__li.hd { background: transparent; box-shadow: none; height: 7px; width: 48%; border-radius: 2px; background: var(--line-2); margin-top: 4px; }
+.sk2__prev {
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.sk2__prevcard { width: 100%; height: 42px; border-radius: 6px; background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.sk2__dots { display: flex; gap: 4px; }
+.sk2__dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--line-2); }
+.sk2__dots i.on { background: var(--accent); }
+.sk2__sug { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 11px; display: flex; flex-direction: column; gap: 7px; }
+.sk2__sugtop { height: 30px; border-radius: 5px; background: var(--accent-soft); }
+.sk2__btns { display: flex; gap: 5px; }
+.sk2__btn { flex: 1; height: 17px; border-radius: 4px; border: 1px solid var(--line-2); }
+.sk2__btn.p { background: var(--accent); border-color: var(--accent); }
+.sk2__why { font-size: 9.5px; color: var(--accent-2); text-decoration: underline; text-underline-offset: 2px; }
+
+.verdict {
+  margin-top: 13px;
+  padding: 13px 15px;
+  border-radius: 9px;
+  background: var(--good-bg);
+  border: 1px solid var(--good-line);
+}
+.verdict p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink); }
+.verdict--no { background: var(--bad-bg); border-color: var(--bad); }
+
+.caveat {
+  margin-top: 24px;
+  border-left: 3px solid var(--warn-line);
+  background: var(--warn-bg);
+  border-radius: 0 11px 11px 0;
+  padding: 18px 22px;
+}
+.caveat p { margin: 0 0 11px; font-size: 15px; line-height: 1.6; color: var(--ink); }
+.caveat p:last-child { margin-bottom: 0; }
+.caveat b { font-weight: 600; }
+
+</style>
+
+<div class="wrap">
+
+  <header class="mast">
+    <p class="eyebrow">Trulioo Portal<span>/</span>Home<span>/</span>Explorations<span>/</span>02</p>
+    <h1>The modular home grid</h1>
+    <p class="goal"><em>“Create a workspace that adapts to how each user works and supports transaction review, follow-up work, and self-service.”</em></p>
+    <div class="meta">
+      <span class="chip chip--on">Item 1 — Customizable homepage</span>
+      <span class="chip chip--off">Item 2 — Transaction views</span>
+      <span class="chip chip--off">Item 3 — Named chat sessions</span>
+      <span class="chip chip--rec">Hero &amp; look-and-feel locked · grid free</span>
+      <span class="chip">Three directions · nothing picked</span>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Sections">
+      <p class="toc__head">Contents</p>
+      <ul class="toc__list">
+        <li><a href="#s1"><b>01</b><span>Locked and free</span></a></li>
+        <li><a href="#s2"><b>02</b><span>What the platform does</span></a></li>
+        <li><a href="#s3"><b>03</b><span>The personas</span></a></li>
+        <li><a href="#s4"><b>04</b><span>The errand-driven majority</span></a></li>
+        <li><a href="#s5"><b>05</b><span>The onboarding form</span></a></li>
+        <li><a href="#s6"><b>06</b><span>Common baseline</span></a></li>
+        <li><a href="#s7"><b>07</b><span>Prior art</span></a></li>
+        <li><a href="#s8"><b>08</b><span>Three directions</span></a></li>
+        <li><a href="#s9"><b>09</b><span>First prototype</span></a></li>
+      </ul>
+    </nav>
+
+    <main>
+
+      <!-- ============ 1 ============ -->
+      <section id="s1">
+        <div class="h2"><b>01</b><h2>Locked and free</h2></div>
+
+        <div class="lf">
+          <div class="lf__box lf__box--lock">
+            <p class="lf__k">Locked — the hero</p>
+            <p>The dark band, the dot globe, the orb, <code>Welcome back, {name}.</code>, the composer and its disclaimer. Untouched by anything in this document.</p>
+          </div>
+          <div class="lf__box lf__box--lock">
+            <p class="lf__k">Locked — the look-and-feel</p>
+            <p>Card chrome (<code>--radius-2xl</code>, <code>--surface-neutral-01</code>, 1px inset border, 24px padding), the type ramp, the token palette, the alert card’s <code>--surface-selected</code> treatment, the rail, chat dock and drawer. A new card must be indistinguishable in <em>style</em> from the three that exist.</p>
+          </div>
+          <div class="lf__box lf__box--free">
+            <p class="lf__k">Free — the grid</p>
+            <p>Column count, row compositions, how many rows, and what occupies them. This is where every direction below spends its budget.</p>
+          </div>
+        </div>
+
+        <div class="call">
+          <p class="call__k">The default is the proof</p>
+          <p>A user who skips onboarding gets <strong>today’s homepage content</strong> — spike alert, verification summary, recent transactions — at today’s proportions. Customization is what happens <em>after</em> someone asks for it.</p>
+        </div>
+      </section>
+
+      <!-- ============ 2 ============ -->
+      <section id="s2">
+        <div class="h2"><b>02</b><h2>What the platform does</h2></div>
+        <p class="goal" style="margin-top:24px"><em>“There’s no making decisions at this point. The platform is mostly for running and viewing/following up.”</em></p>
+
+        <div class="body">
+          <p><b>The code agrees.</b> Across the portal the action verbs are <code>Continue</code>, <code>Copy Transaction ID</code>, <code>Download Transaction</code>, and resume-an-incomplete-run (<code>js/d3-kyb-resume.js</code>). There is no approve, reject or escalate anywhere in it.</p>
+          <p>So there is no decision queue on this homepage, and no card that asks a user to rule on anything.</p>
+        </div>
+
+        <div class="verbs">
+          <div class="verb">
+            <span class="verb__n">Run</span>
+            <p>Start a verification, or resume one you didn’t finish.</p>
+            <p class="verb__have">Already here — the composer; <code>d3-kyb-resume.js</code> (<code>d3-kyb-incomplete</code>)</p>
+          </div>
+          <div class="verb">
+            <span class="verb__n">View</span>
+            <p>Open a result, a report, a figure, an export.</p>
+            <p class="verb__have">Already here — Transactions, the report drawer, Download Transaction</p>
+          </div>
+          <div class="verb">
+            <span class="verb__n">Follow up</span>
+            <p>Come back to something in flight, late, or worth a second look.</p>
+            <p class="verb__have">Already here — <code>d3-kyb-pending.js</code>, Brightwater’s 24-hour case and its “ready” notification</p>
+          </div>
+        </div>
+
+        <div class="body">
+          <p>These three verbs organise the catalogue in §6.3. They come from what the product does rather than from what the personas want, which is why they’re a safer skeleton than grouping by topic.</p>
+        </div>
+
+        <div class="call">
+          <p class="call__k">What this means for manual reviewers</p>
+          <p>Manual reviewers do review work — but if the platform can’t take their decision, the decision happens in <em>their</em> system, not ours. Their homepage is therefore about <strong>throughput</strong>, not judgement: what did I run, what’s still running, what came back.</p>
+          <p>That’s coherent, buildable today, and it needs fewer cards than a decision queue would have.</p>
+        </div>
+      </section>
+
+      <!-- ============ 3 ============ -->
+      <section id="s3">
+        <div class="h2"><b>03</b><h2>The personas</h2></div>
+        <p class="lede">From <em>Personas Analysis</em>. Developers and integration engineers are out of scope per the brief. Each persona is referred to by its full name throughout.</p>
+
+        <div class="people">
+          <article class="p-card">
+            <div class="p-card__top"><p class="p-card__name">Manual reviewers</p><span class="p-card__freq">daily · long sessions</span></div>
+            <p>Front-line risk operators and contracted/offshore review teams — L1 teams in Vietnam, contracted teams for PayPal and Airbnb.</p>
+            <p class="p-quote">“They rely on fast, single-screen profile views.”</p>
+            <p class="p-need"><b>From Home:</b> throughput — what I ran, what’s still running, what came back.<br><b>Constraint that shapes the mechanism:</b> phones locked in boxes, no 2FA app, paper MFA codes; locked-down and plausibly <b>shared</b> machines — which is why layout and in-flight work must persist per user account rather than per browser (§6.5).</p>
+          </article>
+
+          <article class="p-card">
+            <div class="p-card__top"><p class="p-card__name">Compliance officers</p><span class="p-card__freq">sporadic</span></div>
+            <p>Compliance leads, risk officers and legal auditors. Verifying regulatory adherence, testing retention-policy rules — 3-day and 90-day purges — reviewing field-level match logic, monitoring user access history.</p>
+            <p class="p-need"><b>From Home:</b> what changed since last time; retention and purge status, audit trails, exports.</p>
+          </article>
+
+          <article class="p-card">
+            <div class="p-card__top"><p class="p-card__name">Business stakeholders</p><span class="p-card__freq">periodic</span></div>
+            <p>Product managers, business analysts, operations managers and compliance leaders — none of whom touch API code. Evaluating capability, exploring country coverage, testing match rules with test entities.</p>
+            <p class="p-need"><b>From Home:</b> self-service analytics — spend, pass rates, latency — <b>to avoid relying on manual exports</b>.</p>
+          </article>
+
+          <article class="p-card">
+            <div class="p-card__top"><p class="p-card__name">User administrators</p><span class="p-card__freq">as needed</span></div>
+            <p>Corporate IT, security administrators and HR leads. Managing employee accounts, role permissions, SSO, offboarding checklists.</p>
+            <p class="p-need"><b>From Home:</b> account lifecycle, and visibility of who has access to what.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ 4 ============ -->
+      <section id="s4">
+        <div class="h2"><b>04</b><h2>The errand-driven majority</h2></div>
+
+        <div class="stat-pair">
+          <div class="bigstat bigstat--hero">
+            <span class="bigstat__n">~98%</span>
+            <p class="bigstat__k">API-first enterprise clients</p>
+            <p class="bigstat__s">Of total volume. Their teams “rarely log into the portal post-onboarding except for password resets, transaction searches, audit reviews, or downloading PDF reports.”</p>
+          </div>
+          <div class="bigstat">
+            <span class="bigstat__n">~2%</span>
+            <p class="bigstat__k">Portal-only &amp; manual review clients</p>
+            <p class="bigstat__s">Clients without API integration resources, or running low-volume fast-turnaround manual verifications, who rely on the portal daily.</p>
+          </div>
+        </div>
+
+        <div class="body">
+          <p>By volume the portal’s visitor is <strong>infrequent and errand-driven</strong> — they came for one specific thing. Two consequences that survive into every direction below:</p>
+          <p><b>“What changed since you were last here” beats “what is true now.”</b></p>
+          <p><b>The errand needs a path.</b> Transaction search, audit review and PDF download are three of the four named reasons anyone logs in.</p>
+        </div>
+
+        <div class="call call--warn">
+          <p class="call__k">Stated fairly</p>
+          <p>Volume is not time-in-product. Manual reviewers are 2% of volume but probably most of the <em>hours</em> spent in the portal. Both deserve a layout — which is the argument for personas rather than one tuned default.</p>
+        </div>
+      </section>
+
+      <!-- ============ 5 ============ -->
+      <section id="s5">
+        <div class="h2"><b>05</b><h2>The onboarding form</h2></div>
+        <p class="lede">Three questions, asked <strong>once</strong> at first sign-in. Skippable, re-runnable later from Settings, and never asked again. Answer them below to see the homepage each combination produces.</p>
+
+        <div class="form">
+          <div class="form__grid">
+            <div class="form__qs">
+              <div>
+                <p class="q__n">Question 1 · required</p>
+                <p class="q__t">What brings you to the portal most often?</p>
+                <div class="q__opts" id="q1" role="group" aria-label="Question 1">
+                  <button type="button" class="qopt" data-v="reviewers" aria-pressed="false"><span class="qopt__mark"></span>Running verifications and following up on results</button>
+                  <button type="button" class="qopt" data-v="compliance" aria-pressed="false"><span class="qopt__mark"></span>Checking we’re meeting compliance and retention policy</button>
+                  <button type="button" class="qopt" data-v="business" aria-pressed="true"><span class="qopt__mark"></span>Understanding performance, spend and coverage</button>
+                  <button type="button" class="qopt" data-v="admins" aria-pressed="false"><span class="qopt__mark"></span>Managing who has access</button>
+                </div>
+              </div>
+
+              <div>
+                <p class="q__n">Question 2</p>
+                <p class="q__t">How often will you be here?</p>
+                <div class="q__opts" id="q2" role="group" aria-label="Question 2">
+                  <button type="button" class="qopt" data-v="daily" aria-pressed="false"><span class="qopt__mark"></span>Most days</button>
+                  <button type="button" class="qopt" data-v="monthly" aria-pressed="true"><span class="qopt__mark"></span>A few times a month</button>
+                  <button type="button" class="qopt" data-v="rare" aria-pressed="false"><span class="qopt__mark"></span>Only when I need something specific</button>
+                </div>
+              </div>
+
+              <div>
+                <p class="q__n">Question 3 · choose any</p>
+                <p class="q__t">What do you need to walk away with?</p>
+                <div class="q__opts" id="q3" role="group" aria-label="Question 3">
+                  <button type="button" class="qopt qopt--multi" data-v="results" aria-pressed="false"><span class="qopt__mark"></span>Results I can act on elsewhere</button>
+                  <button type="button" class="qopt qopt--multi" data-v="export" aria-pressed="false"><span class="qopt__mark"></span>A report or export for someone else</button>
+                  <button type="button" class="qopt qopt--multi" data-v="coverage" aria-pressed="false"><span class="qopt__mark"></span>An answer about coverage or capability</button>
+                  <button type="button" class="qopt qopt--multi" data-v="health" aria-pressed="false"><span class="qopt__mark"></span>Confidence that nothing’s broken</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="form__out">
+              <p class="form__outk">Resulting homepage — row one, 10 · 7 · 7</p>
+              <p class="form__who" id="whoOut">—</p>
+              <div class="slotrow" id="slotOut" role="img" aria-label="Resulting card layout"></div>
+              <p class="form__note" id="noteOut"></p>
+              <button type="button" class="btn-reset" id="skipBtn">Simulate “Skip”</button>
+            </aside>
+          </div>
+        </div>
+
+        <div class="call">
+          <p class="call__k">What skip does</p>
+          <p>Skip renders <strong>today’s homepage content, unchanged</strong>. It is the generic default — no admin configuration, no org template. It happens to be the <b>business stakeholders</b> layout, which is a fact worth knowing rather than a coincidence to hide.</p>
+        </div>
+
+        <div class="body">
+          <p><b>Question 2 does the work the research demands.</b> It cuts across persona — a sporadic manual reviewer and a daily one want different first slots — and it’s what lets the errand-driven majority from §04 land on the <span class="bt">digest</span> card without having to ask for it.</p>
+        </div>
+      </section>
+
+      <!-- ============ 6 ============ -->
+      <section id="s6">
+        <div class="h2"><b>06</b><h2>Common baseline</h2></div>
+        <p class="lede">Shared by all three directions. Only what’s built on top of this is up for debate.</p>
+
+        <h3 class="h3">6.1 — The grid: 24 columns</h3>
+        <div class="body">
+          <p>The grid is free to change, but it has one hard requirement: <strong>it must be able to express today’s row</strong>, or the default stops being today’s page.</p>
+          <p>Today’s row is bespoke — <code class="mono">1.44fr 1fr 1fr</code> at <code class="mono">min(1214px, 100% − 64px)</code> with a 16px gap, giving roughly <b>495 / 344 / 344</b>. A 12-column grid can’t produce it: 344px falls between span-3 (292px) and span-4 (394px). <b>24 columns can.</b></p>
+        </div>
+
+        <div class="gridlab">
+          <div class="gridlab__bar">
+            <span class="gridlab__lbl">Row composition</span>
+            <button type="button" class="seg" data-row="10,7,7" aria-pressed="true">10 · 7 · 7 — today</button>
+            <button type="button" class="seg" data-row="8,8,8" aria-pressed="false">8 · 8 · 8</button>
+            <button type="button" class="seg" data-row="12,12" aria-pressed="false">12 · 12</button>
+            <button type="button" class="seg" data-row="6,6,6,6" aria-pressed="false">6 · 6 · 6 · 6</button>
+            <button type="button" class="seg" data-row="16,8" aria-pressed="false">16 · 8</button>
+            <button type="button" class="seg" data-row="24" aria-pressed="false">24</button>
+          </div>
+          <div class="gridlab__stage">
+            <div class="ruler ruler--24" id="ruler24" aria-hidden="true"></div>
+            <div class="demo demo--24" id="demo" role="img" aria-label="Grid row composition preview"></div>
+          </div>
+          <p class="gridlab__note" id="demoNote"></p>
+        </div>
+
+        <div class="call call--warn">
+          <p class="call__k">Flag for a ruling</p>
+          <p><strong>10 / 7 / 7 lands within ~2px of today’s bespoke values</strong> — 496.5 vs 494.8, and 342.75 vs 343.6. Visually identical, but not byte-identical. If the default must be <em>exactly</em> <code>1.44fr 1fr 1fr</code>, keep that one row hard-coded and use 24 columns for everything else. It costs one special case.</p>
+          <p><b>Alternative, if 24 columns reads as over-engineered:</b> skip columns entirely and offer a short list of <strong>named row templates</strong> — today’s, thirds, halves, quarters. Less expressive, nothing to learn, and the default is exact by construction.</p>
+        </div>
+
+        <h3 class="h3">6.2 — Card anatomy</h3>
+        <div class="anat">
+          <div>
+            <div class="spec">
+              <div class="spec__row">
+                <span class="spec__label"><span class="spec__dot"></span>STILL RUNNING</span>
+                <span class="spec__fresh">Updated 09:14</span>
+              </div>
+              <div class="spec__body">body — one of six types</div>
+              <div class="spec__row"><span class="spec__foot">Follow up on 3 runs →</span></div>
+            </div>
+            <p style="font-size:13.5px;color:var(--ink-3);margin:12px 2px 0;line-height:1.5">Unchanged in <em>style</em> from the three cards that exist — written down so new ones match rather than drift. The footer always hands off, and its verb is always one of the three from §02.</p>
+          </div>
+
+          <div>
+            <div class="call" style="margin:0 0 18px">
+              <p class="call__k">Mandatory on every card</p>
+              <p><strong>A last-updated stamp.</strong> Direction C needs it most: a slot that reorders itself has to say when it last reconsidered.</p>
+            </div>
+            <div class="tw" style="margin-top:0">
+              <table style="min-width:460px">
+                <thead><tr><th>Type</th><th>Shape</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="bt">narrative</span></td><td>1–2 sentences + inline drill-downs</td><td class="has">Exists</td></tr>
+                  <tr><td><span class="bt">stat</span></td><td>Big number, trend tag, ≤3 sub-counts</td><td class="has">Exists</td></tr>
+                  <tr><td><span class="bt">list</span></td><td>Entity + status + time rows, each a link</td><td class="has">Exists</td></tr>
+                  <tr><td><span class="bt">meter</span></td><td>Progress + threshold + headroom</td><td>New</td></tr>
+                  <tr><td><span class="bt">chart</span></td><td>One series, no axis chrome below half-width</td><td>New</td></tr>
+                  <tr><td><span class="bt">digest</span></td><td>Dated delta list — what moved since you left</td><td>New</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="font-size:13.5px;color:var(--ink-3);margin:12px 2px 0;line-height:1.5">There is deliberately no type with inline decision controls — see §02. <b>States:</b> <span class="mono">loading · ready · empty · stale · error · needs-setup</span>. The empty state carries the most weight — a follow-up card with nothing in it should say <em>“Nothing waiting on you”</em> with confidence, not render an empty table.</p>
+          </div>
+        </div>
+
+        <h3 class="h3">6.3 — The catalogue</h3>
+        <p class="body" style="margin:0">Twenty-seven cards, organised by the three verbs. Three exist today.</p>
+
+        <div class="fam">
+          <div class="fam__head"><span class="fam__id">Verb</span><p class="fam__name">Follow up</p><span class="fam__job">things that want you back</span></div>
+          <div class="tw">
+            <table>
+              <thead><tr><th>Card</th><th>Body</th><th>For</th><th>Backing</th></tr></thead>
+              <tbody>
+                <tr><td>Since your last visit</td><td><span class="bt">digest</span></td><td><span class="p-tag">Compliance officers</span> all</td><td>§04 — the errand-driven visitor</td></tr>
+                <tr><td>Still running</td><td><span class="bt">list</span></td><td><span class="p-tag">Manual reviewers</span> <span class="p-tag">Compliance officers</span></td><td><code>d3-kyb-pending.js</code> — Brightwater’s 24h case</td></tr>
+                <tr><td>Came back while you were away</td><td><span class="bt">list</span></td><td><span class="p-tag">Manual reviewers</span></td><td>The pending “ready” notification</td></tr>
+                <tr><td>Pick up where you left off</td><td><span class="bt">list</span></td><td><span class="p-tag">Manual reviewers</span></td><td><code>d3-kyb-resume.js</code> (<code>d3-kyb-incomplete</code>)</td></tr>
+                <tr><td>Worth a second look</td><td><span class="bt">list</span></td><td><span class="p-tag">Manual reviewers</span></td><td>3 <code>Not Verified</code>, 2 <code>High Risk</code>, 3 <code>Medium Risk</code></td></tr>
+                <tr><td>Open sessions</td><td><span class="bt">list</span></td><td>all</td><td><b>Item 3</b> — named chats land here</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="fam">
+          <div class="fam__head"><span class="fam__id">Verb</span><p class="fam__name">Run</p><span class="fam__job">start work</span></div>
+          <div class="tw">
+            <table>
+              <thead><tr><th>Card</th><th>Body</th><th>For</th><th>Backing</th></tr></thead>
+              <tbody>
+                <tr><td>Start a verification</td><td><span class="bt">list</span></td><td><span class="p-tag">Manual reviewers</span></td><td>Recent subjects + the composer</td></tr>
+                <tr><td>Run from a saved view</td><td><span class="bt">list</span></td><td>all</td><td><b>Item 2</b></td></tr>
+                <tr><td>Test entities</td><td><span class="bt">list</span></td><td><span class="p-tag">Business stakeholders</span></td><td>“testing match rules using test entities”</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="fam">
+          <div class="fam__head"><span class="fam__id">Verb</span><p class="fam__name">View — results</p></div>
+          <div class="tw">
+            <table>
+              <thead><tr><th>Card</th><th>Body</th><th>For</th><th>Backing</th></tr></thead>
+              <tbody>
+                <tr><td><b>Spike alert</b> <span class="has">· exists</span></td><td><span class="bt">narrative</span></td><td><span class="p-tag">Business stakeholders</span></td><td><code>.d1-brief__card--alert</code></td></tr>
+                <tr><td><b>Verification summary</b> <span class="has">· exists</span></td><td><span class="bt">stat</span></td><td><span class="p-tag">Business stakeholders</span></td><td>47 / 12 / 6 / 29</td></tr>
+                <tr><td><b>Recent transactions</b> <span class="has">· exists</span></td><td><span class="bt">list</span></td><td>all</td><td>Newest 3 of <code>UT_TRANSACTIONS</code></td></tr>
+                <tr><td>Reports you opened recently</td><td><span class="bt">list</span></td><td><span class="p-tag">Compliance officers</span> <span class="p-tag">Business stakeholders</span></td><td>The report drawer</td></tr>
+                <tr><td>Exports &amp; downloads</td><td><span class="bt">list</span></td><td><span class="p-tag">Compliance officers</span></td><td>Download Transaction</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="fam">
+          <div class="fam__head"><span class="fam__id">Verb</span><p class="fam__name">View — analytics and self-service</p></div>
+          <div class="tw">
+            <table>
+              <thead><tr><th>Card</th><th>Body</th><th>For</th><th>Backing</th></tr></thead>
+              <tbody>
+                <tr><td>Pass rate trend</td><td><span class="bt">chart</span></td><td><span class="p-tag">Business stakeholders</span></td><td>Named explicitly in research</td></tr>
+                <tr><td>Spend &amp; consumption</td><td><span class="bt">meter</span></td><td><span class="p-tag">Business stakeholders</span></td><td>Named explicitly in research</td></tr>
+                <tr><td>Latency</td><td><span class="bt">chart</span></td><td><span class="p-tag">Business stakeholders</span></td><td>Named explicitly in research</td></tr>
+                <tr><td>By country</td><td><span class="bt">chart</span></td><td><span class="p-tag">Business stakeholders</span></td><td>12 countries; US 4, UK 2</td></tr>
+                <tr><td>By product</td><td><span class="bt">stat</span></td><td><span class="p-tag">Business stakeholders</span></td><td>Essentials 6 · Insights 5 · Complete 5</td></tr>
+                <tr><td>Country coverage</td><td><span class="bt">list</span></td><td><span class="p-tag">Business stakeholders</span></td><td>Data Source Guides</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="fam">
+          <div class="fam__head"><span class="fam__id">Verb</span><p class="fam__name">Compliance and administration</p></div>
+          <div class="tw">
+            <table>
+              <thead><tr><th>Card</th><th>Body</th><th>For</th><th>Backing</th></tr></thead>
+              <tbody>
+                <tr><td>Retention &amp; purge status</td><td><span class="bt">meter</span></td><td><span class="p-tag">Compliance officers</span></td><td>3-day / 90-day purge verification</td></tr>
+                <tr><td>Audit trail</td><td><span class="bt">list</span></td><td><span class="p-tag">Compliance officers</span></td><td>Research</td></tr>
+                <tr><td>Access &amp; permission changes</td><td><span class="bt">list</span></td><td><span class="p-tag">Compliance officers</span> <span class="p-tag">User administrators</span></td><td>User access history</td></tr>
+                <tr><td>Pending access requests</td><td><span class="bt">list</span></td><td><span class="p-tag">User administrators</span></td><td>New</td></tr>
+                <tr><td>Offboarding checklist</td><td><span class="bt">list</span></td><td><span class="p-tag">User administrators</span></td><td>Research</td></tr>
+                <tr><td>Users &amp; roles</td><td><span class="bt">stat</span></td><td><span class="p-tag">User administrators</span></td><td><code>organization-admin/</code></td></tr>
+                <tr><td>Authentication health</td><td><span class="bt">stat</span></td><td><span class="p-tag">User administrators</span></td><td>SSO + the paper-MFA problem in §03</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3 class="h3">6.5 — Ownership and persistence</h3>
+        <div class="opts opts--2">
+          <div class="opt opt--pick">
+            <div class="opt__top"><p class="opt__name">A verification is owned by the user account that started it</p></div>
+            <p>So <strong>“my” is a real scope on this page</strong> rather than a figure of speech. Three cards are unambiguous because of it: <b>Pick up where you left off</b> shows your unfinished runs, not a colleague’s; <b>Came back while you were away</b> means away from <em>your</em> session; <b>Still running</b> means the runs you started.</p>
+          </div>
+          <div class="opt opt--pick">
+            <div class="opt__top"><p class="opt__name">Layout is stored per user account, not per browser</p></div>
+            <p>Shared workstations are a documented reality for manual reviewers (§03), so a layout living in the browser would hand one reviewer’s workspace to the next shift.</p>
+            <p class="cost"><b>Note:</b> the same applies to in-flight work, which today lives in <code>sessionStorage</code>. See <code>02a-open-questions.md</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 7 ============ -->
+      <section id="s7">
+        <div class="h2"><b>07</b><h2>Prior art — nine customization flows</h2></div>
+        <p class="lede">Source: <strong>Customization/Widget Flows</strong> in <code class="mono">Portal-2.0-Design---2026</code> — nine products, sixty-five screens.</p>
+
+        <div class="tw">
+          <table>
+            <thead><tr><th>Product</th><th>Flow</th><th class="num">Steps</th></tr></thead>
+            <tbody>
+              <tr><td><b>Xero</b></td><td>Editing widgets</td><td class="num mono">7</td></tr>
+              <tr><td><b>Twenty</b></td><td>Adding a widget (chart)</td><td class="num mono">10</td></tr>
+              <tr><td><b>Steep</b></td><td>Adding a widget</td><td class="num mono">7</td></tr>
+              <tr><td><b>Revolut Business</b></td><td>Adding a widget</td><td class="num mono">6</td></tr>
+              <tr><td><b>Base44</b></td><td>Customizing a dashboard</td><td class="num mono">4</td></tr>
+              <tr><td><b>Whop</b></td><td>Editing widgets</td><td class="num mono">9</td></tr>
+              <tr><td><b>Shopify</b></td><td>Customizing analytics view</td><td class="num mono">10</td></tr>
+              <tr><td><b>QuickBooks</b></td><td>Adding widgets</td><td class="num mono">6</td></tr>
+              <tr><td><b>Aboard</b></td><td>Adding a widget</td><td class="num mono">6</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="caveat">
+          <p><b>Read these with one caveat.</b> Eight of the nine are products where the dashboard <em>is</em> the product. Xero, Shopify, QuickBooks, Base44 and Twenty all exist to show you numbers you arranged. Our homepage is a <em>briefing</em> in front of a verification tool — and the anti-goal in §01 is precisely that it must not become a dashboard builder.</p>
+          <p>So these are a source of <b>mechanics, not of ambition</b>. Copy the interactions; don’t inherit the premise that more widgets is better.</p>
+        </div>
+
+        <h3 class="h3">7.1 — Five patterns worth taking</h3>
+
+        <div class="pat__h"><span class="pat__n">01</span><p class="pat__t">The empty slot is the entry point</p><span class="pat__src">QuickBooks</span></div>
+        <div class="pat">
+          <div class="sk2">
+            <span class="sk2__cap">inline in the grid</span>
+            <div class="sk2__row">
+              <div class="sk2__card"></div>
+              <div class="sk2__slot">+</div>
+              <div class="sk2__card"></div>
+            </div>
+          </div>
+          <div>
+            <p>QuickBooks puts a <strong>dashed tile with a <code>+</code> inline in the grid</strong>, sitting in sequence with the real cards. No hover chrome on existing cards, no edit mode to enter, no toolbar. The affordance is a card-shaped hole where a card could go.</p>
+            <div class="verdict">
+              <p><b>This resolves the affordance problem in §01.</b> We were choosing between Settings-only (invisible) and a hover-reveal <code>⋯</code> (touches the look-and-feel). An empty slot is a third option: visible, discoverable, and it adds nothing to the cards themselves. It costs one slot of space and no existing pixels.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pat__h"><span class="pat__n">02</span><p class="pat__t">Two-pane picker — list left, live preview right</p><span class="pat__src">Aboard · Steep</span></div>
+        <div class="pat">
+          <div class="sk2">
+            <span class="sk2__cap">“Which widget would you like to add?”</span>
+            <div class="sk2__panes">
+              <div class="sk2__list">
+                <span class="sk2__li on"></span><span class="sk2__li"></span><span class="sk2__li"></span>
+                <span class="sk2__li"></span><span class="sk2__li"></span><span class="sk2__li"></span>
+              </div>
+              <div class="sk2__prev">
+                <span class="sk2__prevcard"></span>
+                <span class="sk2__dots"><i class="on"></i><i></i></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <p>Aboard’s modal is titled with a question — <em>“Which widget would you like to add?”</em> — with a scrollable icon list on the left and, on the right, the selected widget <strong>rendered live</strong> with a one-line description and its <strong>size variants in a carousel</strong>. You pick the size by looking at it.</p>
+            <p>Steep does the same in a single column: a large live preview on top, the configuration beneath it.</p>
+            <div class="verdict">
+              <p><b>This answers a problem §6.1 creates.</b> A card that renders in both a span-10 and a span-7 slot ships two compositions. Asking someone to choose “wide or standard” in the abstract is a worse question than showing them both.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pat__h"><span class="pat__n">03</span><p class="pat__t">Group the catalogue</p><span class="pat__src">QuickBooks</span></div>
+        <div class="pat">
+          <div class="sk2">
+            <span class="sk2__cap">“Select widgets for your dashboard”</span>
+            <div class="sk2__list">
+              <span class="sk2__li hd"></span>
+              <span class="sk2__li on"></span><span class="sk2__li"></span>
+              <span class="sk2__li hd"></span>
+              <span class="sk2__li"></span><span class="sk2__li on"></span><span class="sk2__li"></span>
+            </div>
+          </div>
+          <div>
+            <p>QuickBooks’s panel is grouped into sections — an overview group, <em>Smart suggestions</em>, then <em>All insights</em>: Sales, Accounts payable, Accounts receivable, Bank accounts, Cash flow, Expenses, Profit &amp; loss. Base44 and Xero use flat lists, which is fine at five items and would not be at twenty-seven.</p>
+            <div class="verdict">
+              <p><b>Our groups already exist:</b> the three verbs from §02 — <b>Follow up · Run · View</b>. The picker should use them as its section headings.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pat__h"><span class="pat__n">04</span><p class="pat__t">Suggestions that explain themselves</p><span class="pat__src">QuickBooks</span></div>
+        <div class="pat">
+          <div class="sk2">
+            <span class="sk2__cap">smart suggestions</span>
+            <div class="sk2__sug">
+              <span class="sk2__sugtop"></span>
+              <span class="sk2__btns"><span class="sk2__btn"></span><span class="sk2__btn p"></span></span>
+              <span class="sk2__why">Why am I seeing these suggestions?</span>
+            </div>
+          </div>
+          <div>
+            <p>A <strong>Smart suggestions</strong> block sits in the grid with a link reading <em>“Why am I seeing these suggestions?”</em>. Opening one gives a modal with a thumbnail of the real widget, its name, a plain-language description — <em>“See how much you’re owed from unpaid invoices based on how old they are”</em> — and two buttons: <strong>Dismiss</strong> and <strong>Add to dashboard</strong>.</p>
+            <div class="verdict">
+              <p><b>This is the propose-don’t-act model, shipped.</b> Direction C’s urgency model and any behavioural adaptation should follow it exactly: a suggestion is a card-shaped offer with a reason attached and a per-item dismiss — never a silent rearrangement.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pat__h"><span class="pat__n">05</span><p class="pat__t">Preview before commit</p><span class="pat__src">Steep · Revolut · Aboard · Twenty</span></div>
+        <div class="pat">
+          <div class="sk2">
+            <span class="sk2__cap">rendered with real data, before adding</span>
+            <div class="sk2__prev" style="min-height:92px">
+              <span class="sk2__prevcard" style="height:52px"></span>
+              <span class="sk2__btns" style="width:100%"><span class="sk2__btn"></span><span class="sk2__btn p"></span></span>
+            </div>
+          </div>
+          <div>
+            <p>Every one of these renders the widget with plausible data <em>before</em> it’s added. Revolut shows a preview card with a <b>Customise</b> affordance beside it. Twenty updates its preview live as you change the chart’s configuration — bar to donut — in a persistent side panel.</p>
+            <div class="verdict">
+              <p>Our catalogue has twenty-seven entries whose names — <em>“Worth a second look”</em>, <em>“Since your last visit”</em> — don’t fully convey what they are. <b>A preview is the difference between a list of labels and a list of cards.</b></p>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="h3">7.2 — Two patterns to leave alone</h3>
+        <div class="opts opts--2">
+          <div class="opt">
+            <div class="opt__top"><p class="opt__name">Free drag-and-resize</p><span class="chip">Shopify · Whop</span></div>
+            <p>Both let you drag cards to arbitrary positions with placeholder drop targets, and Shopify adds corner resize handles. The most expressive model on display, and the most expensive: a grid that permits holes, a responsive story for every arrangement, and a lot of state.</p>
+            <p class="cost">This is the free-canvas option, and the argument against it hasn’t changed. Direction B’s ordered auto-flow gets most of the value for a fraction of the cost.</p>
+          </div>
+          <div class="opt">
+            <div class="opt__top"><p class="opt__name">Chart builders</p><span class="chip">Twenty · Shopify</span></div>
+            <p>Twenty spends ten screens letting a user author a chart from scratch — source, grouping, chart type, colours. Shopify opens a metric search field and builds a view from it.</p>
+            <p class="cost"><b>Not our model.</b> Our cards are prebuilt, each tied to a named persona need and a real data source. We’re offering a catalogue, not a query builder — and the moment a user configures what a card <em>measures</em>, every card needs an empty state, an error state and a validation story.</p>
+          </div>
+        </div>
+
+        <h3 class="h3">7.3 — Commit models</h3>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Model</th><th>Who</th><th>Trade-off</th></tr></thead>
+            <tbody>
+              <tr><td><b>Live apply, no save</b></td><td>Base44</td><td>Fewest steps; nothing to undo, and no preview of the whole before you commit</td></tr>
+              <tr><td><b>Modal with Save</b></td><td>Xero · Steep</td><td>Clear transaction; a modal hides the page you’re editing</td></tr>
+              <tr><td><b>Panel with Cancel / Save</b></td><td>QuickBooks</td><td class="has">Leaves the grid visible while you work — best of the three</td></tr>
+              <tr><td><b>Immediate add</b></td><td>Aboard · Revolut</td><td>Right for adding one thing; wrong for bulk show/hide</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="call">
+          <p class="call__k">Recommendation</p>
+          <p><strong>A side panel with the grid still visible, Cancel and Save.</strong> It’s QuickBooks’s model and it suits ours — the whole point of §01 is that the page stays recognisable, which a full-screen modal defeats.</p>
+        </div>
+
+        <h3 class="h3">7.4 — What this changes here</h3>
+        <p class="body" style="margin:0">Concrete edits this study argues for, rather than a mood board.</p>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Finding</th><th>Change</th></tr></thead>
+            <tbody>
+              <tr><td>Empty slot as entry point</td><td>A third affordance option in §01 — visible, and it touches no existing pixels</td></tr>
+              <tr><td>Two-pane picker with live preview</td><td>How the swap in §09 and the card library in Direction B should be built</td></tr>
+              <tr><td>Grouped catalogue</td><td>The picker’s sections are the three verbs from §02</td></tr>
+              <tr><td>Suggestions carry a reason and a dismiss</td><td>The required shape for Direction C’s urgency model</td></tr>
+              <tr><td>Preview before commit</td><td>Add to the prototype in §09 — a catalogue of labels tests badly</td></tr>
+              <tr><td>Side panel, not modal</td><td>Keeps the page visible, which §01 requires</td></tr>
+              <tr><td><em>“Last updated 16 minutes ago”</em> on QuickBooks cards</td><td>Independent confirmation of §6.2’s freshness stamp</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 8 ============ -->
+      <section id="s8">
+        <div class="h2"><b>08</b><h2>Three directions</h2></div>
+        <p class="lede">Same baseline, three answers to <em>what customization actually is</em>. Swap, compose, or rules.</p>
+
+        <div class="dirs">
+          <article class="dir">
+            <span class="dir__size">Direction A</span>
+            <h3 class="dir__name">Fixed Three</h3>
+            <div class="dd" aria-hidden="true">
+              <div class="dd__row"><span></span><span></span><span></span></div>
+              <p class="dd__lock">↑ one row, forever · swap contents and composition</p>
+            </div>
+            <p><strong>One row, forever.</strong> Customization means choosing what’s in it — and, now that the grid is free, choosing the row’s composition.</p>
+            <p>The form picks the cards. Settings → Home layout swaps one. Nothing is ever added; the page cannot grow.</p>
+            <dl>
+              <dt>The idea</dt><dd>Constraint as the feature. Home can never decay into a dashboard, and every user’s Home is the same <em>height</em> — which keeps demos, screenshots and support honest.</dd>
+              <dt class="g">Good</dt><dd>Smallest change that satisfies the brief. Ships first. Because there are no decisions to make (§02), three cards may genuinely be enough for manual reviewers.</dd>
+              <dt class="b">Bad</dt><dd>Compliance officers and business stakeholders both have more than three cards they’d plausibly want. One row is a hard ceiling on “adapts to how each user works”.</dd>
+              <dt>Test it answers</dt><dd>Is three enough, and what do people swap <em>to</em>?</dd>
+            </dl>
+          </article>
+
+          <article class="dir dir--rec">
+            <span class="dir__size">Direction B · Recommended</span>
+            <h3 class="dir__name">Below the Fold</h3>
+            <div class="dd" aria-hidden="true">
+              <div class="dd__row"><span></span><span></span><span></span></div>
+              <p class="dd__fold">fold — identical for everyone</p>
+              <div class="dd__row dd__row--add"><span style="grid-column:span 1"></span><span></span></div>
+              <div class="dd__row dd__row--add"><span></span><span></span><span></span></div>
+            </div>
+            <p><strong>Row one is the persona’s three cards at today’s composition. Everything else lives beneath it</strong>, in rows of any composition the user builds.</p>
+            <p>Hero and row one are identical for everyone. Scroll past them and you find whatever that user added. “Add card” appears only at the end of the grid, inside an edit mode entered from Settings.</p>
+            <dl>
+              <dt>The idea</dt><dd>The unchanged page is the <em>cover</em>; personalization is underneath. First impression never varies across users or demos — what sales shows is what everyone has.</dd>
+              <dt class="g">Good</dt><dd>Room for compliance officers and business stakeholders without touching the hero. <b>The flexible grid pays off here and nowhere else.</b> Strongest platform for items 2 and 3 — saved views and named sessions both arrive as rows.</dd>
+              <dt class="b">Bad</dt><dd>Largest surface — edit mode, card library, persistence, row composition. A Home with six rows is a dashboard wearing a briefing’s clothes; we’d need a cap.</dd>
+              <dt>Test it answers</dt><dd>Do people go below the fold at all, and how many rows is too many?</dd>
+            </dl>
+          </article>
+
+          <article class="dir">
+            <span class="dir__size">Direction C</span>
+            <h3 class="dir__name">Standing Orders</h3>
+            <div class="dd" aria-hidden="true">
+              <div class="dd__row"><span class="pin"></span><span class="shift"></span><span class="shift"></span></div>
+              <p class="dd__lock">one pinned · the rest filled by urgency each visit</p>
+            </div>
+            <p><strong>The slots stay. What fills them changes by situation.</strong> You customize the <em>rules</em>, not the layout. Any slot can be <b>pinned</b> to hold one card permanently.</p>
+            <p>Because there are no decisions (§02), urgency is not a judgement call. It’s three observable states the portal already tracks — <b>this came back</b>, <b>this is still running</b>, <b>you never finished this</b>.</p>
+            <dl>
+              <dt>The idea</dt><dd>Standing orders rather than furniture arrangement. <em>“Always show me what’s still running. Fill the rest with whatever matters today.”</em> The only direction where a sporadic user’s Home is right without them configuring anything — which, per §04, is most of them.</dd>
+              <dt class="g">Good</dt><dd>Serves the errand-driven majority without asking them to work for it. Pinning is one teachable concept. No edit mode, no library, no drag.</dd>
+              <dt class="b">Bad</dt><dd>A page that differs between visits is a page you can’t learn. Demos become non-deterministic. Pinning needs hover chrome — the one place any direction touches the look-and-feel.</dd>
+              <dt>Test it answers</dt><dd>Will people accept a homepage that changes on its own, if they can pin what matters?</dd>
+            </dl>
+          </article>
+        </div>
+
+        <div class="tw">
+          <table>
+            <thead><tr><th>&nbsp;</th><th>A · Fixed Three</th><th>B · Below the Fold</th><th>C · Standing Orders</th></tr></thead>
+            <tbody>
+              <tr><td><b>Hero untouched</b></td><td class="has">Yes</td><td class="has">Yes</td><td class="has">Yes</td></tr>
+              <tr><td><b>Look-and-feel untouched</b></td><td class="has">Yes</td><td class="has">Yes</td><td>Pin needs hover chrome</td></tr>
+              <tr><td><b>Skip = today’s page</b></td><td class="has">Yes</td><td class="has">Yes</td><td class="has">Yes</td></tr>
+              <tr><td><b>Uses the flexible grid</b></td><td>A little</td><td class="has"><b>Fully</b></td><td>A little</td></tr>
+              <tr><td><b>Serves manual reviewers</b></td><td class="has">Yes</td><td class="has">Yes</td><td class="has">Yes</td></tr>
+              <tr><td><b>Serves compliance officers<br>and business stakeholders</b></td><td>No</td><td class="has">Yes</td><td>Partly</td></tr>
+              <tr><td><b>Serves the errand-driven majority</b></td><td>No</td><td>Partly</td><td class="has">Yes</td></tr>
+              <tr><td><b>Page is learnable</b></td><td class="has">Best</td><td class="has">Yes</td><td>No</td></tr>
+              <tr><td><b>Concept</b></td><td>Swap</td><td>Compose</td><td>Rules</td></tr>
+              <tr><td><b>Platform for items 2 &amp; 3</b></td><td>Weak</td><td><b>Strong</b></td><td>Medium</td></tr>
+              <tr><td><b>Principal risk</b></td><td>Too small</td><td>Scope creep</td><td>Unpredictability</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="call">
+          <p class="call__k">B and C compose</p>
+          <p>Row one on standing orders, rows beneath under manual control — <strong>the system owns the fold, the user owns the depth.</strong> Largest of the four possibilities, and arguably the most complete answer to the brief.</p>
+        </div>
+      </section>
+
+
+      <!-- ============ 8 ============ -->
+      <section id="s9">
+        <div class="h2"><b>09</b><h2>First prototype</h2></div>
+        <p class="lede">One lab page, <code class="mono">home-7/</code>. All three directions share §06, so this build is the same whichever one we pick — it’s what has to exist before A, B or C can be told apart.</p>
+
+        <h3 class="h3">9.1 — What you’d see</h3>
+        <div class="proto">
+          <div class="proto__hero">
+            <span class="proto__badge">unchanged</span>
+            <span class="proto__orb" aria-hidden="true"></span>
+            <span>hero — dark band · globe · composer</span>
+          </div>
+          <div class="proto__body">
+            <div class="proto__row">
+              <div class="proto__slot"><b>span 10</b><em>wide card</em></div>
+              <div class="proto__slot"><b>span 7</b><em>standard</em></div>
+              <div class="proto__slot"><b>span 7</b><em>standard</em></div>
+            </div>
+          </div>
+          <p class="proto__foot">Settings → Home layout ↗</p>
+        </div>
+        <p class="body" style="margin-top:14px">One hero, one row, three cards, and a way to change them. <strong>Which three depends on what you answered in the form</strong> — or, if you skipped it, they’re today’s.</p>
+
+        <h3 class="h3">9.2 — Three phases</h3>
+        <div class="phases">
+          <div class="phase">
+            <h4>The onboarding form</h4>
+            <p>Three questions, a skip, and the four starting layouts from §6.4.</p>
+            <p class="phase__why"><b>Why first:</b> the only piece testable on its own. Every direction needs it, and it delivers the half of the brief — <em>“adapts to how each user works”</em> — that nothing else does.</p>
+          </div>
+          <div class="phase">
+            <h4>Four new cards</h4>
+            <p>One per persona, drawn below. Plus the three existing cards, ported unchanged.</p>
+            <p class="phase__why"><b>Why:</b> proves the card spec holds across three body types the portal has never rendered.</p>
+          </div>
+          <div class="phase">
+            <h4>The swap</h4>
+            <p>Pick a slot, pick a replacement from a list. Direction A’s interaction, nothing more.</p>
+            <p class="phase__why"><b>Why:</b> the cheapest customization that can be put in front of a person. If nobody swaps, B and C are both in trouble.</p>
+          </div>
+        </div>
+
+        <h3 class="h3">9.3 — The four cards, concretely</h3>
+        <p class="body" style="margin:0 0 4px">Each uses a different body type, and each belongs to a different persona — so four cards cover the whole spec rather than four variations of one idea.</p>
+
+        <div class="mocks">
+          <div class="mock">
+            <div class="mcard">
+              <div class="mcard__head">
+                <span class="mcard__label"><span class="mcard__dot"></span>Still running</span>
+                <span class="mcard__upd">Updated 09:14</span>
+              </div>
+              <div class="mcard__body">
+                <div class="mrow"><b>Brightwater Holdings Ltd</b><em class="live">up to 24h</em></div>
+                <div class="mrow"><b>Meridian Trading GmbH</b><em>2 min</em></div>
+                <div class="mrow"><b>Kestrel Freight GmbH</b><em>6 min</em></div>
+              </div>
+              <span class="mcard__foot">Follow up on 3 runs →</span>
+            </div>
+            <p class="mock__meta"><span class="bt">list</span><span class="p-tag">Manual reviewers</span></p>
+            <p style="margin:0;font-size:14px;color:var(--ink-2);line-height:1.55">Backed by the real pending case in <code>d3-kyb-pending.js</code>. The one card that proves follow-up works, and the only one with live state.</p>
+          </div>
+
+          <div class="mock">
+            <div class="mcard">
+              <div class="mcard__head">
+                <span class="mcard__label"><span class="mcard__dot"></span>Since your last visit</span>
+                <span class="mcard__upd">4 days ago</span>
+              </div>
+              <div class="mcard__body">
+                <div class="mdig"><b>3</b><span>verifications completed</span><em>Tue</em></div>
+                <div class="mdig"><b>90-day purge ran</b><span>1,284 records</span><em>Mon</em></div>
+                <div class="mdig"><b>2</b><span>people given portal access</span><em>Fri</em></div>
+              </div>
+              <span class="mcard__foot">View the full log →</span>
+            </div>
+            <p class="mock__meta"><span class="bt">digest</span><span class="p-tag">Compliance officers</span></p>
+            <p style="margin:0;font-size:14px;color:var(--ink-2);line-height:1.55">A body type the portal has never rendered. For the errand-driven majority (§04), this is the card that replaces reading a dashboard.</p>
+          </div>
+
+          <div class="mock">
+            <div class="mcard">
+              <div class="mcard__head">
+                <span class="mcard__label"><span class="mcard__dot"></span>Spend &amp; consumption</span>
+                <span class="mcard__upd">Updated 08:00</span>
+              </div>
+              <div class="mcard__body">
+                <div class="mmeter__top">
+                  <span class="mmeter__pkg">Package4_KYB_Watchlist</span>
+                  <span class="mmeter__pct">68%</span>
+                </div>
+                <div class="mmeter__track"><div class="mmeter__fill"></div></div>
+                <p class="mmeter__sub" style="margin:0">3,400 of 5,000 · renews in 12 days</p>
+              </div>
+              <span class="mcard__foot">See usage breakdown →</span>
+            </div>
+            <p class="mock__meta"><span class="bt">meter</span><span class="p-tag">Business stakeholders</span></p>
+            <p style="margin:0;font-size:14px;color:var(--ink-2);line-height:1.55">The self-service ask, named explicitly in the research. Proves a progress body can live in a 7-column slot.</p>
+          </div>
+
+          <div class="mock">
+            <div class="mcard">
+              <div class="mcard__head">
+                <span class="mcard__label"><span class="mcard__dot"></span>Offboarding checklist</span>
+                <span class="mcard__upd">Updated yesterday</span>
+              </div>
+              <div class="mcard__body">
+                <div class="mrow"><b>Dana Whitfield</b><em>3 of 5</em></div>
+                <div class="mprog" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+                <div class="mrow" style="margin-top:4px"><b>Ruben Alvarez</b><em>not started</em></div>
+                <div class="mprog" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+              <span class="mcard__foot">Open offboarding →</span>
+            </div>
+            <p class="mock__meta"><span class="bt">list</span><span class="p-tag">User administrators</span></p>
+            <p style="margin:0;font-size:14px;color:var(--ink-2);line-height:1.55">Keeps administrators in the test. Without it, three of the four personas are represented and one is a guess.</p>
+          </div>
+        </div>
+
+        <h3 class="h3">9.4 — Deliberately not in it</h3>
+        <p class="body" style="margin:0">Naming this now stops the prototype growing into Direction B by accident.</p>
+        <ul class="nots">
+          <li><span><b>No drag-and-drop</b>, and no card library. Swapping is from a list.</span></li>
+          <li><span><b>No rows below the fold</b> — that’s Direction B, and it needs this first.</span></li>
+          <li><span><b>No urgency model and no pinning</b> — that’s Direction C.</span></li>
+          <li><span><b>No new look-and-feel.</b> New cards reuse the existing chrome exactly (§01).</span></li>
+          <li><span><b>Only the four cards above</b>, plus the three that exist. Not the other twenty.</span></li>
+          <li><span><b>No per-user backend.</b> The lab can fake persistence; the real requirement is in §6.5.</span></li>
+        </ul>
+
+        <h3 class="h3">9.5 — What it answers</h3>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Question</th><th>What to watch</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><b>Does the existing card style hold across three new body types?</b></td>
+                <td>Whether <span class="bt">digest</span>, <span class="bt">meter</span> and a live <span class="bt">list</span> look like they belong beside the spike alert — or whether the 7-column slot is too narrow for any of them.</td>
+              </tr>
+              <tr>
+                <td><b>Does a three-question form put people somewhere they recognise?</b></td>
+                <td>Whether people accept the layout they land on, or immediately reach for the swap. Either is a result; silence is the one outcome that tells us nothing.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="call">
+          <p class="call__k">And then</p>
+          <p>If both answer yes, Directions B and C are worth costing. <strong>If the form lands people badly, the problem is the questions in §05</strong> — not the grid, and not the directions.</p>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <span>Source of truth: <code>portal-2.0/demo-3/explorations/02-adaptive-homepage-modular-cards.md</code></span>
+        <span>Personas: <em>Personas Analysis</em> · Baseline: the portal Home, Home 4 (globe)</span>
+      </footer>
+
+    </main>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+     1. The onboarding form, live. Answering Q1–Q3 resolves row one
+        the way §05 describes, so the mapping can be argued with
+        rather than taken on trust.
+     ============================================================ */
+
+  var PERSONA = {
+    reviewers:  { name: "Manual reviewers",      who: "running checks and following up on results",
+                  row: ["Still running", "Pick up where you left off", "Came back while you were away"] },
+    compliance: { name: "Compliance officers",   who: "checking adherence and retention policy",
+                  row: ["Since your last visit", "Retention &amp; purge", "Audit trail"] },
+    business:   { name: "Business stakeholders", who: "after performance, spend and coverage",
+                  row: ["Spike alert", "Verification summary", "Recent transactions"] },
+    admins:     { name: "User administrators",   who: "managing who has access",
+                  row: ["Offboarding checklist", "Pending access requests", "Users &amp; roles"] }
+  };
+
+  /* Frequency is Q2's axis, not the persona's — a sporadic Swarm
+     reviewer exists, and must not be described as being here daily. */
+  var CADENCE = {
+    daily:   "here most days",
+    monthly: "here a few times a month",
+    rare:    "here only when you need something specific"
+  };
+
+  /* Q3 swaps the third slot for something matching the errand. */
+  var WALKAWAY = {
+    results:  { card: "Worth a second look",  note: "Q3 “results I can act on elsewhere” put follow-up results in slot 3." },
+    export:   { card: "Exports &amp; downloads", note: "Q3 “a report for someone else” put exports in slot 3." },
+    coverage: { card: "Country coverage",     note: "Q3 “an answer about coverage” put the Data Source Guide in slot 3." },
+    health:   { card: "Verification summary", note: "Q3 “confidence nothing’s broken” put the summary in slot 3." }
+  };
+
+  var SPANS = [10, 7, 7];
+  var state = { q1: "business", q2: "monthly", q3: [] };
+
+  var slotOut = document.getElementById("slotOut");
+  var whoOut  = document.getElementById("whoOut");
+  var noteOut = document.getElementById("noteOut");
+
+  function group(id) {
+    return Array.prototype.slice.call(document.querySelectorAll("#" + id + " .qopt"));
+  }
+
+  function resolve() {
+    var p = PERSONA[state.q1];
+    var row = p.row.slice();
+    var notes = [];
+
+    /* Q2 "only when I need something" — the §04 override. The sporadic
+       visitor leads with what changed, whoever they are. */
+    if (state.q2 === "rare" && row[0] !== "Since your last visit") {
+      row = ["Since your last visit", p.row[0], p.row[1]];
+      notes.push("<b>Q2 “only when I need something”</b> moved “Since your last visit” into slot 1 — the §04 override, which cuts across persona.");
+    }
+
+    if (state.q3.length) {
+      var pick = WALKAWAY[state.q3[state.q3.length - 1]];
+      if (pick && row.indexOf(pick.card) === -1) {
+        row[2] = pick.card;
+        notes.push(pick.note);
+      }
+    }
+
+    var isDefault = state.q1 === "business" && state.q2 !== "rare" && !state.q3.length;
+
+    whoOut.innerHTML = "You answered as <b>" + p.name + "</b> — " + p.who + ", " + CADENCE[state.q2] + "." +
+      (isDefault ? " This is also what <b>Skip</b> produces: today’s homepage, unchanged." : "");
+
+    slotOut.innerHTML = "";
+    row.forEach(function (card, i) {
+      var el = document.createElement("div");
+      el.style.animationDelay = (i * 45) + "ms";
+      el.innerHTML = "<b></b><em>span " + SPANS[i] + "</em>";
+      el.querySelector("b").innerHTML = card;
+      slotOut.appendChild(el);
+    });
+
+    noteOut.innerHTML = notes.length
+      ? notes.join(" ")
+      : "Straight from Q1 — the persona’s default row, no overrides applied.";
+  }
+
+  ["q1", "q2"].forEach(function (id) {
+    group(id).forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        group(id).forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+        state[id] = btn.getAttribute("data-v");
+        resolve();
+      });
+    });
+  });
+
+  group("q3").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var v = btn.getAttribute("data-v");
+      var on = btn.getAttribute("aria-pressed") === "true";
+      btn.setAttribute("aria-pressed", String(!on));
+      state.q3 = state.q3.filter(function (x) { return x !== v; });
+      if (!on) state.q3.push(v);
+      resolve();
+    });
+  });
+
+  document.getElementById("skipBtn").addEventListener("click", function () {
+    state = { q1: "business", q2: "monthly", q3: [] };
+    group("q1").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === "business")); });
+    group("q2").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === "monthly")); });
+    group("q3").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+    resolve();
+  });
+
+  resolve();
+
+  /* ============================================================
+     2. The 24-column grid. Column = 35.25px at 1214 with 16px
+        gutters, which is what lets 10/7/7 reproduce today's row.
+     ============================================================ */
+
+  var COL = 35.25, GUT = 16;
+  var NAMES = {
+    24: ["Recent transactions"],
+    16: ["Since your last visit"],
+    12: ["Spike alert", "Pass rate trend"],
+    10: ["Still running", "Offboarding checklist"],
+    8:  ["Verification summary", "By country", "Audit trail"],
+    7:  ["Pick up where you left off", "Came back while you were away"],
+    6:  ["Spend", "Latency", "By product", "Users & roles"]
+  };
+
+  var ruler = document.getElementById("ruler24");
+  for (var c = 1; c <= 24; c++) {
+    var tick = document.createElement("span");
+    tick.textContent = c % 2 ? "" : c;
+    ruler.appendChild(tick);
+  }
+
+  var demo = document.getElementById("demo");
+  var note = document.getElementById("demoNote");
+  var segs = Array.prototype.slice.call(document.querySelectorAll(".seg"));
+
+  function fmt(w) { return w % 1 ? w.toFixed(2).replace(/0$/, "") : String(w); }
+
+  function render(spec) {
+    var spans = spec.split(",").map(Number);
+    demo.innerHTML = "";
+    var used = {};
+    spans.forEach(function (n, i) {
+      used[n] = used[n] || 0;
+      var pool = NAMES[n] || [];
+      var label = pool[used[n] % pool.length] || "Card";
+      used[n] += 1;
+      var el = document.createElement("div");
+      el.style.gridColumn = "span " + n;
+      el.style.animationDelay = (i * 40) + "ms";
+      el.innerHTML = "<b></b><em>span " + n + "</em>";
+      el.querySelector("b").textContent = label;
+      demo.appendChild(el);
+    });
+    var px = spans.map(function (n) { return fmt(n * COL + (n - 1) * GUT); });
+    note.textContent = spans.join(" + ") + " = 24 columns  ·  " +
+      px.join("px + ") + "px" +
+      (spans.length > 1 ? " + " + ((spans.length - 1) * GUT) + "px gutters" : "") +
+      " = 1214px";
+  }
+
+  segs.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      segs.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+      render(btn.getAttribute("data-row"));
+    });
+  });
+  render("10,7,7");
+
+  /* ---- scroll spy ---- */
+  var links = Array.prototype.slice.call(document.querySelectorAll(".toc__list a"));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute("href")); }).filter(Boolean);
+
+  if ("IntersectionObserver" in window && sections.length) {
+    var seen = new Map();
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { seen.set(e.target.id, e.intersectionRatio > 0 ? e.boundingClientRect.top : Infinity); });
+      var best = null;
+      sections.forEach(function (s) {
+        var top = seen.get(s.id);
+        if (top === undefined || top === Infinity) return;
+        if (best === null || Math.abs(top - 90) < Math.abs(best.top - 90)) best = { id: s.id, top: top };
+      });
+      if (!best) return;
+      links.forEach(function (a) { a.classList.toggle("is-current", a.getAttribute("href") === "#" + best.id); });
+    }, { rootMargin: "-80px 0px -55% 0px", threshold: [0, 1] });
+    sections.forEach(function (s) { io.observe(s); });
+  }
+})();
+</script>

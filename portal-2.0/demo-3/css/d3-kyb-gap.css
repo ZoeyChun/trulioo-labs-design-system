@@ -805,6 +805,20 @@
   gap: var(--spacing-12, 12px);
 }
 
+/* The title and the way out to Settings, where the default is actually set. */
+.d3-kyb-defaultcfg__titlerow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-8, 8px);
+  flex-wrap: wrap;
+}
+
+.d3-kyb-defaultcfg__manage {
+  flex: none;
+  margin-right: calc(var(--spacing-8, 8px) * -1);
+}
+
 .d3-kyb-defaultcfg__title {
   margin: 0;
   /* The hero above centres its text and this inherits it. The folded line says
