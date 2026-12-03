@@ -133,7 +133,8 @@
      written from here. */
   function accountDefault() {
     var cfg = S.savedConfig();
-    var level = cfg ? cfg.package : (S.packages.filter(function (p) { return p.recommended; })[0] || S.packages[0]).id;
+    var level = cfg ? cfg.package : (S.DEFAULT_PACKAGE || "insights");
+    if (!SUB_ACCOUNTS[level]) level = S.DEFAULT_PACKAGE || "insights";
     return { level: level, sub: (SUB_ACCOUNTS[level] || [])[0] || "" };
   }
 

@@ -141,6 +141,16 @@
     return id === "insights" || id === "complete";
   }
 
+  /* Offered and allowed are not the same thing. addonsFor() is the picker, and
+     Business Risk Horizon left it when it became a level of its own — but a
+     finished Insights or Complete report can still run it, so the session has to
+     accept it even though nothing lists it. Without this, set({addons:["risk"]})
+     is silently dropped and the report's Run Business Risk Horizon does nothing. */
+  function addonAllowed(packageId, id) {
+    if (id === "risk") return offersBrh(packageId);
+    return addonsFor(packageId).some(function (a) { return a.id === id; });
+  }
+
   /* A few real ABA routing numbers, so the demo can name the bank. */
   var BANKS = {
     "021000021": "JPMorgan Chase",
@@ -162,10 +172,16 @@
       if (!raw) return null;
       var c = JSON.parse(raw);
       if (!c || !pkg(c.package)) return null;
+      /* Anything saved before Horizon became a level describes a product shape
+         that no longer exists — Business Risk Horizon was an add-on then, and a
+         level pinned here quietly became the account default. Drop it so the
+         demo starts from Business Insights again. */
+      if (c.v !== 4) {
+        try { window.localStorage.removeItem(CONFIG_KEY); } catch (e) { /* ignore */ }
+        return null;
+      }
       var offered = addonsFor(c.package).map(function (a) { return a.id; });
       var list = Array.isArray(c.addons) ? c.addons.slice() : [];
-      /* Configurations saved before Business Risk Horizon was on by default get it once. */
-      if (c.v !== 3 && offered.indexOf("risk") !== -1 && list.indexOf("risk") === -1) list.push("risk");
       return {
         package: c.package,
         country: savedCountry(),
@@ -181,7 +197,7 @@
 
   function saveConfig(cfg) {
     try {
-      window.localStorage.setItem(CONFIG_KEY, JSON.stringify({ v: 3, package: cfg.package, country: cfg.country || "us", finder: cfg.finder !== false, addons: cfg.addons || [] }));
+      window.localStorage.setItem(CONFIG_KEY, JSON.stringify({ v: 4, package: cfg.package, country: cfg.country || "us", finder: cfg.finder !== false, addons: cfg.addons || [] }));
     } catch (e) { /* storage blocked: the demo just won't remember */ }
   }
 
@@ -323,10 +339,12 @@
         return addon(id) && all.indexOf(id) === i;
       });
     }
-    /* A package change drops add-ons it does not offer. */
+    /* A package change drops add-ons that level cannot carry. */
     if ("addons" in patch || "package" in patch) {
-      var offered = addonsFor("package" in next ? next.package : state.package).map(function (a) { return a.id; });
-      next.addons = ("addons" in next ? next.addons : state.addons).filter(function (id) { return offered.indexOf(id) !== -1; });
+      var lvl = "package" in next ? next.package : state.package;
+      next.addons = ("addons" in next ? next.addons : state.addons).filter(function (id) {
+        return addonAllowed(lvl, id);
+      });
     }
     if ("addonsChosen" in patch) next.addonsChosen = !!patch.addonsChosen;
     if ("addonsTouched" in patch) next.addonsTouched = !!patch.addonsTouched;
@@ -619,6 +637,8 @@
     packages: PACKAGES,
     addons: ADDONS,
     addonsFor: addonsFor,
+    addonAllowed: addonAllowed,
+    DEFAULT_PACKAGE: DEFAULT_PACKAGE,
     defaultAddons: defaultAddons,
     offersBrh: offersBrh,
     levelNote: levelNote,
