@@ -80,6 +80,18 @@
         "Web & social insights"
       ],
       tabs: ["overview", "signals", "ownership", "additional", "web"]
+    },
+    {
+      id: "horizon",
+      label: "Horizon",
+      name: "Business Risk Horizon",
+      note: "Risk score and signal-level insights",
+      tagline: "AI risk scoring over registry and digital signals",
+      bullets: [
+        "5-domain AI risk score (Fraud, Financial Health, Digital Signals)",
+        "Signal-level evidence behind every domain"
+      ],
+      tabs: ["overview", "risk"]
     }
   ];
   var DEFAULT_PACKAGE = "insights"; /* the package marked Default */
@@ -97,28 +109,36 @@
      ownership, so those two drop out. */
   function addonsFor(packageId) {
     var id = packageId || state.package;
-    if (id === "essentials") return [];
-    return ADDONS.filter(function (a) { return !(id === "complete" && a.privateOnly); });
+    if (id === "essentials" || id === "horizon") return [];
+    return ADDONS.filter(function (a) {
+      /* Business Risk Horizon is its own verification level now, not an add-on. */
+      if (a.id === "risk") return false;
+      return !(id === "complete" && a.privateOnly);
+    });
   }
 
   /* One-line description of each verification level. */
   var LEVEL_NOTES = {
-    essentials: "Existence & BRN",
-    insights: "First-level UBO & directors",
-    complete: "Deep hierarchy & multi-tier traversal"
+    essentials: "Returns vital information such as the business name, registration number, address and status.",
+    insights: "Includes additional information such as business activities, industry code as well as details for the first level of ownership.",
+    complete: "Returns detailed information on direct & indirect ownership as well as key personnel",
+    horizon: "Returns structured business risk score and signal-level insights"
   };
   function levelNote(id) {
     return LEVEL_NOTES[id] || "";
   }
 
-  /* Business Risk Horizon starts ticked wherever the level offers it. */
-  function defaultAddons(packageId) {
-    return addonsFor(packageId).some(function (a) { return a.id === "risk"; }) ? ["risk"] : [];
+  /* Nothing starts ticked: the one add-on that used to is a level of its own now. */
+  function defaultAddons() {
+    return [];
   }
 
-  /* Insights and Complete reports can run Business Risk Horizon on top of the report (see d3-kyb-brh-offer.js). */
+  /* Insights and Complete reports can still run Business Risk Horizon on top of
+     the finished report (see d3-kyb-brh-offer.js) — that offer is not the add-on
+     picker, so it outlives Horizon leaving the add-on list. */
   function offersBrh(packageId) {
-    return addonsFor(packageId).some(function (a) { return a.id === "risk"; });
+    var id = packageId || state.package;
+    return id === "insights" || id === "complete";
   }
 
   /* A few real ABA routing numbers, so the demo can name the bank. */
@@ -260,8 +280,9 @@
   /* The Web & Social tab also opens for the Web Insights add-on. */
   function tabAllowed(id, tab, addons) {
     if (tab === "findings") return true;
-    /* The Business Risk Horizon tab is the Business Risk Horizon add-on. */
-    if (tab === "risk") return (addons || []).indexOf("risk") !== -1;
+    /* The Business Risk Horizon tab: the Horizon level, or a report the add-on
+       was run on top of afterwards. */
+    if (tab === "risk") return id === "horizon" || (addons || []).indexOf("risk") !== -1;
     /* Owners & UBOs: Complete includes it; Insights shows it when a UBO add-on is
        selected; Essentials never. The graph and details come from data, not from
        anything the user types. */
@@ -278,13 +299,13 @@
      unless it is the whole message. */
   function packageFromText(text) {
     var t = String(text || "").toLowerCase();
-    var named = /\bbusiness\s+(essentials|insights|complete)\b/.exec(t);
+    var named = /\bbusiness\s+(?:risk\s+)?(essentials|insights|complete|horizon)\b/.exec(t);
     if (named) return named[1];
-    var cued = /\b(?:use|run|with|switch(?:\s+to)?|change(?:\s+to)?|set(?:\s+to)?|upgrade(?:\s+to)?|choose|pick|select|go\s+with)\s+(?:the\s+)?(essentials|insights|complete)\b/.exec(t);
+    var cued = /\b(?:use|run|with|switch(?:\s+to)?|change(?:\s+to)?|set(?:\s+to)?|upgrade(?:\s+to)?|choose|pick|select|go\s+with)\s+(?:the\s+)?(essentials|insights|complete|horizon)\b/.exec(t);
     if (cued) return cued[1];
-    var trailing = /\b(essentials|insights|complete)\s+(?:package|tier|plan)\b/.exec(t);
+    var trailing = /\b(essentials|insights|complete|horizon)\s+(?:package|tier|plan)\b/.exec(t);
     if (trailing) return trailing[1];
-    var bare = /^\s*(essentials|insights|complete)\s*[.!]?\s*$/.exec(t);
+    var bare = /^\s*(essentials|insights|complete|horizon)\s*[.!]?\s*$/.exec(t);
     return bare ? bare[1] : null;
   }
 

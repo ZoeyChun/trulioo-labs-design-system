@@ -29,6 +29,7 @@
       essentials: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.2 3 7.6 7.5 9.5 4.5-1.9 7.5-5.3 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.4 2.4 4-4.4"/></svg>',
       insights: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 8.5V12M12 12 7 15.6M12 12l5 3.6"/></svg>',
       complete: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>',
+      horizon: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 17a9 9 0 1 1 17 0"/><path d="m12 17 4-5"/><circle cx="12" cy="17" r="1.2"/></svg>',
       finder: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>',
       manual: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m14.5 7.5 3 3"/></svg>'
     }
@@ -219,9 +220,14 @@
 
   /* Verification levels, exactly as the product renders them now. */
   var LEVELS = [
-    { id: "essentials", name: "Business Essentials", note: "Existence &amp; BRN" },
-    { id: "insights", name: "Business Insights", note: "First-level UBO &amp; directors", badge: "Default" },
-    { id: "complete", name: "Business Complete", note: "Deep hierarchy &amp; multi-tier traversal" }
+    { id: "essentials", label: "Essentials", name: "Business Essentials",
+      note: "Returns vital information such as the business name, registration number, address and status." },
+    { id: "insights", label: "Insights", name: "Business Insights", badge: "Default",
+      note: "Includes additional information such as business activities, industry code as well as details for the first level of ownership." },
+    { id: "complete", label: "Complete", name: "Business Complete",
+      note: "Returns detailed information on direct &amp; indirect ownership as well as key personnel" },
+    { id: "horizon", label: "Horizon", name: "Business Risk Horizon",
+      note: "Returns structured business risk score and signal-level insights" }
   ];
 
   function levelList(selected) {
@@ -240,8 +246,9 @@
      ownership-discovery modules it already covers. */
   var ADDONS = {
     essentials: [],
-    insights: ["web", "ubo", "ubopsc", "risk"],
-    complete: ["web", "risk"]
+    insights: ["web", "ubo", "ubopsc"],
+    complete: ["web"],
+    horizon: []
   };
   var ADDON_NAME = {
     web: ["Web Insights", ""],
@@ -252,7 +259,7 @@
 
   function addonGroup(level, checked) {
     var ids = ADDONS[level] || ADDONS.insights;
-    var on = checked || ["risk"];
+    var on = checked || [];
     if (!ids.length) return "";
     return '<div class="d3-kyb-gap"><div class="d3-kyb-addons" role="group" aria-label="Add-ons">' +
       '<div class="d3-kyb-addons__title">Select Add Ons</div>' +
@@ -541,7 +548,7 @@
   var LEVEL_NAME = { essentials: "Business Essentials", insights: "Business Insights", complete: "Business Complete" };
   var SCOPE = { essentials: "Business Essentials", insights: "Business Insights + Web Insights + UBO Discovery + Business Risk Horizon",
                 complete: "Business Complete + Web Insights + Business Risk Horizon" };
-  var ADDON_CHIP = { essentials: null, insights: "Web Insights, UBO Discovery, Business Risk Horizon", complete: "Web Insights, Business Risk Horizon" };
+  var ADDON_CHIP = { essentials: null, insights: "Web Insights, UBO Discovery", complete: "Web Insights", horizon: null };
   var ECHO = { essentials: "Business Essentials · Business Finder · Meridian Industrial Holdings LLC · No add-ons",
                insights: "Business Insights · Business Finder · Meridian Industrial Holdings LLC · Web Insights + UBO Discovery + Business Risk Horizon",
                complete: "Business Complete · Business Finder · Meridian Industrial Holdings LLC · Web Insights + Business Risk Horizon" };
@@ -662,7 +669,7 @@
         return '<span class="tds-radio-card' + (on ? " tds-radio-card--selected" : "") + '" role="radio" aria-checked="' + on + '">' +
           '<input type="radio" class="tds-radio"' + (on ? " checked" : "") + ' aria-hidden="true" readonly>' +
           '<span class="tds-radio-card__content">' +
-          '<span class="tds-radio-card__label-row"><span class="tds-radio-card__label">' + p.name + "</span></span>" +
+          '<span class="tds-radio-card__label-row"><span class="tds-radio-card__label">' + p.label + "</span></span>" +
           '<span class="tds-radio-card__description">' + p.note + "</span>" +
           (on ? subSelect(sub || "BusinessInsights", !sub) : "") + "</span></span>";
       }).join("") + "</div></div>" +
@@ -1032,7 +1039,7 @@
           chips: [LEVEL_NAME[l], "Business Finder", "Meridian Industrial Holdings LLC"],
           body: X.wizReply("Selected " + LEVEL_NAME[l] + ".",
                            "Would you like to attach any add-ons to this verification?") +
-                X.addonGroup(l, ["web", "ubo", "risk"]),
+                X.addonGroup(l, ["web", "ubo"]),
           back: true, next: true })); } },
 
       { num: "3", title: "Verify", actor: "Action", trigger: "clicks <strong>Verify</strong> on the updated confirmation card",
@@ -1292,7 +1299,7 @@
             ["City", "San Francisco"], ["Postal Code", "94105"], ["State Province", "CA"]]) +
           reviewGroup("Configuration", [["Country", "United States"], ["Product", "Business Insights"],
             ["Package", "BusinessInsights"]]) + "</div>" +
-          X.addonGroup("insights", ["risk"]) + "</div>" + formActions("Execute verification", true) + "</div>"); } },
+          X.addonGroup("insights", ["web"]) + "</div>" + formActions("Execute verification", true) + "</div>"); } },
 
       { num: "6", title: "Results", actor: "Action", noVisual: true,
         trigger: "clicks <strong>Execute verification</strong>",

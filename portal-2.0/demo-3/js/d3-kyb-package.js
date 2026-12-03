@@ -65,6 +65,8 @@
     essentials: icon('<path d="M12 3 4.5 6v5.5c0 4.2 3 7.6 7.5 9.5 4.5-1.9 7.5-5.3 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.4 2.4 4-4.4"/>'),
     insights: icon('<circle cx="12" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 8.5V12M12 12 7 15.6M12 12l5 3.6"/>'),
     complete: icon('<path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/>'),
+    /* Horizon is a risk score: a gauge with its needle. */
+    horizon: icon('<path d="M3.5 17a9 9 0 1 1 17 0"/><path d="m12 17 4-5"/><circle cx="12" cy="17" r="1.2"/>'),
     bav: icon('<path d="M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>'),
     adverse: icon('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12.5h8M8 16h5"/>'),
     monitoring: icon('<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),
@@ -120,7 +122,8 @@
   var SUB_ACCOUNTS = {
     essentials: ["BusinessEssentials", "BusinessEssentials-Sandbox"],
     insights: ["BusinessInsights", "BusinessInsights-EU", "BusinessInsights-Sandbox"],
-    complete: ["BusinessComplete", "BusinessComplete-Sandbox"]
+    complete: ["BusinessComplete", "BusinessComplete-Sandbox"],
+    horizon: ["BusinessRiskHorizon", "BusinessRiskHorizon-Sandbox"]
   };
   var SUB_KEY = "d3-kyb-subaccount";
   /* Picked for this verification, not saved as the account default. */
@@ -220,7 +223,7 @@
             '<span class="tds-radio-card' + (on ? " tds-radio-card--selected" : "") + '" role="radio" tabindex="0" aria-checked="' + (on ? "true" : "false") + '" data-d3-kyb-pkg-pick="' + p.id + '">' +
             '<input type="radio" class="tds-radio" name="d3-kyb-pkg-default" tabindex="-1"' + (on ? " checked" : "") + ' aria-hidden="true">' +
             '<span class="tds-radio-card__content">' +
-            '<span class="tds-radio-card__label-row"><span class="tds-radio-card__label">' + esc(p.name) + "</span></span>" +
+            '<span class="tds-radio-card__label-row"><span class="tds-radio-card__label">' + esc(p.label) + "</span></span>" +
             '<span class="tds-radio-card__description">' + esc(S.levelNote(p.id)) + "</span>" +
             (on ? subSelect(p.id) : "") +
             "</span></span>"
