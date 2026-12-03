@@ -78,7 +78,7 @@
           '<div class="tds-radio-card' + (on ? " tds-radio-card--selected" : "") + '" role="radio" tabindex="0" aria-checked="' + (on ? "true" : "false") + '" data-d3-cfg-package="' + p.id + '">' +
           '<input type="radio" class="tds-radio" name="d3-cfg-package" tabindex="-1"' + (on ? " checked" : "") + ' aria-hidden="true">' +
           '<span class="tds-radio-card__content">' +
-          '<span class="tds-radio-card__label-row"><span class="tds-radio-card__label">' + esc(p.name) + "</span>" +
+          '<span class="tds-radio-card__label-row"><span class="tds-radio-card__label">' + esc(p.label) + "</span>" +
           (p.recommended ? ' <span class="tds-tag tds-tag--sm tds-tag--positive">Default</span>' : "") + "</span>" +
           '<span class="tds-radio-card__description">' + esc(S.levelNote(p.id) || p.tagline) + "</span>" +
           "</span></div>"

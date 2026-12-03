@@ -195,6 +195,22 @@
     }
   }
 
+  /* What a verification runs with before anyone is asked anything: the saved
+     configuration if Settings holds one, otherwise the account default. The
+     manual form has always shown this as "Default configuration" rather than
+     asking, and TruAI starts from the same place — the questions are for
+     changing it, not for establishing it. */
+  function effectiveConfig() {
+    var saved = savedConfig();
+    if (saved) return saved;
+    return {
+      package: DEFAULT_PACKAGE,
+      country: savedCountry(),
+      finder: true,
+      addons: defaultAddons(DEFAULT_PACKAGE)
+    };
+  }
+
   function saveConfig(cfg) {
     try {
       window.localStorage.setItem(CONFIG_KEY, JSON.stringify({ v: 4, package: cfg.package, country: cfg.country || "us", finder: cfg.finder !== false, addons: cfg.addons || [] }));
@@ -644,6 +660,7 @@
     levelNote: levelNote,
     hasUboAddon: hasUboAddon,
     savedConfig: savedConfig,
+    effectiveConfig: effectiveConfig,
     savedCountry: savedCountry,
     saveCountry: saveCountry,
     saveConfig: saveConfig,

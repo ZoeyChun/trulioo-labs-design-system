@@ -1255,8 +1255,9 @@
     thread.querySelectorAll(".d3-kyb-cand-panel, .d3-kyb-wizard").forEach(function (panel) {
       panel.classList.add("is-past");
     });
-    /* With a default package saved, say outside the card what happens next. */
-    if (!opts.biz && S.savedConfig && S.savedConfig()) {
+    /* The default configuration answers the setup, so say outside the card what
+       happens next instead of opening with questions. */
+    if (!opts.biz && S.effectiveConfig && S.effectiveConfig()) {
       playHtml(
         '<div class="ai-reply"><p class="ai-reply__lead">Pick a business below and I’ll verify it with your default product — nothing else to set up.</p></div>'
       );
@@ -1282,9 +1283,10 @@
       finderAnswered: !!biz || (!S.get().finderEnabled && !!cc),
       listing: false
     };
-    /* A saved configuration (Settings → Configuration) answers the package, Finder
-       and add-on questions up front. */
-    var cfg = S.savedConfig && S.savedConfig();
+    /* The default configuration — saved in Settings, or the account default —
+       answers the package, Finder and add-on questions up front. Only Edit
+       reopens them. */
+    var cfg = S.effectiveConfig && S.effectiveConfig();
     if (cfg) {
       wiz.saved = true;
       S.set({ package: cfg.package, packageChosen: true, finderEnabled: cfg.finder, addons: cfg.addons, addonsChosen: true, addonsTouched: true }, "agent");

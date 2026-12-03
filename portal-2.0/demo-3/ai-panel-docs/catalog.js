@@ -236,7 +236,7 @@
         return '<button type="button" class="d3-ai-selector__row' + (p.id === selected ? " is-on" : "") +
           '" role="radio" aria-checked="' + (p.id === selected ? "true" : "false") + '">' +
           '<span class="d3-ai-selector__mark" aria-hidden="true">' + I.lvl[p.id] + "</span>" +
-          '<span class="d3-ai-selector__copy"><span class="ai-cand__name">' + p.name +
+          '<span class="d3-ai-selector__copy"><span class="ai-cand__name">' + p.label +
           (p.badge ? ' <span class="d3-kyb-choicelist__badge">' + p.badge + "</span>" : "") + "</span>" +
           '<span class="d3-ai-selector__addr">' + p.note + "</span></span></button>";
       }).join("") + "</div></div>";

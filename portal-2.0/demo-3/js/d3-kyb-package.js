@@ -105,7 +105,7 @@
             ' aria-checked="' + (p.id === current ? "true" : "false") + '" data-d3-kyb-pkg-pick="' + p.id + '">' +
             '<span class="d3-ai-selector__mark" aria-hidden="true">' + window.D3KybIcons[p.id] + "</span>" +
             '<span class="d3-ai-selector__copy">' +
-            '<span class="ai-cand__name">' + esc(p.name) +
+            '<span class="ai-cand__name">' + esc(p.label) +
             (p.recommended ? ' <span class="d3-kyb-choicelist__badge">Default</span>' : "") + "</span>" +
             '<span class="d3-ai-selector__addr">' + esc(S.levelNote(p.id)) + "</span>" +
             "</span></button>"
