@@ -1,12 +1,14 @@
-/* Demo 3 — TruAI steps back while the form is being filled in.
+/* Demo 3 — the AI chat and the manual form take turns.
 
-   With pre-fill on, the manual form is the user's own job: TruAI has nothing to
-   add until they are done. So touching the search field parks the panel.
+   The two ways to verify a business must not run at once. When the manual form
+   opens, the chat panel is blocked: open, it says why and offers the way back;
+   minimised, it says the same once opened.
 
-     park    the chat minimises to the ask bar, which reads "Continue chatting"
-     parked  re-opening the panel shows why it is quiet, and the way back
-     resume  hands the verification back to TruAI — which clears the form, so a
-             form the user has typed into asks first
+     park    the manual form opened: the thread and composer give way to a card
+     resume  "Verify with AI chat" — starts the verification over in the chat
+             from the business name and country entered, clearing the form (a
+             form typed into asks first)
+     unpark  the form closed, a report opened, or a fresh verification began
 
    Parking is a view state, not a session one: nothing here changes what is
    being verified, only who is doing it. */
@@ -18,21 +20,18 @@
   if (!S || !shell) return;
 
   var ATTR = "data-d3-form-focus";
-  var ASKBAR_PARKED = "Continue chatting";
+  var ASKBAR_PARKED = "Using the manual form";
   var parked = false;
 
   function panel() {
     return document.querySelector("[data-d3-chat-pane]");
   }
 
-  /* The search surface is on screen: the landing field, or the form under it. */
-  function onForm() {
-    var lookup = document.getElementById("vb-lookup");
-    return !!(lookup && lookup.offsetParent !== null);
-  }
-
-  function prefillOn() {
-    return document.documentElement.getAttribute("data-d3-prefill") !== "off";
+  /* The manual form is open: that, and only that, is the cue — the landing
+     search field alone is still the chat's to answer. */
+  function formOpen() {
+    var host = document.getElementById("vb-prefill");
+    return !!(host && !host.hidden && host.offsetParent !== null);
   }
 
   /* ---- has the form been changed since it arrived? ----
@@ -74,8 +73,13 @@
   var prefillHost = document.getElementById("vb-prefill");
   if (prefillHost && window.MutationObserver) {
     new window.MutationObserver(function () {
-      if (prefillHost.hidden) stamped = false;
-      else stamp();
+      if (prefillHost.hidden) {
+        stamped = false;
+        unpark();
+      } else {
+        stamp();
+        park();
+      }
     }).observe(prefillHost, { attributes: true, attributeFilter: ["hidden"] });
   }
 
@@ -87,9 +91,9 @@
     '<span class="d3-formfocus__icon" aria-hidden="true">' +
     '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m14.5 7.5 3 3"/></svg></span>' +
-    '<p class="d3-formfocus__title">You’re filling this one in</p>' +
-    '<p class="d3-formfocus__note">TruAI is standing by while you enter the details yourself. Hand it back whenever you like — it starts the verification over, so anything typed here goes with it.</p>' +
-    '<button type="button" class="tds-btn tds-btn--md tds-btn--secondary" data-d3-formfocus-resume>Resume chatting</button>' +
+    '<p class="d3-formfocus__title">You’re using the manual form</p>' +
+    '<p class="d3-formfocus__note">It looks like you’re verifying this business with the manual form. Keep following the form, or come back here to verify with AI chat — I’ll start from the business name and country you entered.</p>' +
+    '<button type="button" class="tds-btn tds-btn--md tds-btn--secondary" data-d3-formfocus-resume>Verify with AI chat</button>' +
     "</div></div>";
 
   function mountCard() {
@@ -106,9 +110,9 @@
     '<div class="tds-dialog__backdrop">' +
     '<div class="tds-dialog__panel" role="dialog" aria-modal="true" aria-labelledby="d3-formfocus-dlg-t">' +
     '<header class="tds-dialog__header"><div class="tds-dialog__header-row">' +
-    '<h2 class="tds-dialog__title" id="d3-formfocus-dlg-t">Hand this back to TruAI?</h2>' +
+    '<h2 class="tds-dialog__title" id="d3-formfocus-dlg-t">Switch to AI chat?</h2>' +
     "</div></header>" +
-    '<div class="tds-dialog__body"><p class="tds-dialog__text">You’ve filled in details that haven’t been submitted yet. Resuming the chat starts the verification over, and those changes will be lost.</p></div>' +
+    '<div class="tds-dialog__body"><p class="tds-dialog__text">You’ve filled in details that haven’t been submitted yet. Switching to AI chat starts the verification over from the business name and country; the other details will be lost.</p></div>' +
     '<footer class="tds-dialog__footer"><div class="tds-dialog__footer-row"><div class="tds-dialog__footer-actions">' +
     '<button type="button" class="tds-btn tds-btn--md tds-btn--secondary" data-d3-formfocus-keep>Keep filling it in</button>' +
     '<button type="button" class="tds-btn tds-btn--md tds-btn--danger" data-d3-formfocus-discard>Discard and chat</button>' +
@@ -168,12 +172,12 @@
   }
 
   function park() {
-    if (parked || !prefillOn() || !onForm()) return;
+    if (parked || !formOpen()) return;
     parked = true;
     if (!stamped && prefillHost && !prefillHost.hidden) stamp();
+    /* The panel stays as it is: open, it now shows why it is blocked; minimised,
+       it shows the same once opened. */
     paint();
-    /* Minimised, the ask bar is the way back in. */
-    if (shell.getAttribute("data-d3-chat") === "open" && window.D3Nav) window.D3Nav.closeChatPanel();
     window.setTimeout(paintAskbar, 0);
   }
 
@@ -181,11 +185,22 @@
      session reset empties the fields but leaves the form standing, so clear the
      landing too — otherwise the chat comes back over a blank, half-open form. */
   function resume() {
+    /* The business name and country already entered go to the chat; the reset
+       below empties everything else. */
+    var q = document.getElementById("vb-q");
+    var st = S.get();
+    var name = String((q && q.value) || (st.profile && st.profile.name) || "").trim();
+    var c = S.country ? S.country(st.country || (S.savedCountry && S.savedCountry())) : null;
     parked = false;
     paint();
     S.reset("reset");
     if (window.D3KybManualSearch && window.D3KybManualSearch.resetForm) window.D3KybManualSearch.resetForm();
     if (window.D3Nav) window.D3Nav.openChatPanel();
+    if (name && window.D3KybAgent && window.D3KybAgent.handOverFromForm) {
+      window.setTimeout(function () {
+        window.D3KybAgent.handOverFromForm(name, c && c.cc, c && c.name);
+      }, 250);
+    }
   }
 
   /* The form is gone (report opened, moved away, pre-fill switched off): the
@@ -214,14 +229,6 @@
       else resume();
       return;
     }
-    /* Reaching for the search field, or anything in the form, is the cue. */
-    if (t.closest("#vb-search-field, #vb-prefill")) park();
-  });
-
-  /* Tabbing into the field counts as reaching for it too. */
-  document.addEventListener("focusin", function (event) {
-    var t = event.target;
-    if (t && t.closest && t.closest("#vb-search-field, #vb-prefill")) park();
   });
 
   document.addEventListener("keydown", function (event) {
@@ -236,10 +243,7 @@
   document.addEventListener("d3-chat:open", paintAskbar);
   document.addEventListener("d3-chat:close", function () { window.setTimeout(paintAskbar, 0); });
 
-  /* A fresh verification, or pre-fill switched off, ends the parked state. */
-  document.addEventListener("d3-demo:prefill-change", function (event) {
-    if (!(event.detail && event.detail.on)) unpark();
-  });
+  /* A fresh verification ends the parked state. */
   document.addEventListener(S.EVENT, function (event) {
     var src = (event.detail && event.detail.source) || "";
     if (src === "reset" || src === "config") unpark();

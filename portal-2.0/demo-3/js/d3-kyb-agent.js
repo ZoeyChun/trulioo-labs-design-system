@@ -1257,7 +1257,7 @@
     });
     /* The default configuration answers the setup, so say outside the card what
        happens next instead of opening with questions. */
-    if (!opts.biz && S.effectiveConfig && S.effectiveConfig()) {
+    if (!opts.biz && !opts.byHand && S.effectiveConfig && S.effectiveConfig()) {
       playHtml(
         '<div class="ai-reply"><p class="ai-reply__lead">Pick a business below and I’ll verify it with your default product — nothing else to set up.</p></div>'
       );
@@ -2571,6 +2571,31 @@
       });
     },
     askCountry: playCountryAsk,
+    /* The manual form hands the business back: the name and country already
+       typed there. A business the demo registry knows goes through the usual
+       search; one it doesn't is not a dead end — the chat collects its details
+       by hand, with the name already in. */
+    handOverFromForm: function (name, cc, countryName) {
+      var S = window.D3KybSession;
+      var map = window.D3KybMapSearch;
+      var text = "Verify " + name + (countryName ? " in " + countryName : "");
+      var scope = { country: countryName || null, cc: cc ? String(cc).toUpperCase() : null };
+      var hits = map && map.findBusinesses && (scope.cc || scope.country) ? map.findBusinesses(name, scope) : [];
+      if (!hits || !hits.length) {
+        ensureKybOpen();
+        parkActive();
+        hideFollow();
+        renderUser(text);
+        S.set({ profile: Object.assign({}, S.get().profile, { name: name }) }, "agent");
+        wizStart({ scope: scope, query: name, byHand: true });
+        /* Entering by hand answers Business Finder, whatever the default said. */
+        S.set({ finderEnabled: false }, "agent");
+        wiz.finderAnswered = true;
+        wizGo("business");
+        return;
+      }
+      respond(text);
+    },
     /* "New verification": the conversation stays; the agent starts the next one by
        asking for a business name and country. The workspace is left on the landing. */
     askNewVerification: function () {
