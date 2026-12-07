@@ -907,9 +907,12 @@
       homeInput.dispatchEvent(new Event("input", { bubbles: true }));
     }
     if (window.D3KybMapSearch && window.D3KybMapSearch.selectBusiness) {
+      /* The submit is a turn of the conversation, like asking the chat to verify
+         it: without one the thread is not a conversation, so it is never kept in
+         Chats and the report is gone when the user leaves and comes back. */
       window.D3KybMapSearch.selectBusiness(biz, {
         confirmed: true,
-        skipUserTurn: true,
+        userText: "Verify " + biz.name + (biz.country ? " in " + biz.country : ""),
         fromForm: true
       });
       return;
