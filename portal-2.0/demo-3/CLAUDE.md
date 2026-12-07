@@ -36,7 +36,9 @@ Raise `v` whenever the shape or the default changes, and migrate in `savedConfig
 
 **AI chat** — With a default configuration the chat does not ask the package, Finder or add-on questions. It asks for the business only. Edit reopens every question.
 
-**Manual form and chat take turns**
+**Manual form and chat take turns** — PROVISIONAL (under discussion, may change)
+Current behavior, not a settled decision. Do not rework it without asking, and do not treat it as a fixed rule.
+When the direction is decided, update this section and remove the PROVISIONAL mark.
 - Opening the manual form (`#vb-prefill` visible) blocks the chat panel (`js/d3-kyb-form-focus.js`). Touching only the search field must not block it.
 - A verification run (`d3-kyb:verify-ui-ready`) unblocks the chat so it shows progress and the result card.
 - "Verify with AI chat" hands the business name and country to the chat. A business the demo registry does not know goes to hand entry with the name filled in. It never ends on "I couldn't match that".
