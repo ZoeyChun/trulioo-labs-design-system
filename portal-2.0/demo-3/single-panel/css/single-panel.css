@@ -1,0 +1,363 @@
+/* Demo 3 — single panel variant.
+
+   KYB (home-started verification and the KYB menu) has one canvas instead of a
+   chat panel beside a workspace:
+     - the chat fills the canvas: no rounded card, no gap, no dotted ground, no
+       expand / minimize buttons, no progress tracker
+     - the finished report is placed inside the chat thread, full width
+       (js/single-panel.js moves the workspace there)
+     - the KYB menu landing is "Hi, I'm TruAI" + AI chat / Manual form tabs
+
+   Everything is scoped to the KYB chat view, so Transactions keeps its split view.
+   Desktop only: below 721px the panel already collapses to the ask bar. */
+
+@media (min-width: 721px) {
+
+  /* ---- 1. The chat is the canvas ---------------------------------------- */
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"][data-d3-chat="open"] .d1-main {
+    display: none !important;
+  }
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"][data-d3-chat="open"] .d3-chat-pane {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    margin: 0 !important;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--surface-neutral-01, #fff);
+  }
+
+  /* Edge to edge: the scrollbar sits on the right edge and the scroll area runs to the bottom. */
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"][data-d3-chat="open"] .d3-chat-pane {
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+  }
+
+  /* The head used to borrow the pane's side padding; give it its own. */
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__head {
+    padding-inline: 20px;
+  }
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__body {
+    padding-inline: 0;
+    padding-bottom: 0;
+    margin-inline: 0;
+  }
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__expand,
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__close,
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__resize {
+    display: none !important;
+  }
+
+  /* Reading column: messages and composer are capped and centred; the scroll area
+     (and so the scrollbar) spans the full width. */
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__body {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread {
+    scrollbar-gutter: stable both-edges;
+  }
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > .d1-thread {
+    width: 100%;
+    max-width: none;
+  }
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d1-thread > :not(.d3-workspace) {
+    width: 100%;
+    max-width: 792px;
+    margin-inline: auto;
+  }
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__composer {
+    width: 100%;
+    max-width: 792px;
+    margin-inline: auto;
+  }
+
+  /* Chat ground is surface-neutral-02; bordered cards on it (report, selector) stay white.
+     Text replies have no background. */
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"][data-d3-chat="open"] .d3-chat-pane {
+    background: var(--surface-neutral-02, #f4f6f4);
+  }
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane :is(
+    .d3-kyb-resume,
+    .d3-kyb-wizard
+  ) {
+    background-color: var(--surface-neutral-01, #fff);
+  }
+
+  /* The header's fade-out over the scrolling thread is painted in the ground colour. */
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__head {
+    background: linear-gradient(
+      180deg,
+      var(--surface-neutral-02, #f4f6f4) 0%,
+      var(--surface-neutral-02, #f4f6f4) 42%,
+      color-mix(in srgb, var(--surface-neutral-02, #f4f6f4) 55%, transparent) 72%,
+      transparent 100%
+    );
+  }
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__head::after {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--surface-neutral-02, #f4f6f4) 45%, transparent) 0%,
+      transparent 100%
+    );
+  }
+
+  /* No dotted ground, no map, no progress tracker. */
+  .d3-kyb-dots,
+  .d3-kyb-map {
+    display: none !important;
+  }
+
+  /* The full report replaces the "report ready" card + summary in the chat. */
+  .d1-shell[data-d3-chat-mode="kyb"] .d1-report-ready {
+    display: none !important;
+  }
+
+  /* ---- 2. Report inside the chat ---------------------------------------- */
+
+  .d1-shell .d3-workspace.sp-in-thread {
+    display: flex;
+    flex: none;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .d1-shell .d3-workspace.sp-in-thread .d3-workspace__detail {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    padding: 0;
+  }
+
+  /* The chat owns "new chat" and back; the report crumb and "Start New Verification" go. */
+  .d1-shell .d3-workspace.sp-in-thread .d3-workspace__detail-top {
+    display: none;
+  }
+
+  .d1-shell .d3-workspace.sp-in-thread .d3-kyb-resume.is-live,
+  .d1-shell .d3-workspace.sp-in-thread .d3-kyb-resume.is-live .d3-kyb-resume__body {
+    flex: none;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* Bottom padding equals the top (24px): the card and its body each added 24px. */
+  .d1-shell .d3-workspace.sp-in-thread .d3-kyb-resume.is-live {
+    padding-bottom: 0;
+  }
+
+  /* Composer: part of the canvas. js/single-panel.js places it at the end of the scroll
+     content (inside the thread, or inside the landing). It sits right after the last
+     response, and sticks to the bottom of the viewport only while that spot is
+     scrolled below the fold. */
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__composer {
+    position: sticky;
+    bottom: 0; /* in place it adds no offset, so it never overlaps the last response */
+    z-index: 5;
+    flex: none;
+    order: 3;
+    width: 100%;
+    max-width: 792px;
+    /* auto top margin: in a short chat the composer rests at the bottom of the panel,
+       not under the last response. */
+    margin: auto auto 0;
+    background: transparent;
+  }
+
+  /* Floating copy: no disclaimer (hidden, so the layout does not move), and the pill sits
+     where the whole composer used to end. */
+  .d3-chat-pane__composer.sp-floating .d1-composer__note {
+    visibility: hidden;
+  }
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__composer.sp-floating {
+    bottom: calc(-12px - var(--sp-note-h, 24px)); /* 24px padding + this = pill 12px above the edge */
+  }
+
+  .sp-composer-end {
+    flex: none;
+    order: 4;
+    width: 100%;
+    height: 1px;
+    margin-top: -1px;
+    pointer-events: none;
+  }
+
+  /* Default breathing room between the end of a response and the input. */
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > .d3-chat-pane__composer {
+    padding-top: 20px;
+  }
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > .d3-chat-pane__composer {
+    padding-bottom: 24px;
+  }
+
+  /* On the landing it lines up with the search and the recent list above it. */
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__empty > .d3-chat-pane__composer {
+    max-width: 560px;
+  }
+
+  /* The scroll area stacks: messages, follow-ups, composer, then end-of-response space.
+     (Demo 3's parking code appends the thread after the composer, so order does it.) */
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane.is-active .d3-chat-pane__thread {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
+
+  /* No extra gap between the end of a response and the composer. */
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > .d1-thread,
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > [data-d1-follow] {
+    margin-bottom: 0;
+  }
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane .d1-follow.is-on {
+    margin-bottom: 0;
+  }
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > * {
+    flex: none;
+  }
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > .d1-thread { order: 0; }
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > [data-d1-follow] { order: 1; }
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > .sp-spacer { order: 2; }
+
+  /* No suggestions while a verification is running; they come back with the finished response. */
+  .d1-shell[data-d3-chat-mode="kyb"][data-d3-ai-step="investigating"] .d1-follow {
+    display: none !important;
+  }
+
+  /* Overview: no Highlights cards, and no room kept for them under the green hero card. */
+  .dv-summary-evidence {
+    display: none !important;
+  }
+
+  .d3-rp--summary .d3h-card--hero {
+    margin-bottom: 0;
+  }
+
+  /* js/d3-chat-follow.js adds a 28% tail under the thread so the latest message can sit
+     mid-panel. Responses are read from their top here; the scroller's own bottom
+     padding already clears the composer. */
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > .d1-thread {
+    padding-bottom: 0 !important;
+  }
+
+  /* ---- 3. KYB menu landing ---------------------------------------- */
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__empty {
+    justify-content: flex-start;
+    align-items: center;
+    gap: 24px;
+    padding-top: clamp(24px, 9vh, 88px);
+    padding-bottom: 12px;
+  }
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__empty > .sp-panel {
+    margin-bottom: 16px;
+  }
+
+  .sp-panel {
+    width: 100%;
+    max-width: 792px;
+  }
+
+  .sp-panel[hidden] {
+    display: none !important;
+  }
+
+  /* The manual form is the old right-hand workspace, reflowed to the column. */
+  .sp-panel[data-sp-panel="landing"] .d3-workspace {
+    display: flex;
+    flex: none;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .sp-panel[data-sp-panel="landing"] .d3-workspace__detail {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .sp-panel[data-sp-panel="landing"] .d3-workspace .d3-workspace__hero {
+    margin-top: 0 !important;
+  }
+
+  /* Manual form (after a business is picked): no card around the search field and form.
+     The search field keeps its own border; the form sits on the ground with a plain gap. */
+  .sp-panel[data-sp-panel="landing"] .vb-lookup--filled {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .sp-panel[data-sp-panel="landing"] .vb-lookup--filled .vb-prefill {
+    padding: 0;
+    margin-top: 24px;
+  }
+
+  /* The saved-setup line was grey on white; on the grey ground it turns white to stay a card. */
+  .sp-panel[data-sp-panel="landing"] .vb-lookup--filled .d3-kyb-savedline {
+    background: var(--surface-neutral-01, #fff);
+  }
+
+  /* The manual form no longer blocks the chat: it is simply the landing. */
+  .d3-formfocus {
+    display: none !important;
+  }
+}
+
+@media (min-width: 721px) {
+  /* The landing's own title replaces the TruAI orb and "Hi, I'm TruAI". */
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__empty > .d3-ai-hero,
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__empty > div:not(.sp-panel):not(.d3-chat-pane__composer) {
+    display: none !important;
+  }
+
+  /* Demo-only Pre-fill switch: top right of the screen (moved into the panel by JS). */
+  .d3-chat-pane > .d3-demo-prefill {
+    position: absolute;
+    top: 27px; /* centred on the 28px New chat button (head top 24 + 6 + 14) */
+    right: 20px;
+    z-index: 10;
+    transform: translateY(-50%) translateY(17px);
+    margin: 0;
+  }
+
+  /* Clear of the New Chat button once a conversation is under way. */
+  .d3-chat-pane.is-active > .d3-demo-prefill {
+    right: 60px; /* 20 edge + 28 New chat button + 12 gap */
+  }
+
+  .d1-shell:not([data-d3-chat-mode="kyb"]) .d3-chat-pane > .d3-demo-prefill {
+    display: none;
+  }
+}
+
+/* The document never scrolls (body is overflow:hidden), so its reserved scrollbar gutter
+   only showed as a blank strip down the right edge. */
+html {
+  scrollbar-gutter: auto;
+}
