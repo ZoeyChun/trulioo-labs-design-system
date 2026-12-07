@@ -66,7 +66,6 @@
         "Beneficial ownership (UBO) discovery & corporate graph",
         "Financial solvency indicator & filing history"
       ],
-      recommended: true,
       tabs: ["overview", "signals", "ownership", "additional"]
     },
     {
@@ -91,10 +90,12 @@
         "5-domain AI risk score (Fraud, Financial Health, Digital Signals)",
         "Signal-level evidence behind every domain"
       ],
-      tabs: ["overview", "risk"]
+      recommended: true,
+      /* Insights' tabs plus the risk tab; Owners & UBOs still waits for a UBO add-on. */
+      tabs: ["overview", "signals", "ownership", "additional", "risk"]
     }
   ];
-  var DEFAULT_PACKAGE = "insights"; /* the package marked Default */
+  var DEFAULT_PACKAGE = "horizon"; /* the package marked Default */
 
   /* Optional risk modules. `fields` is what each one asks the user for. */
   var ADDONS = [
@@ -109,7 +110,7 @@
      ownership, so those two drop out. */
   function addonsFor(packageId) {
     var id = packageId || state.package;
-    if (id === "essentials" || id === "horizon") return [];
+    if (id === "essentials") return [];
     return ADDONS.filter(function (a) {
       /* Business Risk Horizon is its own verification level now, not an add-on. */
       if (a.id === "risk") return false;
@@ -128,9 +129,10 @@
     return LEVEL_NOTES[id] || "";
   }
 
-  /* Nothing starts ticked: the one add-on that used to is a level of its own now. */
-  function defaultAddons() {
-    return [];
+  /* The default level starts with UBO Discovery ticked; every other level starts
+     with nothing. */
+  function defaultAddons(packageId) {
+    return (packageId || state.package) === DEFAULT_PACKAGE ? ["ubo"] : [];
   }
 
   /* Insights and Complete reports can still run Business Risk Horizon on top of
@@ -176,9 +178,11 @@
          that no longer exists — Business Risk Horizon was an add-on then, and a
          level pinned here quietly became the account default. Drop it so the
          demo starts from Business Insights again. */
-      if (c.v !== 4) {
-        try { window.localStorage.removeItem(CONFIG_KEY); } catch (e) { /* ignore */ }
-        return null;
+      if (c.v !== 5) {
+        /* Saved before Horizon became the default: it takes the new default —
+           Horizon with UBO Discovery — and keeps the country and Finder choice. */
+        c = { v: 5, package: DEFAULT_PACKAGE, country: c.country, finder: c.finder, addons: defaultAddons(DEFAULT_PACKAGE) };
+        saveConfig(c);
       }
       var offered = addonsFor(c.package).map(function (a) { return a.id; });
       var list = Array.isArray(c.addons) ? c.addons.slice() : [];
@@ -213,7 +217,7 @@
 
   function saveConfig(cfg) {
     try {
-      window.localStorage.setItem(CONFIG_KEY, JSON.stringify({ v: 4, package: cfg.package, country: cfg.country || "us", finder: cfg.finder !== false, addons: cfg.addons || [] }));
+      window.localStorage.setItem(CONFIG_KEY, JSON.stringify({ v: 5, package: cfg.package, country: cfg.country || "us", finder: cfg.finder !== false, addons: cfg.addons || [] }));
     } catch (e) { /* storage blocked: the demo just won't remember */ }
   }
 
@@ -319,7 +323,7 @@
        selected; Essentials never. The graph and details come from data, not from
        anything the user types. */
     if (tab === "ownership") {
-      return id === "complete" || (id === "insights" && hasUboAddon(addons));
+      return id === "complete" || ((id === "insights" || id === "horizon") && hasUboAddon(addons));
     }
     var row = pkg(id) || pkg(DEFAULT_PACKAGE);
     if (row.tabs.indexOf(tab) !== -1) return true;

@@ -72,7 +72,7 @@
       '<div class="d3-kyb-review__group"><p class="d3-kyb-review__group-title text-label-sm-uppercase">Configuration</p><dl class="d3-kyb-review__grid">' +
       row("Country", (S.country(st.country) || {}).name || "United States") +
       row("Product", pkg.name) +
-      (P ? row("Package", P.subAccount(st.package)) : "") + "</dl></div>";
+      (P && P.subAccount(st.package) ? row("Package", P.subAccount(st.package)) : "") + "</dl></div>";
   }
 
   function setStep(step) {

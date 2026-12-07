@@ -389,7 +389,7 @@
       '<button type="button" class="labs-truai-composer__send" aria-label="Send message">' +
       '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 14V2M8 2 4 6M8 2l4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       "</button></div>" +
-      '<div class="labs-truai-composer__footer"><span>TruAI can make mistakes. Verify important information.</span></div>' +
+      '<div class="labs-truai-composer__footer"><span>AI can make mistakes. Verify important information.</span></div>' +
       "</div></div></div></div>"
     );
   }

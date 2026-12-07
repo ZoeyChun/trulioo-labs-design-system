@@ -33,7 +33,7 @@
     touched = !!cfg;
     draft = cfg
       ? { package: cfg.package, country: S.savedCountry(), finder: true, addons: cfg.addons.slice() }
-      : { package: "insights", country: S.savedCountry(), finder: true, addons: S.defaultAddons ? S.defaultAddons("insights") : [] };
+      : { package: S.DEFAULT_PACKAGE, country: S.savedCountry(), finder: true, addons: S.defaultAddons ? S.defaultAddons(S.DEFAULT_PACKAGE) : [] };
   }
 
   function offered() {
@@ -267,7 +267,7 @@
     var label = line.querySelector("[data-d3-saved-label]");
     var P = window.D3KybPackage;
     var id = S.get().package;
-    if (text) text.textContent = S.package(id).name + (P ? " · " + P.subAccount(id) : "");
+    if (text) text.textContent = S.package(id).name + (P && P.subAccount(id) ? " · " + P.subAccount(id) : "");
     if (label) label.textContent = onDefaults() ? "Default configuration" : "Applied configuration";
   }
 

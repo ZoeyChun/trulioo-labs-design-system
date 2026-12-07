@@ -122,8 +122,8 @@
   var SUB_ACCOUNTS = {
     essentials: ["BusinessEssentials", "BusinessEssentials-Sandbox"],
     insights: ["BusinessInsights", "BusinessInsights-EU", "BusinessInsights-Sandbox"],
-    complete: ["BusinessComplete", "BusinessComplete-Sandbox"],
-    horizon: ["BusinessRiskHorizon", "BusinessRiskHorizon-Sandbox"]
+    complete: ["BusinessComplete", "BusinessComplete-Sandbox"]
+    /* Horizon has no Package: it is one product, so it gets no select. */
   };
   /* Picked for this verification, not saved as the account default. */
   var chosen = {};
@@ -133,8 +133,8 @@
      written from here. */
   function accountDefault() {
     var cfg = S.savedConfig();
-    var level = cfg ? cfg.package : (S.DEFAULT_PACKAGE || "insights");
-    if (!SUB_ACCOUNTS[level]) level = S.DEFAULT_PACKAGE || "insights";
+    var level = cfg ? cfg.package : S.DEFAULT_PACKAGE;
+    if (!S.package(level)) level = S.DEFAULT_PACKAGE;
     return { level: level, sub: (SUB_ACCOUNTS[level] || [])[0] || "" };
   }
 
@@ -211,7 +211,9 @@
             '<span class="tds-radio-card' + (on ? " tds-radio-card--selected" : "") + '" role="radio" tabindex="0" aria-checked="' + (on ? "true" : "false") + '" data-d3-kyb-pkg-pick="' + p.id + '">' +
             '<input type="radio" class="tds-radio" name="d3-kyb-pkg-default" tabindex="-1"' + (on ? " checked" : "") + ' aria-hidden="true">' +
             '<span class="tds-radio-card__content">' +
-            '<span class="tds-radio-card__label-row"><span class="tds-radio-card__label">' + esc(p.label) + "</span></span>" +
+            '<span class="tds-radio-card__label-row"><span class="tds-radio-card__label">' + esc(p.label) + "</span>" +
+            /* A level with no Package select carries the Default tag itself. */
+            (!SUB_ACCOUNTS[p.id] && p.id === accountDefault().level ? " " + DEFAULT_TAG : "") + "</span>" +
             '<span class="tds-radio-card__description">' + esc(S.levelNote(p.id)) + "</span>" +
             (on ? subSelect(p.id) : "") +
             "</span></span>"
