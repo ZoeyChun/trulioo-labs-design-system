@@ -67,7 +67,7 @@
       iconBtn(I.mic, "Voice input", "tds-icon-btn--invisible tds-icon-btn--circular", ' aria-pressed="' + (voicePressed ? "true" : "false") + '"') +
       iconBtn(I.send, "Send", "tds-icon-btn--secondary tds-icon-btn--circular") +
       "</div></div></form>" +
-      '<p class="d1-composer__note">Tru AI can make mistakes. Please double-check responses.</p></div>';
+      '<p class="d1-composer__note">AI can make mistakes. Please double-check responses.</p></div>';
   }
 
   function promptCard(title, desc) {
@@ -437,7 +437,7 @@
       '<button type="submit" class="tds-icon-btn tds-icon-btn--sm tds-icon-btn--circular d1-prompt__send tds-icon-btn--primary" aria-label="Send">'   /* --primary is added once there is text to send */ +
       '<span class="tds-icon-btn__icon">' + I.send + "</span></button>" +
       "</div></div></div></form></div>" +
-      '<p class="dx-hero__note">Tru AI can make mistakes. Please double-check responses.</p></div></div>';
+      '<p class="dx-hero__note">AI can make mistakes. Please double-check responses.</p></div></div>';
   }
 
   /* The result summary card under the report-ready header in the chat. */

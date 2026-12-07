@@ -50,7 +50,7 @@
       "</div>" +
       "</div>" +
       "</form>" +
-      '<p class="d1-composer__note">Tru AI can make mistakes. Please double-check responses.</p>' +
+      '<p class="d1-composer__note">AI can make mistakes. Please double-check responses.</p>' +
       "</div>"
     );
   };
