@@ -149,9 +149,18 @@
 
   /* ---- state ---- */
 
+  /* What the ask bar said before the panel was blocked, so it can say it again. */
+  var askbarBefore = "";
+
   function paintAskbar() {
     var text = document.querySelector("[data-d3-askbar-text]");
-    if (text && parked) text.textContent = ASKBAR_PARKED;
+    if (!text) return;
+    if (parked) {
+      if (text.textContent !== ASKBAR_PARKED) askbarBefore = text.textContent;
+      text.textContent = ASKBAR_PARKED;
+    } else if (text.textContent === ASKBAR_PARKED) {
+      text.textContent = askbarBefore || "Ask about business verification";
+    }
   }
 
   /* Parked there is no conversation to expand into, so the control goes quiet —
@@ -252,6 +261,10 @@
   document.addEventListener("d3-view:home", unpark);
   document.addEventListener("d3-view:agents", unpark);
   document.addEventListener("d3-kyb:report-open", unpark);
+  /* Submitting the form runs the verification like any other: the report
+     replaces the form, and the chat takes over again to show the progress and
+     the result card. verify-ui-ready is the moment the report is on screen. */
+  document.addEventListener("d3-kyb:verify-ui-ready", unpark);
 
   paint();
 
