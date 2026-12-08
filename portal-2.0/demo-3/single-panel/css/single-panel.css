@@ -71,7 +71,7 @@
     max-width: none;
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d1-thread > :not(.d3-workspace) {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d1-thread > * {
     width: 100%;
     max-width: 792px;
     margin-inline: auto;
@@ -132,7 +132,8 @@
     display: flex;
     flex: none;
     width: 100%;
-    max-width: none;
+    max-width: 792px; /* same column as the messages */
+    margin-inline: auto;
     height: auto;
     min-height: 0;
     overflow: visible;
@@ -351,8 +352,9 @@
     right: 60px; /* 20 edge + 28 New chat button + 12 gap */
   }
 
-  .d1-shell:not([data-d3-chat-mode="kyb"]) .d3-chat-pane > .d3-demo-prefill {
-    display: none;
+  .d1-shell:not([data-d3-chat-mode="kyb"]) .d3-chat-pane > .d3-demo-prefill,
+  .d3-chat-pane.is-active > .d3-demo-prefill {
+    display: none; /* only the KYB landing / manual form needs it */
   }
 }
 
