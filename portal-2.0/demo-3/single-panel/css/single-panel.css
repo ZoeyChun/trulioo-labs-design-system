@@ -509,3 +509,16 @@ html {
 .sp-tab__close:hover {
   background: var(--surface-neutral-02, #f4f6f4);
 }
+
+/* Home briefing: the three cards are the same width (the base layout makes the first wider,
+   which does not hold up as the cards change). */
+@media (min-width: 1181px) {
+  .d1-home[data-d1-stage="home"][data-d1-repeat="true"] .d1-brief {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Verification Summary: the counts are plain text, not red / amber / green. */
+.d1-brief__card--summary .d1-brief__rows dd {
+  color: var(--text-caption);
+}
