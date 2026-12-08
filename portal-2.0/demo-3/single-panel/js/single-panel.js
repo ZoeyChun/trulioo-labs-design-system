@@ -349,6 +349,44 @@
     true
   );
 
+  /* Sidebar: a verification started from Home belongs to Chats; only chats that start in
+     the KYB menu (landing, manual form) light up KYB. */
+  var kybNav = document.querySelector("[data-d3-nav='kyb']");
+  var chatsNav = document.querySelector("[data-d3-nav='messages']");
+  var fromKybMenu = false;
+  var navOrigin = ""; /* "kyb" | "home" | "" */
+
+  function applyNav() {
+    if (!kybNav || !chatsNav) return;
+    var inChat = shell.getAttribute("data-d3-view") === "chat" && shell.getAttribute("data-d3-chat-mode") === "kyb";
+    if (!inChat) { navOrigin = ""; chatsNav.classList.remove("sp-home-active"); return; }
+    if (navOrigin !== "home") return;
+    if (kybNav.classList.contains("is-active")) {
+      kybNav.classList.remove("is-active");
+      kybNav.removeAttribute("aria-current");
+    }
+    if (!chatsNav.classList.contains("is-active")) chatsNav.classList.add("is-active");
+    chatsNav.classList.add("sp-home-active");
+  }
+
+  if (kybNav && chatsNav) {
+    kybNav.addEventListener("click", function () { fromKybMenu = true; navOrigin = "kyb"; }, true);
+    document.addEventListener("d3-view:kyb", function () {
+      if (fromKybMenu) navOrigin = "kyb";
+      else if (!navOrigin) navOrigin = "home";
+      fromKybMenu = false;
+      applyNav();
+    });
+    new MutationObserver(applyNav).observe(kybNav, { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(function () {
+      applyNav();
+      /* Leaving the chat hands the Chats highlight back to the dock. */
+      if (shell.getAttribute("data-d3-view") !== "chat" && chatsNav.classList.contains("sp-home-active")) {
+        chatsNav.classList.remove("is-active", "sp-home-active");
+      }
+    }).observe(shell, { attributes: true, attributeFilter: ["data-d3-view", "data-d3-chat-mode"] });
+  }
+
   buildLanding();
   guardScroll();
   watchComposer();

@@ -209,9 +209,10 @@
     padding-bottom: 24px;
   }
 
-  /* On the landing it lines up with the search and the recent list above it. */
+  /* The landing is search + manual form only. The chat input appears once the progress
+     or the report is on screen (the composer then lives in the thread). */
   .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__empty > .d3-chat-pane__composer {
-    max-width: 560px;
+    display: none !important;
   }
 
   /* The scroll area stacks: messages, follow-ups, composer, then end-of-response space.
