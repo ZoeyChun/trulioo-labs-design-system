@@ -387,6 +387,41 @@
     }).observe(shell, { attributes: true, attributeFilter: ["data-d3-view", "data-d3-chat-mode"] });
   }
 
+  /* Transactions: the chat stays minimized (floating ask bar) on the landing and after a
+     transaction is opened. */
+  function minimizeTxChat() {
+    if (shell.getAttribute("data-d3-view") !== "transactions") return;
+    if (shell.getAttribute("data-d3-chat") === "open" && window.D3Nav && window.D3Nav.closeChatPanel) {
+      window.D3Nav.closeChatPanel();
+    }
+  }
+
+  document.addEventListener("d3-view:transactions", function () {
+    minimizeTxChat();
+    window.setTimeout(minimizeTxChat, 120);
+  });
+  document.addEventListener("d1-drawer:open", function () {
+    [0, 150, 500].forEach(function (ms) { window.setTimeout(minimizeTxChat, ms); });
+  });
+
+  /* A transaction's report opens on Overview. The embedded report jumps to Business Risk
+     Horizon on its own for a horizon-only run; "brh=both" keeps the score in the report
+     but leaves the opening tab alone, so there is no switch to undo. */
+  document.querySelectorAll("[data-d1-drawer-view='report'] .d1-tx__frame").forEach(function (f) {
+    var set = f.setAttribute;
+    f.setAttribute = function (name, value) {
+      if (name === "src" && typeof value === "string" && value.indexOf("embed=report") !== -1) {
+        var u = new URL(value, document.baseURI);
+        var brh = u.searchParams.get("brh") || "";
+        if (brh === "on" || (!brh && /horizon/i.test(u.searchParams.get("product") || ""))) {
+          u.searchParams.set("brh", "both");
+          value = value.split("?")[0] + u.search;
+        }
+      }
+      return set.call(this, name, value);
+    };
+  });
+
   buildLanding();
   guardScroll();
   watchComposer();
