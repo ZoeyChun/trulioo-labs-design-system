@@ -122,7 +122,7 @@
   }
 
   /* The full report replaces the "report ready" card + summary in the chat. */
-  .d1-shell[data-d3-chat-mode="kyb"] .d1-report-ready {
+  html[data-sp-variant="1"] .d1-shell[data-d3-chat-mode="kyb"] .d1-report-ready {
     display: none !important;
   }
 
@@ -247,11 +247,11 @@
   }
 
   /* Overview: no Highlights cards, and no room kept for them under the green hero card. */
-  .dv-summary-evidence {
+  html[data-sp-variant="1"] .dv-summary-evidence {
     display: none !important;
   }
 
-  .d3-rp--summary .d3h-card--hero {
+  html[data-sp-variant="1"] .d3-rp--summary .d3h-card--hero {
     margin-bottom: 0;
   }
 

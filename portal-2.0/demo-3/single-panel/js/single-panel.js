@@ -21,6 +21,8 @@
 
   var revealing = false; /* a verification is running: the report waits for report-ready */
   var manualPanel;
+  /* Variants 2-4 keep the full report in a side panel (js/hybrid.js) instead of the thread. */
+  var HYBRID = /^[234]$/.test(document.documentElement.getAttribute("data-sp-variant") || "1");
 
   function inKybChat() {
     return shell.getAttribute("data-d3-view") === "chat" && shell.getAttribute("data-d3-chat-mode") === "kyb";
@@ -118,7 +120,17 @@
   function place() {
     var surface = ws.getAttribute("data-d3-kyb-surface");
     var wantThread = surface === "report" && !revealing;
-    if (wantThread) {
+    var side = HYBRID && window.SPSide && window.SPSide.body;
+    if (wantThread && HYBRID) {
+      if (side && ws.parentNode !== side) {
+        ws.classList.remove("sp-in-thread");
+        ws.classList.add("sp-in-side");
+        side.appendChild(ws);
+        window.setTimeout(function () {
+          window.dispatchEvent(new Event("resize"));
+        }, 120);
+      }
+    } else if (wantThread) {
       if (ws.parentNode !== thread) {
         var anchor = reportBlock();
         ws.classList.add("sp-in-thread"); /* before the move, so it lays out once */
@@ -132,7 +144,7 @@
         }, 120);
       }
     } else if (ws.parentNode !== manualPanel) {
-      ws.classList.remove("sp-in-thread");
+      ws.classList.remove("sp-in-thread", "sp-in-side");
       manualPanel.appendChild(ws);
     }
   }
@@ -421,6 +433,16 @@
       return set.call(this, name, value);
     };
   });
+
+  /* For js/hybrid.js */
+  window.SP = {
+    ws: ws,
+    thread: thread,
+    isRevealing: function () { return revealing; },
+    place: place,
+    anchorTo: anchorTo,
+    reportBlock: reportBlock
+  };
 
   buildLanding();
   guardScroll();

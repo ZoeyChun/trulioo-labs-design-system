@@ -158,7 +158,22 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="single-panel/css/single-panel.css?v=26">
+  <script>
+    /* Layout variant (1 single canvas, 2-4 hybrids, 5 original split view). Chosen with the
+       Variant menu (top right) or ?variant=N; remembered in localStorage. */
+    (function () {
+      var v = "1";
+      try {
+        var q = new URLSearchParams(location.search).get("variant");
+        if (/^[1-5]$/.test(q || "")) { v = q; localStorage.setItem("sp-variant", v); }
+        else { v = localStorage.getItem("sp-variant") || "1"; if (!/^[1-5]$/.test(v)) v = "1"; }
+      } catch (e) {}
+      document.documentElement.setAttribute("data-sp-variant", v);
+      document.write('<link rel="stylesheet" href="single-panel/css/variants.css?v=3">');
+      if (v !== "5") document.write('<link rel="stylesheet" href="single-panel/css/single-panel.css?v=27">');
+      if (/^[234]$/.test(v)) document.write('<link rel="stylesheet" href="single-panel/css/hybrid.css?v=10">');
+    })();
+  </script>
 </head>
 <body>
 
@@ -1628,6 +1643,13 @@ No evidence of active trading, clients, or revenue.</p>
 <script src="js/d3-chat-follow.js?v=1"></script>
 <script src="js/d3-embed-report.js?v=8"></script>
 <script src="js/d3-home-orb.js?v=5"></script>
-<script src="single-panel/js/single-panel.js?v=18"></script>
+<script>
+  (function () {
+    var v = document.documentElement.getAttribute("data-sp-variant") || "1";
+    if (v !== "5") document.write('<script src="single-panel/js/single-panel.js?v=19"><\/script>');
+    if (/^[234]$/.test(v)) document.write('<script src="single-panel/js/hybrid.js?v=6"><\/script>');
+    document.write('<script src="single-panel/js/variants.js?v=3"><\/script>');
+  })();
+</script>
 </body>
 </html>

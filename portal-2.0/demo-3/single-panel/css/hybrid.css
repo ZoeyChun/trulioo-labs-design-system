@@ -1,0 +1,745 @@
+/* Demo 3 — hybrid variants (2 tabs, 3 index, 4 slide-over).
+   Concise report in the chat; the full report in a panel on the right (js/hybrid.js).
+   Loaded with single-panel.css, so the chat itself is the single-panel canvas. */
+
+@media (min-width: 721px) {
+
+  /* ---- Side panel (shared) ---------------------------------------------- */
+
+  .sp-side {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--surface-neutral-02, #f4f6f4);
+    border-left: 1px solid var(--border-subtle, #dde2de);
+  }
+
+  .sp-side[hidden] {
+    display: none;
+  }
+
+  .sp-side__head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 76px;
+    /* the Variant menu sits in the top-right corner, above every layout */
+    padding: 28px 12px 0 16px;
+    background: var(--surface-neutral-01, #fff);
+    border-bottom: 1px solid var(--border-subtle, #dde2de);
+  }
+
+  .sp-side__nav {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    align-self: stretch;
+  }
+
+  .sp-side__close {
+    flex: none;
+  }
+
+  .sp-side__body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 20px 24px 28px;
+    scrollbar-gutter: stable;
+  }
+
+  /* The workspace, reflowed into the panel the same way it is in the chat in variant 1. */
+  .d1-shell .d3-workspace.sp-in-side {
+    display: flex;
+    flex: none;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .d1-shell .d3-workspace.sp-in-side .d3-workspace__detail {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .d1-shell .d3-workspace.sp-in-side .d3-workspace__detail-top {
+    display: none;
+  }
+
+  .d1-shell .d3-workspace.sp-in-side .d3-kyb-resume.is-live,
+  .d1-shell .d3-workspace.sp-in-side .d3-kyb-resume.is-live .d3-kyb-resume__body {
+    flex: none;
+    height: auto;
+    overflow: visible;
+  }
+
+  .d1-shell .d3-workspace.sp-in-side .d3-kyb-resume.is-live {
+    background-color: var(--surface-neutral-01, #fff);
+    padding-bottom: 0;
+  }
+
+  /* ---- Split view (2, 3): chat left, panel right ------------------------- */
+
+  html[data-sp-variant="2"] .sp-side,
+  html[data-sp-variant="3"] .sp-side {
+    flex: 0 0 clamp(520px, 56%, 940px);
+    height: 100%;
+  }
+
+  html[data-sp-variant="2"] .d1-shell[data-sp-panel="open"] .d3-chat-pane,
+  html[data-sp-variant="3"] .d1-shell[data-sp-panel="open"] .d3-chat-pane {
+    flex: 1 1 0;
+    min-width: 340px;
+  }
+
+  /* ---- Compact report in the chat --------------------------------------- */
+
+  /* The compact report replaces Demo 3's minimal report card. */
+  .d1-shell[data-d3-chat-mode="kyb"] .d1-thread .d1-report-ready:has([data-d3-report-open]) {
+    display: none;
+  }
+
+  .sp-cr {
+    width: 100%;
+    max-width: 792px;
+    margin: 12px auto 4px;
+    border: 1px solid var(--border-subtle, #dde2de);
+    border-radius: 20px;
+    background: var(--surface-neutral-01, #fff);
+    overflow: hidden;
+  }
+
+  .sp-cr__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px 10px 18px;
+  }
+
+  .sp-cr__id {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    min-width: 0;
+  }
+
+  .sp-cr__name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary, #172d2d);
+  }
+
+  .sp-cr__meta {
+    flex-basis: 100%;
+    color: var(--text-secondary, #526660);
+    font-size: 12px;
+  }
+
+  .sp-cr__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sp-cr__hint {
+    color: var(--text-secondary, #526660);
+    font-size: 12px;
+  }
+
+  .sp-cr__live {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-positive, #1f7a4d);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .sp-cr__live i {
+    font-size: 6px;
+  }
+
+  .sp-cr.is-live .sp-cr__live {
+    display: inline-flex;
+  }
+
+  .sp-cr.is-live {
+    border-color: var(--border-focus, #004c45);
+  }
+
+  .sp-cr__tabs {
+    display: flex;
+    gap: 2px;
+    padding: 0 12px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border-subtle, #dde2de);
+    scrollbar-width: none;
+  }
+
+  .sp-cr__tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sp-cr__tab {
+    flex: none;
+    padding: 9px 10px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--text-secondary, #526660);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .sp-cr__tab:hover {
+    color: var(--text-primary, #172d2d);
+  }
+
+  .sp-cr__tab.is-on {
+    color: var(--text-primary, #172d2d);
+    border-bottom-color: var(--text-primary, #172d2d);
+  }
+
+  .sp-cr__panel {
+    position: relative;
+  }
+
+  /* 2: cut off at a fixed height with a fade and a way to see the rest. */
+  html[data-sp-variant="2"] .sp-cr__panel {
+    max-height: 340px;
+    overflow: hidden;
+  }
+
+  html[data-sp-variant="2"] .sp-cr__content {
+    padding-bottom: 56px;
+  }
+
+  .sp-cr__panel[hidden] {
+    display: none;
+  }
+
+  .sp-cr__content {
+    padding: 14px 18px 16px;
+    zoom: 0.88;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .sp-cr__snap {
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .sp-cr__snap .tds-segmented-control {
+    display: none;
+  }
+
+  /* What does not survive being small: highlights, maps, tall charts. */
+  .sp-cr__snap .dv-summary-evidence,
+  .sp-cr__snap .d3-kyb-hero,
+  .sp-cr__snap .leaflet-container {
+    display: none !important;
+  }
+
+  .sp-cr__fade {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 96px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0), var(--surface-neutral-01, #fff) 72%);
+    pointer-events: none;
+  }
+
+  .sp-cr__more {
+    position: absolute;
+    left: 14px;
+    bottom: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-primary, #172d2d);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .sp-cr__more:hover {
+    background: var(--surface-neutral-02, #f4f6f4);
+  }
+
+  .sp-cr__more i {
+    font-size: 11px;
+  }
+
+  /* 3: key facts only, no cropping, a prominent way into the full report. */
+  html[data-sp-variant="3"] .sp-cr__panel {
+    cursor: pointer;
+  }
+
+  html[data-sp-variant="3"] .sp-cr__snap .d3-kyb-overview__row:nth-child(n+3),
+  html[data-sp-variant="3"] .sp-cr__snap .d3-kyb-lower,
+  html[data-sp-variant="3"] .sp-cr__snap .d3-kyb-additional-host,
+  html[data-sp-variant="3"] .sp-cr__snap .d3-kyb-resume__rule,
+  html[data-sp-variant="3"] .sp-cr__snap .kyb-tab-layout > :not(:first-child),
+  html[data-sp-variant="3"] .sp-cr__snap .d3-match-legend,
+  html[data-sp-variant="3"] .sp-cr__snap .kyb-match-categories,
+  html[data-sp-variant="3"] .sp-cr__snap .d3-kyb-ownership__view:nth-child(n+3),
+  html[data-sp-variant="3"] .sp-cr__snap [class*="d3-kyb-ownership__more"],
+  html[data-sp-variant="3"] .sp-cr__snap .d3-kyb-officer,
+  html[data-sp-variant="3"] .sp-cr__snap .d3-kyb-ownership__table tbody tr:nth-child(n+4) {
+    display: none !important;
+  }
+
+  .sp-cr__cta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 4px 18px 18px;
+  }
+
+  .sp-cr__cta .tds-btn {
+    flex: none;
+  }
+
+  .sp-cr__cta-note {
+    color: var(--text-secondary, #526660);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .sp-cr__scrollhint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-top: 1px solid var(--border-subtle, #dde2de);
+    background: var(--surface-neutral-02, #f4f6f4);
+    color: var(--text-secondary, #526660);
+    font-size: 12px;
+  }
+
+  .sp-cr.is-collapsed .sp-cr__scrollhint {
+    display: none;
+  }
+
+  /* 4: a small window that scrolls inside; nothing is cropped away. */
+  html[data-sp-variant="4"] .sp-cr__panel {
+    max-height: 340px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  /* 4: a collapsed report is one line. */
+  .sp-cr.is-collapsed .sp-cr__tabs,
+  .sp-cr.is-collapsed .sp-cr__panels {
+    display: none;
+  }
+
+  .sp-cr.is-collapsed .sp-cr__head {
+    padding-bottom: 14px;
+  }
+
+  .sp-cr.is-collapsed [data-sp-collapse] i {
+    transform: rotate(180deg);
+  }
+
+  /* ---- Variant 2: tabs ---------------------------------------------------- */
+
+  .sp-tabs {
+    display: flex;
+    align-items: stretch;
+    align-self: stretch;
+    gap: 2px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .sp-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sp-tabs__tab {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 8px;
+    max-width: 220px;
+    padding: 0 14px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--text-secondary, #526660);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .sp-tabs__tab:hover {
+    color: var(--text-primary, #172d2d);
+    background: var(--surface-neutral-02, #f4f6f4);
+  }
+
+  .sp-tabs__tab.is-on {
+    color: var(--text-primary, #172d2d);
+    border-bottom-color: var(--text-primary, #172d2d);
+  }
+
+  .sp-tabs__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sp-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--icon-positive, #1f7a4d);
+  }
+
+  .sp-dot--bad {
+    background: var(--icon-negative, #c0392b);
+  }
+
+  /* ---- Variant 3: index --------------------------------------------------- */
+
+  .sp-index {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .sp-index__current {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 6px 10px;
+    border: 1px solid var(--border-subtle, #dde2de);
+    border-radius: 10px;
+    background: var(--surface-neutral-01, #fff);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .sp-index__current:hover {
+    background: var(--surface-neutral-02, #f4f6f4);
+  }
+
+  .sp-index__count {
+    flex: none;
+    color: var(--text-secondary, #526660);
+    font-size: 11.5px;
+  }
+
+  .sp-index__name {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sp-index__caret {
+    flex: none;
+    font-size: 9px;
+    color: var(--text-secondary, #526660);
+  }
+
+  .sp-index__pager {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .sp-index__menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 30;
+    width: min(420px, 100%);
+    padding: 6px;
+    border: 1px solid var(--border-subtle, #dde2de);
+    border-radius: 14px;
+    background: var(--surface-neutral-01, #fff);
+    box-shadow: 0 12px 32px rgba(20, 40, 36, 0.16);
+  }
+
+  .sp-index__menu[hidden] {
+    display: none;
+  }
+
+  .sp-index__title {
+    margin: 4px 8px 6px;
+    color: var(--text-secondary, #526660);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .sp-index__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .sp-index__item:hover,
+  .sp-index__item.is-on {
+    background: var(--surface-neutral-02, #f4f6f4);
+  }
+
+  .sp-index__num {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--surface-neutral-03, #e8ece9);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+  }
+
+  .sp-index__main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .sp-index__main b {
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sp-index__main small {
+    color: var(--text-secondary, #526660);
+    font-size: 11.5px;
+  }
+
+  .sp-index__score {
+    flex: none;
+    min-width: 24px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  /* ---- Variant 4: slide-over + chips -------------------------------------- */
+
+  html[data-sp-variant="4"] .sp-side {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    width: min(800px, calc(100vw - 96px));
+    box-shadow: -16px 0 48px rgba(20, 40, 36, 0.18);
+    animation: sp-slide-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes sp-slide-in {
+    from { transform: translateX(32px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+
+  .sp-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(20, 40, 36, 0.22);
+    animation: sp-fade-in 0.2s ease-out;
+  }
+
+  .sp-scrim[hidden] {
+    display: none;
+  }
+
+  @keyframes sp-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .sp-pager {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .sp-pager__kicker {
+    flex: none;
+    color: var(--text-secondary, #526660);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .sp-pager__name {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sp-pager__steps {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    margin-left: auto;
+  }
+
+  .sp-pager__count {
+    min-width: 36px;
+    color: var(--text-secondary, #526660);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .sp-chipbar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 0 20px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    position: relative;
+    z-index: 2;
+  }
+
+  .sp-chipbar[hidden] {
+    display: none;
+  }
+
+  .sp-chipbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sp-chipbar__label {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary, #526660);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .sp-chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    max-width: 240px;
+    height: 28px;
+    padding: 0 12px;
+    border: 1px solid var(--border-subtle, #dde2de);
+    border-radius: 999px;
+    background: var(--surface-neutral-01, #fff);
+    color: var(--text-primary, #172d2d);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .sp-chip:hover,
+  .sp-chip.is-on {
+    border-color: var(--text-primary, #172d2d);
+  }
+
+  .sp-chip__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sp-chip__score {
+    color: var(--text-secondary, #526660);
+    font-weight: 600;
+  }
+}
+
+/* Compact report: Details uses the same two-column grid as Company Overview
+   below it, so every value starts on the same left edge. The doubled class
+   beats the runtime-copied report stylesheet (flex row). */
+.sp-cr__content.sp-cr__content .d3-kyb-details__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px 24px;
+}
+.sp-cr__content.sp-cr__content .d3-kyb-details__fields > div { flex: none; }
+.sp-cr__content.sp-cr__content .d3-kyb-details__fields dd {
+  min-height: 22px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+/* Details values: no inherited indent (UA <dd> margin-inline-start). */
+.sp-cr__content.sp-cr__content .d3-kyb-details__fields dt,
+.sp-cr__content.sp-cr__content .d3-kyb-details__fields dd {
+  margin: 0;
+  margin-inline: 0;
+  padding: 0;
+  text-indent: 0;
+}
+
+/* Country flag stays on the same line, right of the country name. */
+.sp-cr__content.sp-cr__content .d3-kyb-details__fields dd {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: normal;
+}
+.sp-cr__content.sp-cr__content .d3-kyb-details__fields dd .d3-workspace__flag {
+  display: inline-block;
+  flex: none;
+  margin: 0;
+}
