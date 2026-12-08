@@ -3,10 +3,11 @@
    One canvas for KYB. This file does three things and changes nothing else:
    1. KYB landing. The empty chat holds the KYB workspace landing (title, country +
       search field, recent transactions) above the floating composer.
-   2. Report in the chat. The workspace node (it holds the report) is moved into the
-      chat thread when a verification finishes (d3-kyb:report-ready) or when a report
-      is opened from Recent transactions / Chats, and back to the Manual form tab
-      otherwise. The node is moved, never cloned, so every Demo 3 listener keeps working.
+   2. Report on the right. A finished verification ends with the summary card and its
+      View button in the chat. View (or opening a report from Recent transactions / Chats)
+      switches to Demo 3's split: chat on the left, the report in the workspace on the
+      right (data-sp-split on the shell). The workspace node is moved between the landing
+      and its Demo 3 home, never cloned, so every Demo 3 listener keeps working.
    3. Housekeeping: Escape no longer minimizes the chat, and the "manual form blocks the
       chat" parking is dropped (the tabs replace it). */
 (function () {
@@ -20,10 +21,19 @@
   if (!shell || !ws || !thread || !pane || !empty) return;
 
   var revealing = false; /* a verification is running: the report waits for report-ready */
+  var held = false; /* the run finished; the report waits for View on the summary card */
   var manualPanel;
+  var wsHome = ws.parentNode; /* Demo 3's right-hand workspace slot */
+  var wsHomeNext = ws.nextSibling;
 
+  /* The single canvas: the KYB chat without the right-hand report. With a report open it
+     is back when the chat is expanded to full size. */
   function inKybChat() {
-    return shell.getAttribute("data-d3-view") === "chat" && shell.getAttribute("data-d3-chat-mode") === "kyb";
+    return (
+      shell.getAttribute("data-d3-view") === "chat" &&
+      shell.getAttribute("data-d3-chat-mode") === "kyb" &&
+      (!shell.hasAttribute("data-sp-split") || shell.getAttribute("data-d3-chat-size") === "full")
+    );
   }
 
   /* ---- 1. KYB landing ---------------------------------------------------
@@ -100,42 +110,48 @@
   function watchComposer() {
     var mo = new MutationObserver(hostComposer);
     mo.observe(pane, { attributes: true, attributeFilter: ["class"] });
-    mo.observe(shell, { attributes: true, attributeFilter: ["data-d3-view", "data-d3-chat-mode", "data-d3-chat"] });
+    mo.observe(shell, { attributes: true, attributeFilter: ["data-d3-view", "data-d3-chat-mode", "data-d3-chat", "data-sp-split", "data-d3-chat-size"] });
     hostComposer();
     watchFloating();
   }
 
-  /* ---- 2. The workspace lives where the screen needs it ----------------- */
+  /* ---- 2. The workspace lives where the screen needs it -----------------
 
-  function reportBlock() {
-    var blocks = thread.querySelectorAll(".d1-block");
-    for (var i = blocks.length - 1; i >= 0; i--) {
-      if (blocks[i].querySelector("[data-d1-co]") && blocks[i].parentNode === thread) return blocks[i];
-    }
-    return null;
-  }
+     Report open (and not held back by a run that just finished): split view, the workspace
+     goes back to Demo 3's right-hand slot. Otherwise it waits inside the landing. */
 
   function place() {
     var surface = ws.getAttribute("data-d3-kyb-surface");
-    var wantThread = surface === "report" && !revealing;
-    if (wantThread) {
-      if (ws.parentNode !== thread) {
-        var anchor = reportBlock();
-        ws.classList.add("sp-in-thread"); /* before the move, so it lays out once */
-        if (anchor && anchor.nextSibling) thread.insertBefore(ws, anchor.nextSibling);
-        else thread.appendChild(ws);
-        fixCopy();
-        /* The report opens on its summary (title, verdict, one-line summary). */
-        anchorTo(reportBlock() || ws);
-        window.setTimeout(function () {
-          window.dispatchEvent(new Event("resize"));
-        }, 120);
-      }
-    } else if (ws.parentNode !== manualPanel) {
-      ws.classList.remove("sp-in-thread");
-      manualPanel.appendChild(ws);
+    if (surface !== "report") held = false;
+    var split = surface === "report" && !revealing && !held;
+    if (split) {
+      if (ws.parentNode !== wsHome) wsHome.insertBefore(ws, wsHomeNext && wsHomeNext.parentNode === wsHome ? wsHomeNext : null);
+      shell.setAttribute("data-sp-split", "");
+      window.setTimeout(function () {
+        window.dispatchEvent(new Event("resize"));
+      }, 120);
+    } else {
+      shell.removeAttribute("data-sp-split");
+      if (ws.parentNode !== manualPanel) manualPanel.appendChild(ws);
     }
   }
+
+  /* View on the summary card opens the report on the right. Runs before Demo 3's own
+     handler, which does nothing when the report is already the active surface. */
+  document.addEventListener(
+    "click",
+    function (event) {
+      if (!event.target.closest || !event.target.closest(".d1-report-ready__card button")) return;
+      held = false;
+      place();
+      /* View from the full chat: back to the split, so the report is seen. */
+      if (shell.getAttribute("data-d3-chat-size") === "full") {
+        var expand = document.querySelector("[data-d3-chat-expand]");
+        if (expand) expand.click();
+      }
+    },
+    true
+  );
 
   /* ---- Scroll: every response opens at its top ---------------------------
 
@@ -256,14 +272,6 @@
     }).observe(thread, { childList: true });
   }
 
-  /* Seeded copy points at "the right"; there is no right any more. */
-  function fixCopy() {
-    Array.prototype.forEach.call(thread.querySelectorAll(".d1-ai p, .d1-block p"), function (p) {
-      var t = p.textContent;
-      if (/on the right/.test(t)) p.textContent = t.replace(/is on the right/g, "is below").replace(/on the right/g, "below");
-    });
-  }
-
   /* A verification run holds the report back until it is finished. */
   function wrapReveal() {
     var R = window.D3KybReport;
@@ -286,36 +294,12 @@
 
   document.addEventListener("d3-kyb:report-ready", function () {
     revealing = false;
+    held = true;
     place();
   });
 
-  /* The thread is also serialized by js/d3-chat-history.js (innerHTML). Keep the
-     live workspace out of that snapshot, and survive a restore that rewrites the thread. */
-  function guardThreadHtml() {
-    var desc = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
-    if (!desc) return;
-    Object.defineProperty(thread, "innerHTML", {
-      configurable: true,
-      get: function () {
-        if (ws.parentNode !== thread) return desc.get.call(thread);
-        var copy = thread.cloneNode(true);
-        var live = copy.querySelector("[data-d3-workspace]");
-        if (live) live.remove();
-        return desc.get.call(copy);
-      },
-      set: function (html) {
-        desc.set.call(thread, html);
-        window.setTimeout(place, 0);
-      }
-    });
-  }
-
   function watch() {
     new MutationObserver(place).observe(ws, { attributes: true, attributeFilter: ["data-d3-kyb-surface"] });
-    /* A seeded chat (Recent transactions) rewrites the thread right after the report opens. */
-    new MutationObserver(function () {
-      if (ws.getAttribute("data-d3-kyb-surface") === "report" && ws.parentNode !== thread) place();
-    }).observe(thread, { childList: true });
   }
 
   /* ---- 3. Housekeeping ------------------------------------------------- */
@@ -422,11 +406,28 @@
     };
   });
 
+  /* No Overview page: a report that would open on it opens on Business Details. */
+  function skipOverview() {
+    if (ws.getAttribute("data-d3-kyb-surface") !== "report") return;
+    var on = ws.querySelector('[data-d3-kyb-tab="findings"].is-active, [data-d3-kyb-tab="findings"][aria-selected="true"]');
+    if (!on) return;
+    var next = ws.querySelector('[data-d3-kyb-tab="overview"]:not([hidden])') ||
+      Array.prototype.filter.call(ws.querySelectorAll("[data-d3-kyb-tab]"), function (t) {
+        return t !== on && !t.hidden;
+      })[0];
+    if (next) next.click();
+  }
+
+  new MutationObserver(skipOverview).observe(ws, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class", "aria-selected", "hidden", "data-d3-kyb-surface"]
+  });
+
   buildLanding();
   guardScroll();
   watchComposer();
   watchScroll();
-  guardThreadHtml();
   wrapReveal();
   watch();
   place();

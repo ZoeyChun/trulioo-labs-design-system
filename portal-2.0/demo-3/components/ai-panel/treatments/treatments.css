@@ -37,7 +37,8 @@
 
 /* Entity confirmation box: neutral surface (info and done states). */
 .d1-shell:is([data-d3-chat-mode="kyb"], [data-d3-chat-mode="tx"]) .d3-chat-pane .d1-confirm.tds-announcement {
-  background-color: var(--surface-neutral-02, #f4f6f4);
+  background-color: var(--surface-neutral-01, #ffffff);
+  border: 1px solid var(--border-strong, #c5cec8);
 }
 
 /* Investigating: loading bar without the percentage, step text at xs. */
