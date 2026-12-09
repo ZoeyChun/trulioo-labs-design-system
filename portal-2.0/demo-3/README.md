@@ -62,6 +62,29 @@ See [`kyb-workspace/README.md`](kyb-workspace/README.md). It shares `css/` and
 `js/` with this page via `<base href="../">` — nothing was duplicated, so portal
 changes land there too.
 
+## Home card interactions
+
+Three ways to **add, remove, move and resize** the briefing cards, on one copy
+of the homepage, switchable so the same cards can be tried each way: an inline
+dashed `+` tile with a per-card `⋯` menu, a manifest drawer, and an edit mode
+with on-canvas drag. Each offers Small / Medium / Large a different way — menu rows, proportional
+bars, and a Steep-style add modal whose arrows step the size — so there is
+something to choose between. Sizes follow Apple's widgets: a third, two thirds and
+the full row, where a Large card shows more rather than the same content
+stretched, and height hugs the content. Drawn from the nine competitor flows in Figma `2806:123544`. No
+sign-in.
+
+| | URL |
+|--|--|
+| GitHub Pages | [demo-3/card-interactions.html](https://zoeychun.github.io/trulioo-labs-design-system/portal-2.0/demo-3/card-interactions.html) |
+| Local | http://127.0.0.1:8765/portal-2.0/demo-3/card-interactions.html |
+
+See [`card-interactions/README.md`](card-interactions/README.md). A fork of
+`index.html` at this folder's root, so it shares `css/` and `js/` with no
+`<base href>`; its own code lives in `card-interactions/`. Sibling of
+[`card-states/`](card-states/) — that lab covers the same cards' loading, empty
+and error states.
+
 ## Auth file map
 
 ```
