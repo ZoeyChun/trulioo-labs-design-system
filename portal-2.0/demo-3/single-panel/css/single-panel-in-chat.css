@@ -362,15 +362,6 @@
     display: none !important;
   }
 
-  /* Overview: no Highlights cards, and no room kept for them under the green hero card. */
-  .dv-summary-evidence {
-    display: none !important;
-  }
-
-  .d3-rp--summary .d3h-card--hero {
-    margin-bottom: 0;
-  }
-
   /* js/d3-chat-follow.js adds a 28% tail under the thread so the latest message can sit
      mid-panel. Responses are read from their top here; the scroller's own bottom
      padding already clears the composer. */
