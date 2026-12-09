@@ -37,6 +37,14 @@
     var go = e.target.closest('[data-goto]');
     if (go) { activate(go.dataset.goto); window.scrollTo({ top: 0 }); return; }
 
+    var accHead = e.target.closest('.tds-accordion__header');
+    if (accHead) {
+      var acc = accHead.closest('.tds-accordion');
+      var isOpen = acc.classList.toggle('tds-accordion--expanded');
+      accHead.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      return;
+    }
+
     var head = e.target.closest('.ukr-group__head');
     if (head) {
       var group = head.parentElement;
@@ -48,6 +56,17 @@
     var more = e.target.closest('[data-more], [data-more-list]');
     if (more) {
       window.ukrToggleMore(more);
+      return;
+    }
+
+    var jump = e.target.closest('[data-ukr-jump]');
+    if (jump) {
+      var target = document.getElementById(jump.dataset.ukrJump);
+      if (target) {
+        target.classList.add('is-open');
+        target.querySelector('.ukr-group__head').setAttribute('aria-expanded', 'true');
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
       return;
     }
 

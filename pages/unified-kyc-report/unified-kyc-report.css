@@ -1232,3 +1232,40 @@ body { margin: 0; }
 .ukr-page[data-state="error"] .ukr-meta dd > button { display: none; }
 .ukr-page[data-state="empty"] .ukr-main .ukr-more,
 .ukr-page[data-state="error"] .ukr-main .ukr-more { display: none; }
+
+
+/* ---------- Identity Insights ---------- */
+.ukr-banner--negative { background: var(--surface-negative); }
+.ukr-banner--negative svg, .ukr-banner--negative i { color: var(--icon-negative); }
+.ukr-banner--negative b { color: var(--text-negative); }
+
+/* Key drivers: the indicator list, each row ending in a "Go to section" link */
+.ukr-drivers li { flex-direction: column; align-items: flex-start; gap: var(--spacing-4); }
+.ukr-drivers__title { font-size: var(--font-size-sm); line-height: 22px; font-weight: var(--font-weight-semibold); color: var(--text-default); }
+.ukr-drivers li > span { min-width: 0; }
+.ukr-drivers .ukr-link-btn { margin-top: var(--spacing-4); }
+.ukr-drivers .ukr-link-btn { padding: 0; }
+
+.ukr-ins { display: flex; flex-direction: column; gap: var(--spacing-16); padding: var(--spacing-8) var(--spacing-8) 0; }
+.ukr-ins__subject { display: flex; align-items: center; gap: var(--spacing-12); }
+.ukr-ins__subject b { display: block; font-size: var(--font-size-sm); line-height: 22px; font-weight: var(--font-weight-medium); color: var(--text-default); }
+.ukr-ins__subject div > span { display: block; font-size: var(--font-size-xs); line-height: 18px; color: var(--text-description); }
+.ukr-ins__thumb { width: 40px; height: 40px; flex-shrink: 0; box-sizing: border-box; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); object-fit: cover; }
+.ukr-ins__thumb--icon { display: inline-flex; align-items: center; justify-content: center; background: var(--surface-neutral-02); color: var(--icon-default); font-size: 16px; }
+.ukr-ins__stats { padding: var(--spacing-12) var(--spacing-16); border-radius: var(--radius-lg); background: var(--surface-neutral-02); }
+.ukr-ins__counts { flex-direction: row; justify-content: space-between; gap: var(--spacing-16); padding: 0; }
+.ukr-ins__counts .ukr-kv__row { flex-direction: column; align-items: flex-start; gap: var(--spacing-4); padding-top: 0; border-top: 0; }
+.ukr-ins__counts dd { font-size: var(--font-size-lg); line-height: 22px; }
+.ukr-ins__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-24); }
+.ukr-ins__block { display: flex; flex-direction: column; gap: var(--spacing-8); min-width: 0; }
+.ukr-ins__h { margin: 0; font-size: var(--font-size-sm); line-height: 22px; font-weight: var(--font-weight-semibold); color: var(--text-default); }
+.ukr-ins__val { display: inline-flex; align-items: center; gap: 6px; }
+.ukr-ins__val .ukr-warn-i { color: var(--icon-intermediate); }
+@media (max-width: 1100px) { .ukr-ins__cols { grid-template-columns: minmax(0, 1fr); } }
+
+/* View transactions: a nested accordion holding the transactions table */
+.ukr-ins__ext { display: inline-block; font-size: 14px; vertical-align: -1px; margin-left: 4px; color: var(--icon-default); }
+.ukr-ins__diff { display: flex; flex-wrap: wrap; gap: var(--spacing-4); align-items: center; }
+
+/* Transactions table sits flush inside the accordion body */
+.ukr-ins__acc .tds-accordion__content { padding: 0 var(--spacing-16) var(--spacing-8); }
