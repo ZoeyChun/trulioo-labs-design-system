@@ -423,7 +423,7 @@
 
   function state(scope) {
     if (!scope.__ukr) {
-      scope.__ukr = { filter: 'all' };
+      scope.__ukr = { filter: [] };
       // Remember the source order so Clear can restore it.
       containers(scope).forEach(function (c) {
         Array.prototype.forEach.call(c.children, function (g, i) { g.dataset.i = i; });
@@ -442,19 +442,19 @@
   }
 
   function refresh(scope) {
-    var st = state(scope), f = st.filter, any = false;
-    scope.classList.toggle('ukr-filtering', f !== 'all');
+    var st = state(scope), f = st.filter, none = f.length === 0, any = false;
+    scope.classList.toggle('ukr-filtering', !none);
     containers(scope).forEach(function (c) {
       var live = !c.closest('[hidden]');
       c.querySelectorAll('.ukr-group').forEach(function (g) {
         var shown = 0;
         g.querySelectorAll('tr[data-result]').forEach(function (r) {
-          var ok = f === 'all' || r.dataset.result === f;
+          var ok = none || f.indexOf(r.dataset.result) !== -1;
           r.hidden = !ok;
           if (ok) { shown++; }
         });
-        g.hidden = f !== 'all' && shown === 0;
-        if (f !== 'all' && shown > 0) {
+        g.hidden = !none && shown === 0;
+        if (!none && shown > 0) {
           g.classList.add('is-open');
           g.querySelector('.ukr-group__head').setAttribute('aria-expanded', 'true');
         }
@@ -507,18 +507,22 @@
     });
   }
 
+  // Filter is multi-select: every ticked status shows; nothing ticked shows everything.
   document.querySelectorAll('[data-ukr-filter-menu]').forEach(function (menu) {
-    var scope = scopeOf(menu), items = Array.prototype.slice.call(menu.querySelectorAll('[data-ukr-filter]'));
+    var scope = scopeOf(menu), boxes = Array.prototype.slice.call(menu.querySelectorAll('input[data-ukr-filter]'));
     var label = menu.querySelector('[data-ukr-filter-label]');
-    function set(value, text) {
-      state(scope).filter = value;
-      check(items, value);
-      menu.classList.toggle('tds-filter-button--selected', value !== 'all');
-      label.textContent = value === 'all' ? '' : text;
+    var counter = menu.querySelector('[data-ukr-filter-count]');
+    function sync() {
+      var on = boxes.filter(function (b) { return b.checked; });
+      state(scope).filter = on.map(function (b) { return b.dataset.ukrFilter; });
+      menu.classList.toggle('tds-filter-button--selected', on.length > 0);
+      menu.classList.toggle('tds-filter-button--multi', on.length > 1);
+      label.textContent = on.length ? labelOf(on[0].closest('label')) : '';
+      counter.textContent = on.length > 1 ? '+' + (on.length - 1) : '';
       refresh(scope);
     }
-    items.forEach(function (it) { it.addEventListener('click', function () { set(it.dataset.ukrFilter, labelOf(it)); }); });
-    menu.__ukrReset = function () { set('all', ''); };
+    boxes.forEach(function (b) { b.addEventListener('change', sync); });
+    menu.__ukrReset = function () { boxes.forEach(function (b) { b.checked = false; }); sync(); };
   });
 
   document.querySelectorAll('[data-ukr-sort-menu]').forEach(function (menu) {
