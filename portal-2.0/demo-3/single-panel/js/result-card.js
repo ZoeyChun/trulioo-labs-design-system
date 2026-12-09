@@ -111,10 +111,11 @@
 
   /* ---- Accordion --------------------------------------------------------
 
-     While a report is open on the right, the summary in the chat would repeat what the
-     report's Overview shows. It folds under a "Verification summary" row (height and
-     fade animate, CSS only); the row itself slides in at the same time. Opening it by hand
-     is kept until the report panel opens or closes again. */
+     The summary in the chat is always collapsible, under a "Verification summary" row. It is
+     open while the chat has the canvas (full view) and folds when a report opens beside it,
+     where it would only repeat the report's Overview (height and fade animate, CSS only).
+     It opens again by itself when the chat is full view again (maximized, or the report tab
+     closed). A hand toggle is kept until the report panel opens or closes. */
 
   var shell = document.querySelector(".d1-shell");
   var uid = 0;
@@ -125,11 +126,11 @@
     acc.className = "sp-acc";
     acc.innerHTML =
       '<div class="sp-acc__bar"><div class="sp-acc__bar-in">' +
-      '<button type="button" class="sp-acc__btn" aria-expanded="true" aria-controls="' + id + '">' +
+      '<div role="button" tabindex="0" class="sp-acc__btn" aria-expanded="true" aria-controls="' + id + '">' +
       '<span class="sp-acc__label">Verification summary</span>' +
       '<svg class="sp-acc__caret" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
       '<path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      "</button></div></div>" +
+      "</div></div></div>" +
       '<div class="sp-acc__panel" id="' + id + '"><div class="sp-acc__panel-in"></div></div>';
     acc.querySelector(".sp-acc__panel-in").appendChild(overview);
     return acc;
@@ -141,14 +142,14 @@
 
   function syncCard(card) {
     var open = reportOpen();
-    var folded = open && card.getAttribute("data-sp-user") !== "open";
+    var user = card.getAttribute("data-sp-user"); /* "open" | "closed" | null */
+    /* Report open: folded unless opened by hand. No report beside the chat: open unless
+       closed by hand. Either way the row is always there. */
+    var folded = open ? user !== "open" : user === "closed";
     card.classList.toggle("sp-acc-on", open);
     card.classList.toggle("sp-acc-folded", folded);
     var btn = card.querySelector(".sp-acc__btn");
-    if (btn) {
-      btn.setAttribute("aria-expanded", folded ? "false" : "true");
-      btn.tabIndex = open ? 0 : -1;
-    }
+    if (btn) btn.setAttribute("aria-expanded", folded ? "false" : "true");
     var panel = card.querySelector(".sp-acc__panel");
     if (panel) {
       if (folded) panel.setAttribute("inert", "");
@@ -173,6 +174,16 @@
       attributeFilter: ["data-sp-split", "data-d3-chat-size"]
     });
   }
+
+  /* The row is a div[role=button], not a <button>: Demo 3 treats every <button> inside the
+     report card as "View" and would open the report when the summary is toggled. */
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    var btn = event.target.closest && event.target.closest(".sp-acc__btn");
+    if (!btn) return;
+    event.preventDefault();
+    btn.click();
+  });
 
   document.addEventListener("click", function (event) {
     var btn = event.target.closest && event.target.closest(".sp-acc__btn");

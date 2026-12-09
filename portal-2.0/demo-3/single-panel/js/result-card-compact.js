@@ -47,9 +47,34 @@
 
     view.innerHTML =
       '<span class="sp3__lbl sp3__lbl--view">View</span>' +
+      '<span class="sp3__lbl sp3__lbl--opening"><i class="sp3__spin" aria-hidden="true"></i>Opening…</span>' +
       '<span class="sp3__lbl sp3__lbl--viewing">Viewing</span>';
     host.appendChild(view);
     card.classList.add("sp3");
+  }
+
+  /* A finished run opens the report by itself, in three beats so it reads as one gesture:
+     the card eases in as "View"; the button then settles into "Opening…" (a short spinner)
+     so the next move is announced; the report panel slides in and the card reads "Viewing".
+     Skipped if the person already opened it, or the card was removed. */
+  var SETTLE_MS = 900;
+  var OPEN_MS = 1700;
+  function autoOpen(card) {
+    function live() {
+      var btn = card.querySelector("[data-d3-report-open]");
+      if (!btn || !document.contains(card) || btn.classList.contains("is-viewing")) return null;
+      return btn;
+    }
+    window.setTimeout(function () {
+      var btn = live();
+      if (btn) btn.classList.add("is-opening");
+    }, SETTLE_MS);
+    window.setTimeout(function () {
+      var btn = live();
+      if (!btn) return;
+      btn.classList.remove("is-opening");
+      btn.click();
+    }, OPEN_MS);
   }
 
   function enhance(node) {
@@ -67,7 +92,10 @@
         window.setTimeout(fill, 300);
         return;
       }
-      if (src) build(card, src);
+      if (src) {
+        build(card, src);
+        autoOpen(card);
+      }
     })();
   }
 

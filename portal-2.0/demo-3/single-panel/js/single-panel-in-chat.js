@@ -21,6 +21,7 @@
 
   var revealing = false; /* a verification is running: the report waits for report-ready */
   var manualPanel;
+  var pendingPop = false;
   var popped = false; /* View report was pressed: the report is on the right, not in the chat */
   var wsHome = ws.parentNode; /* Demo 3's right-hand workspace slot */
   var wsHomeNext = ws.nextSibling;
@@ -158,9 +159,21 @@
     });
   }
 
+  /* The report is no longer on the right (its tab was closed, or the chat went back to the
+     landing): the compact card offers it again with a primary "View" button. */
+  function offerView() {
+    Array.prototype.forEach.call(thread.querySelectorAll(".d1-report-ready.sp-compact [data-d3-report-open]"), function (btn) {
+      btn.textContent = "View";
+      btn.className = "tds-btn tds-btn--primary tds-btn--md";
+      btn.removeAttribute("aria-current");
+    });
+  }
+
   function place() {
     var surface = ws.getAttribute("data-d3-kyb-surface");
-    if (surface !== "report") popped = false;
+    /* View on the card asks for the right-hand panel before Demo 3 has opened the report. */
+    if (surface === "report") pendingPop = false;
+    else if (!pendingPop) popped = false;
     var report = surface === "report" && !revealing;
     var full = shell.getAttribute("data-d3-chat-size") === "full";
     if (report && popped && !full) {
@@ -178,6 +191,7 @@
        into the chat (with its header buttons); the split attribute stays so the chat can be
        shrunk back to the split. */
     if (!(report && popped && full)) shell.removeAttribute("data-sp-split");
+    if (!popped) offerView();
     if (report) {
       if (ws.parentNode !== thread) {
         var anchor = reportBlock();
@@ -207,6 +221,7 @@
       var pop = t.closest("[data-sp-pop]");
       if (pop || t.closest(".d1-report-ready__card [data-d3-report-open]")) {
         popped = true;
+        pendingPop = true;
         place();
         /* The report gets a tab on the right (js/report-tabs.js listens for the card's button). */
         if (pop) {
