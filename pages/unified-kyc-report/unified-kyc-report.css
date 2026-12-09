@@ -1019,10 +1019,12 @@ body { margin: 0; }
   font-size: var(--font-size-sm);
   line-height: 22px;
 }
-.ukr-menu label.tds-action-list-item { display: flex; align-items: center; gap: var(--spacing-8); cursor: pointer; }
+.ukr-menu label.tds-action-list-item { display: flex; align-items: center; gap: var(--spacing-8); border: 0; cursor: pointer; }
+/* Multi-select row (Figma 327:23313): 4px side padding, no hover-only fill on the checked row */
+.ukr-menu label.tds-action-list-item .tds-checkbox { flex-shrink: 0; margin: 0; }
 .ukr-menu .tds-action-list-item--selected { background-color: transparent; }
 .ukr-menu .tds-action-list-item--selected:hover { background-color: var(--surface-hover); }
-.ukr-menu .tds-action-list-item__label { flex: 1; min-width: 0; }
+.ukr-menu .tds-action-list-item__label { flex: 1; min-width: 0; line-height: 22px; }
 .ukr-menu .tds-action-list-item__check { width: auto; height: auto; color: var(--icon-default); font-size: 12px; line-height: 1; }
 
 /* While filtering, show every matching signal — including rows folded behind "N More" */
