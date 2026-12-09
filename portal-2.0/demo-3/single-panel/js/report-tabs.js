@@ -43,8 +43,23 @@
     if (find(activeKey) < 0) activeKey = tabs.length ? tabs[tabs.length - 1].key : null;
   }
 
+  /* The card whose report is on screen says "Viewing" instead of "View report". */
+  function markViewing() {
+    var cur = null;
+    for (var i = 0; i < tabs.length; i += 1) if (tabs[i].key === activeKey) cur = tabs[i].source;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-d3-report-open]"), function (b) {
+      var on = b === cur;
+      b.classList.toggle("is-viewing", on);
+      b.classList.toggle("tds-btn--primary", !on);
+      b.classList.toggle("tds-btn--secondary", on);
+      if (on) b.setAttribute("aria-current", "true");
+      else b.removeAttribute("aria-current");
+    });
+  }
+
   function render() {
     prune();
+    markViewing();
     strip.hidden = !tabs.length;
     strip.innerHTML = "";
     tabs.forEach(function (t) {
