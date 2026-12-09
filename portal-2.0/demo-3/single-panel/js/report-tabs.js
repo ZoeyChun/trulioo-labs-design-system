@@ -13,6 +13,7 @@
   var detail = ws && ws.querySelector("[data-d3-kyb-detail]");
   if (!ws || !detail) return;
 
+  var shell = document.querySelector(".d1-shell");
   var tabs = []; /* { key, name, status, source } */
   var activeKey = null;
 
@@ -43,8 +44,25 @@
     if (find(activeKey) < 0) activeKey = tabs.length ? tabs[tabs.length - 1].key : null;
   }
 
+  /* The card whose report is on screen says "Viewing" instead of "View report". */
+  function markViewing() {
+    var cur = null;
+    /* With the chat at full size the report is not on screen: the card offers it again. */
+    var full = shell && shell.getAttribute("data-d3-chat-size") === "full";
+    for (var i = 0; i < tabs.length; i += 1) if (tabs[i].key === activeKey && !full) cur = tabs[i].source;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-d3-report-open]"), function (b) {
+      var on = b === cur;
+      b.classList.toggle("is-viewing", on);
+      b.classList.toggle("tds-btn--primary", !on);
+      b.classList.toggle("tds-btn--secondary", on);
+      if (on) b.setAttribute("aria-current", "true");
+      else b.removeAttribute("aria-current");
+    });
+  }
+
   function render() {
     prune();
+    markViewing();
     strip.hidden = !tabs.length;
     strip.innerHTML = "";
     tabs.forEach(function (t) {
@@ -176,6 +194,10 @@
       render();
     }
   }).observe(ws, { attributes: true, attributeFilter: ["data-d3-kyb-surface"] });
+
+  if (shell) {
+    new MutationObserver(markViewing).observe(shell, { attributes: true, attributeFilter: ["data-d3-chat-size"] });
+  }
 
   render();
 })();

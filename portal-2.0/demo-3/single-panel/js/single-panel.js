@@ -406,24 +406,6 @@
     };
   });
 
-  /* No Overview page: a report that would open on it opens on Business Details. */
-  function skipOverview() {
-    if (ws.getAttribute("data-d3-kyb-surface") !== "report") return;
-    var on = ws.querySelector('[data-d3-kyb-tab="findings"].is-active, [data-d3-kyb-tab="findings"][aria-selected="true"]');
-    if (!on) return;
-    var next = ws.querySelector('[data-d3-kyb-tab="overview"]:not([hidden])') ||
-      Array.prototype.filter.call(ws.querySelectorAll("[data-d3-kyb-tab]"), function (t) {
-        return t !== on && !t.hidden;
-      })[0];
-    if (next) next.click();
-  }
-
-  new MutationObserver(skipOverview).observe(ws, {
-    subtree: true,
-    attributes: true,
-    attributeFilter: ["class", "aria-selected", "hidden", "data-d3-kyb-surface"]
-  });
-
   buildLanding();
   guardScroll();
   watchComposer();

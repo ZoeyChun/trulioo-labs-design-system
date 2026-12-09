@@ -94,18 +94,95 @@
     }
     if (meta) head.appendChild(meta);
     if (view) {
-      view.textContent = "View report ";
-      view.insertAdjacentHTML("beforeend", '<svg class="sp-rc__arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+      view.innerHTML =
+        '<span class="sp-rc__lbl sp-rc__lbl--view">View report <svg class="sp-rc__arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+        '<span class="sp-rc__lbl sp-rc__lbl--viewing">Viewing</span>';
       head.appendChild(view);
     }
 
     var overview = copyOverview(data.hero);
-    host.appendChild(overview);
+    host.appendChild(accordion(card, overview));
     if (window.ScoreGauge) window.ScoreGauge.renderAll(overview);
     var tone = (String(data.hero.className).match(/d3h-card--tone-(\w+)/) || [])[1] || "positive";
     card.setAttribute("data-sp-tone", tone);
     card.classList.add("sp-rc-card");
+    syncCard(card);
   }
+
+  /* ---- Accordion --------------------------------------------------------
+
+     While a report is open on the right, the summary in the chat would repeat what the
+     report's Overview shows. It folds under a "Verification summary" row (height and
+     fade animate, CSS only); the row itself slides in at the same time. Opening it by hand
+     is kept until the report panel opens or closes again. */
+
+  var shell = document.querySelector(".d1-shell");
+  var uid = 0;
+
+  function accordion(card, overview) {
+    var id = "sp-acc-" + (uid += 1);
+    var acc = document.createElement("div");
+    acc.className = "sp-acc";
+    acc.innerHTML =
+      '<div class="sp-acc__bar"><div class="sp-acc__bar-in">' +
+      '<button type="button" class="sp-acc__btn" aria-expanded="true" aria-controls="' + id + '">' +
+      '<span class="sp-acc__label">Verification summary</span>' +
+      '<svg class="sp-acc__caret" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+      '<path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      "</button></div></div>" +
+      '<div class="sp-acc__panel" id="' + id + '"><div class="sp-acc__panel-in"></div></div>';
+    acc.querySelector(".sp-acc__panel-in").appendChild(overview);
+    return acc;
+  }
+
+  function reportOpen() {
+    return !!shell && shell.hasAttribute("data-sp-split") && shell.getAttribute("data-d3-chat-size") !== "full";
+  }
+
+  function syncCard(card) {
+    var open = reportOpen();
+    var folded = open && card.getAttribute("data-sp-user") !== "open";
+    card.classList.toggle("sp-acc-on", open);
+    card.classList.toggle("sp-acc-folded", folded);
+    var btn = card.querySelector(".sp-acc__btn");
+    if (btn) {
+      btn.setAttribute("aria-expanded", folded ? "false" : "true");
+      btn.tabIndex = open ? 0 : -1;
+    }
+    var panel = card.querySelector(".sp-acc__panel");
+    if (panel) {
+      if (folded) panel.setAttribute("inert", "");
+      else panel.removeAttribute("inert");
+    }
+  }
+
+  var wasOpen = false;
+  function syncAll() {
+    var open = reportOpen();
+    var cards = thread.querySelectorAll(".sp-rc-card");
+    if (open !== wasOpen) {
+      wasOpen = open;
+      Array.prototype.forEach.call(cards, function (c) { c.removeAttribute("data-sp-user"); });
+    }
+    Array.prototype.forEach.call(cards, syncCard);
+  }
+
+  if (shell) {
+    new MutationObserver(syncAll).observe(shell, {
+      attributes: true,
+      attributeFilter: ["data-sp-split", "data-d3-chat-size"]
+    });
+  }
+
+  document.addEventListener("click", function (event) {
+    var btn = event.target.closest && event.target.closest(".sp-acc__btn");
+    if (!btn) return;
+    var card = btn.closest(".sp-rc-card");
+    if (!card) return;
+    var folded = card.classList.contains("sp-acc-folded");
+    card.setAttribute("data-sp-user", folded ? "open" : "closed");
+    syncCard(card);
+  });
 
   function enhance(node) {
     if (!node.querySelector) return;
