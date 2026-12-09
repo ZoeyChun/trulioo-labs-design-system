@@ -45,34 +45,40 @@
     entity.appendChild(sub);
     host.insertBefore(entity, host.firstChild);
 
+    /* Arrow only, and it never changes: the card reads the same whether the report is
+       closed, opening or on screen. */
     view.innerHTML =
-      '<span class="sp3__lbl sp3__lbl--view">View</span>' +
-      '<span class="sp3__lbl sp3__lbl--opening"><i class="sp3__spin" aria-hidden="true"></i>Opening…</span>' +
-      '<span class="sp3__lbl sp3__lbl--viewing">Viewing</span>';
+      '<svg class="sp3__arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">' +
+      '<path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    view.setAttribute("aria-label", "View report");
     host.appendChild(view);
     card.classList.add("sp3");
   }
 
-  /* A finished run opens the report by itself, in three beats so it reads as one gesture:
-     the card eases in as "View"; the button then settles into "Opening…" (a short spinner)
-     so the next move is announced; the report panel slides in and the card reads "Viewing".
-     Skipped if the person already opened it, or the card was removed. */
+  /* The whole card is the target: a click anywhere on it is a click on its View button. */
+  thread.addEventListener("click", function (event) {
+    var card = event.target.closest && event.target.closest(".d1-report-ready.sp3");
+    if (!card || event.target.closest("button, a")) return;
+    var btn = card.querySelector("[data-d3-report-open]");
+    if (btn) btn.click();
+  });
+
+  /* A finished run opens the report by itself. The card eases in, rests for a beat with a
+     soft highlight (it is about to be used), then the report slides in. Skipped if the
+     person already opened it, or the card was removed. */
   var SETTLE_MS = 900;
   var OPEN_MS = 1700;
   function autoOpen(card) {
     function live() {
       var btn = card.querySelector("[data-d3-report-open]");
-      if (!btn || !document.contains(card) || btn.classList.contains("is-viewing")) return null;
-      return btn;
+      return btn && document.contains(card) && !card.hasAttribute("data-sp3-opened") ? btn : null;
     }
-    window.setTimeout(function () {
-      var btn = live();
-      if (btn) btn.classList.add("is-opening");
-    }, SETTLE_MS);
+    card.addEventListener("click", function () { card.setAttribute("data-sp3-opened", ""); card.classList.remove("is-opening"); });
+    window.setTimeout(function () { if (live()) card.classList.add("is-opening"); }, SETTLE_MS);
     window.setTimeout(function () {
       var btn = live();
       if (!btn) return;
-      btn.classList.remove("is-opening");
+      card.classList.remove("is-opening");
       btn.click();
     }, OPEN_MS);
   }

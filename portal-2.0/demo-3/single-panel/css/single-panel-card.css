@@ -64,51 +64,54 @@
   flex: none;
 }
 
-.sp3__lbl--viewing,
-.d1-report-ready.sp3 [data-d3-report-open].is-viewing .sp3__lbl--view {
-  display: none;
-}
-
-/* The report on screen: a plain text button, no fill, no border, no shadow, no hover. */
+/* One arrow button, identical in every state (report closed, opening, on screen, chat full
+   or split). report-tabs.js still toggles .is-viewing and the primary/secondary classes on
+   it; none of that is allowed to show. */
+.d1-report-ready.sp3 [data-d3-report-open],
 .d1-report-ready.sp3 [data-d3-report-open].is-viewing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
   border: 0;
+  border-radius: 8px;
   background: transparent;
   color: var(--interactive-default, #004c45);
   box-shadow: none !important;
-  cursor: default;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.32, 0.72, 0, 1), background-color 160ms ease;
 }
 
-.d1-report-ready.sp3 [data-d3-report-open].is-viewing .sp3__lbl--viewing {
-  display: inline;
+.sp3__arrow { display: block; }
+
+/* The whole card is the button. */
+.d1-report-ready.sp3 .d1-report-ready__card {
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.d1-report-ready.sp3 .d1-report-ready__card:hover,
+.d1-report-ready.sp3.is-opening .d1-report-ready__card {
+  border-color: var(--interactive-default, #004c45);
+  background: var(--surface-neutral-02, #f7f9f8);
+}
+
+.d1-report-ready.sp3 .d1-report-ready__card:hover [data-d3-report-open],
+.d1-report-ready.sp3.is-opening [data-d3-report-open] {
+  transform: translateX(2px);
+}
+
+.d1-report-ready.sp3 [data-d3-report-open]:focus-visible {
+  outline: 2px solid var(--interactive-default, #004c45);
+  outline-offset: 2px;
 }
 
 /* ---- Auto-open choreography ------------------------------------------------ */
-
-.sp3__lbl--opening,
-.d1-report-ready.sp3 [data-d3-report-open].is-opening .sp3__lbl--view {
-  display: none;
-}
-
-.d1-report-ready.sp3 [data-d3-report-open].is-opening {
-  pointer-events: none;
-}
-
-.d1-report-ready.sp3 [data-d3-report-open].is-opening .sp3__lbl--opening {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  animation: sp3-fade 200ms ease both;
-}
-
-.sp3__spin {
-  width: 12px;
-  height: 12px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: sp3-spin 700ms linear infinite;
-}
 
 /* The card eases in instead of popping. */
 .d1-report-ready.sp3 {
@@ -121,12 +124,9 @@
 }
 
 @keyframes sp3-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes sp3-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes sp3-spin { to { transform: rotate(360deg); } }
 @keyframes sp3-panel { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .d1-report-ready.sp3,
-  .d1-shell[data-sp-split] .d1-slot > .d3-workspace,
-  .sp3__spin { animation: none; }
+  .d1-shell[data-sp-split] .d1-slot > .d3-workspace { animation: none; }
 }
