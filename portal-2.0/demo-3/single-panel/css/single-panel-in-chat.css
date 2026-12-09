@@ -15,11 +15,11 @@
 
   /* ---- 1. The chat is the canvas ---------------------------------------- */
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"][data-d3-chat="open"] .d1-main {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"])[data-d3-chat="open"] .d1-main {
     display: none !important;
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"][data-d3-chat="open"] .d3-chat-pane {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"])[data-d3-chat="open"] .d3-chat-pane {
     flex: 1 1 auto;
     width: auto;
     min-width: 0;
@@ -31,53 +31,53 @@
   }
 
   /* Edge to edge: the scrollbar sits on the right edge and the scroll area runs to the bottom. */
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"][data-d3-chat="open"] .d3-chat-pane {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"])[data-d3-chat="open"] .d3-chat-pane {
     padding-right: 0;
     padding-bottom: 0;
     padding-left: 0;
   }
 
   /* The head used to borrow the pane's side padding; give it its own. */
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__head {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__head {
     padding-inline: 20px;
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__body {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__body {
     padding-inline: 0;
     padding-bottom: 0;
     margin-inline: 0;
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__expand,
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__close,
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__resize {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:not([data-sp-split]) .d3-chat-pane__expand,
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__close,
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__resize {
     display: none !important;
   }
 
   /* Reading column: messages and composer are capped and centred; the scroll area
      (and so the scrollbar) spans the full width. */
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__body {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__body {
     width: 100%;
     max-width: none;
     margin: 0;
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread {
     scrollbar-gutter: stable both-edges;
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > .d1-thread {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > .d1-thread {
     width: 100%;
     max-width: none;
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d1-thread > * {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d1-thread > * {
     width: 100%;
     max-width: 792px;
     margin-inline: auto;
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__composer {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__composer {
     width: 100%;
     max-width: 792px;
     margin-inline: auto;
@@ -85,11 +85,11 @@
 
   /* Chat ground is surface-neutral-02; bordered cards on it (report, selector) stay white.
      Text replies have no background. */
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"][data-d3-chat="open"] .d3-chat-pane {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"])[data-d3-chat="open"] .d3-chat-pane {
     background: var(--surface-neutral-02, #f4f6f4);
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane :is(
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane :is(
     .d3-kyb-resume,
     .d3-kyb-wizard
   ) {
@@ -97,7 +97,7 @@
   }
 
   /* The header's fade-out over the scrolling thread is painted in the ground colour. */
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__head {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__head {
     background: linear-gradient(
       180deg,
       var(--surface-neutral-02, #f4f6f4) 0%,
@@ -107,7 +107,7 @@
     );
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__head::after {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__head::after {
     background: linear-gradient(
       180deg,
       color-mix(in srgb, var(--surface-neutral-02, #f4f6f4) 45%, transparent) 0%,
@@ -121,9 +121,125 @@
     display: none !important;
   }
 
-  /* The full report replaces the "report ready" card + summary in the chat. */
-  .d1-shell[data-d3-chat-mode="kyb"] .d1-report-ready {
+  /* The full report replaces the "report ready" card in the chat while it is in the chat.
+     A chat restored from history has no report in it: its card stays, and View opens it. */
+  .d1-shell[data-d3-chat-mode="kyb"]:has(.d3-workspace.sp-in-thread) .d1-report-ready {
     display: none !important;
+  }
+
+  /* View report (in the report header) sends the report to the right-hand panel: Demo 3's
+     split (data-sp-split, set by js/single-panel-in-chat.js). The rules above step aside. */
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"][data-sp-split]:not([data-d3-chat-size="full"]),
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"][data-sp-split]:not([data-d3-chat-size="full"]) .d3-canvas,
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"][data-sp-split]:not([data-d3-chat-size="full"]) .d1-main {
+    background: var(--surface-neutral-02, #f4f6f4);
+  }
+
+  .d1-shell[data-sp-split] .d3-workspace__detail-top {
+    display: none;
+  }
+
+  /* The compact report card in the chat (Figma "Verification result card"): name + verdict,
+     address under it, and a plain text "Viewing" button. */
+  .d1-report-ready.sp-compact .d1-report-ready__icon,
+  .d1-report-ready.sp-compact .d1-report-ready__meta,
+  .d1-report-ready.sp-compact .d1-report-ready__reg,
+  .d1-report-ready.sp-compact .d3-rc__body {
+    display: none;
+  }
+
+  .d1-report-ready.sp-compact .d1-report-ready__card {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8, 8px);
+    padding: 17px;
+    border: 1px solid var(--border-subtle, #dde2de);
+    border-radius: 16px;
+    background: var(--surface-neutral-01, #fff);
+    box-shadow: none;
+  }
+
+  .sp-cc__entity {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .sp-cc__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px var(--spacing-8, 8px);
+    min-width: 0;
+  }
+
+  .sp-cc__title .d1-report-ready__name {
+    margin: 0;
+    color: var(--text-body, #172d2d);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 22px;
+  }
+
+  /* Small tag (Figma Tag, size small): 12px label, 2px 8px padding. */
+  .sp-cc__title .d1-tag {
+    font-size: 12px;
+    line-height: 16px;
+    padding: 2px 8px;
+  }
+
+  .sp-cc__entity .d1-report-ready__addr {
+    display: none; /* no street address in the compact card */
+  }
+
+  .d1-report-ready.sp-compact .sp-cc__viewing {
+    flex: none;
+    padding: var(--spacing-8, 8px) var(--spacing-12, 12px);
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--interactive-default, #004c45);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 18px;
+    box-shadow: none;
+    pointer-events: none; /* already open: no hover, no press */
+    cursor: default;
+  }
+
+  /* The View report button only exists while the report is in the chat. */
+  [data-sp-pop] {
+    display: none !important;
+  }
+
+  .d3-workspace.sp-in-thread [data-sp-pop] {
+    display: inline-flex !important;
+  }
+
+  /* Demo 3 hides the header actions unless the report is "live" (a run that just finished).
+     On the right the report always shows View Raw Data and Export, whatever the flag says. */
+  .d1-shell .d3-workspace[data-d3-kyb-surface="report"]:not(.sp-in-thread) .d3-kyb-resume .d3-workspace__biz-actions {
+    display: flex !important;
+  }
+
+  .d1-shell .d3-workspace[data-d3-kyb-surface="report"]:not(.sp-in-thread) .d3-kyb-resume :is(.d3-kyb-raw-action, .d3-kyb-export),
+  .d1-shell .d3-workspace[data-d3-kyb-surface="report"]:not(.sp-in-thread) .d3-kyb-resume :is(.d3-kyb-raw-action, .d3-kyb-export)[hidden] {
+    display: inline-flex !important;
+  }
+
+  /* In the chat the header carries only View report (larger); Raw Data and Export live in
+     the report on the right. */
+  .d1-shell .d3-workspace.sp-in-thread .d3-kyb-resume :is(.d3-kyb-raw-action, .d3-kyb-export) {
+    display: none !important;
+  }
+
+  .d1-shell .d3-workspace.sp-in-thread .d3-kyb-resume .d3-workspace__biz-actions {
+    display: flex !important;
   }
 
   /* ---- 2. Report inside the chat ---------------------------------------- */
@@ -167,7 +283,7 @@
      content (inside the thread, or inside the landing). It sits right after the last
      response, and sticks to the bottom of the viewport only while that spot is
      scrolled below the fold. */
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__composer {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__composer {
     position: sticky;
     bottom: 0; /* in place it adds no offset, so it never overlaps the last response */
     z-index: 5;
@@ -187,7 +303,7 @@
     visibility: hidden;
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__composer.sp-floating {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__composer.sp-floating {
     bottom: calc(-12px - var(--sp-note-h, 24px)); /* 24px padding + this = pill 12px above the edge */
   }
 
@@ -201,45 +317,45 @@
   }
 
   /* Default breathing room between the end of a response and the input. */
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > .d3-chat-pane__composer {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > .d3-chat-pane__composer {
     padding-top: 20px;
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > .d3-chat-pane__composer {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > .d3-chat-pane__composer {
     padding-bottom: 24px;
   }
 
   /* The landing is search + manual form only. The chat input appears once the progress
      or the report is on screen (the composer then lives in the thread). */
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__empty > .d3-chat-pane__composer {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__empty > .d3-chat-pane__composer {
     display: none !important;
   }
 
   /* The scroll area stacks: messages, follow-ups, composer, then end-of-response space.
      (Demo 3's parking code appends the thread after the composer, so order does it.) */
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane.is-active .d3-chat-pane__thread {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane.is-active .d3-chat-pane__thread {
     display: flex;
     flex-direction: column;
     padding-bottom: 0;
   }
 
   /* No extra gap between the end of a response and the composer. */
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > .d1-thread,
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > [data-d1-follow] {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > .d1-thread,
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > [data-d1-follow] {
     margin-bottom: 0;
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane .d1-follow.is-on {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane .d1-follow.is-on {
     margin-bottom: 0;
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > * {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > * {
     flex: none;
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > .d1-thread { order: 0; }
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > [data-d1-follow] { order: 1; }
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > .sp-spacer { order: 2; }
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > .d1-thread { order: 0; }
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > [data-d1-follow] { order: 1; }
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > .sp-spacer { order: 2; }
 
   /* No suggestions while a verification is running; they come back with the finished response. */
   .d1-shell[data-d3-chat-mode="kyb"][data-d3-ai-step="investigating"] .d1-follow {
@@ -258,13 +374,13 @@
   /* js/d3-chat-follow.js adds a 28% tail under the thread so the latest message can sit
      mid-panel. Responses are read from their top here; the scroller's own bottom
      padding already clears the composer. */
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__thread > .d1-thread {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > .d1-thread {
     padding-bottom: 0 !important;
   }
 
   /* ---- 3. KYB menu landing ---------------------------------------- */
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__empty {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__empty {
     justify-content: flex-start;
     align-items: center;
     gap: 24px;
@@ -272,7 +388,7 @@
     padding-bottom: 12px;
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__empty > .sp-panel {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__empty > .sp-panel {
     margin-bottom: 16px;
   }
 
@@ -333,8 +449,8 @@
 
 @media (min-width: 721px) {
   /* The landing's own title replaces the TruAI orb and "Hi, I'm TruAI". */
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__empty > .d3-ai-hero,
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-chat-pane__empty > div:not(.sp-panel):not(.d3-chat-pane__composer) {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__empty > .d3-ai-hero,
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__empty > div:not(.sp-panel):not(.d3-chat-pane__composer) {
     display: none !important;
   }
 
@@ -363,4 +479,105 @@
    only showed as a blank strip down the right edge. */
 html {
   scrollbar-gutter: auto;
+}
+
+/* ---- Report tabs (js/report-tabs.js) ----------------------------------------
+
+   Browser-style tabs along the top of the right panel: the active tab is a raised pill with
+   a close button, the others are plain text on the strip. Only shown in the split view. */
+.sp-tabs {
+  display: none;
+}
+
+.d1-shell[data-sp-split] .sp-tabs:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--spacing-4, 4px);
+  /* The tabs line up with the top of the chat panel: the detail pane pads its top by 20px,
+     the chat panel sits 8px from the edge. The divider keeps 12px of air below them. */
+  margin-top: -12px;
+  padding: 0 var(--spacing-12, 12px) var(--spacing-12, 12px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--surface-neutral-02, #f4f6f4);
+  border-bottom: 1px solid var(--border-subtle, #e4e8e6);
+}
+
+.sp-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.sp-tab {
+  display: flex;
+  flex: 0 1 220px;
+  align-items: center;
+  gap: var(--spacing-8, 8px);
+  min-width: 96px;
+  height: 36px;
+  padding: 0 var(--spacing-8, 8px) 0 var(--spacing-12, 12px);
+  border-radius: var(--radius-xl, 12px);
+  color: var(--text-secondary, #5b6560);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.sp-tab:hover:not(.is-active) {
+  background: color-mix(in srgb, var(--surface-neutral-01, #fff) 60%, transparent);
+}
+
+.sp-tab:focus-visible {
+  outline: 2px solid var(--border-focus, #2d7a5a);
+  outline-offset: -2px;
+}
+
+.sp-tab.is-active {
+  background: var(--surface-neutral-01, #ffffff);
+  color: var(--text-primary, #1b2a24);
+  box-shadow: 0 1px 2px rgba(20, 30, 25, 0.12);
+}
+
+.sp-tab__icon {
+  flex: none;
+}
+
+.sp-tab__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sp-tab__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md, 8px);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.sp-tab.is-active .sp-tab__close,
+.sp-tab:hover .sp-tab__close,
+.sp-tab__close:focus-visible {
+  opacity: 1;
+}
+
+.sp-tab__close:hover {
+  background: var(--surface-neutral-02, #f4f6f4);
+}
+
+/* In the chat itself (full width) the tabs have no place: they belong to the right panel. */
+.d3-workspace.sp-in-thread .sp-tabs {
+  display: none !important;
 }

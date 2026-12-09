@@ -416,6 +416,55 @@ html {
   line-height: 32px;
 }
 
+/* Report open: the card's header is the Figma "Verification result card": name (16/22) with
+   the verdict, and a plain text "Viewing" button. The summary accordion
+   stays below it. */
+.d1-report-ready[data-d3-rc].sp-rc-card.sp-acc-on .d1-report-ready__card {
+  padding: 17px;
+  border-color: var(--border-subtle, #dde2de);
+  border-radius: 16px;
+  row-gap: 0;
+}
+
+.sp-rc-card.sp-acc-on .sp-rc__head {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.sp-rc-card.sp-acc-on .sp-acc {
+  margin-top: var(--spacing-16, 16px); /* air between the address and the divider */
+}
+
+/* Small tag (Figma Tag, size small): 12px label, 2px 8px padding. */
+.sp-rc-card.sp-acc-on .sp-rc__title .d1-tag {
+  font-size: 12px;
+  line-height: 16px;
+  padding: 2px 8px;
+}
+
+.sp-rc-card.sp-acc-on .sp-rc__title {
+  gap: 2px var(--spacing-8, 8px);
+}
+
+.sp-rc-card.sp-acc-on .sp-rc__title .d1-report-ready__name {
+  color: var(--text-body, #172d2d);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.sp-rc__head > .is-viewing {
+  padding: var(--spacing-8, 8px) var(--spacing-12, 12px);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--interactive-default, #004c45);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  box-shadow: none !important; /* the secondary button's hairline shadow */
+}
+
 .sp-ov {
   flex: 1 0 100%;
   min-width: 0;

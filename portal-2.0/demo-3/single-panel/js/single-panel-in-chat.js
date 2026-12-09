@@ -21,9 +21,16 @@
 
   var revealing = false; /* a verification is running: the report waits for report-ready */
   var manualPanel;
+  var popped = false; /* View report was pressed: the report is on the right, not in the chat */
+  var wsHome = ws.parentNode; /* Demo 3's right-hand workspace slot */
+  var wsHomeNext = ws.nextSibling;
 
   function inKybChat() {
-    return shell.getAttribute("data-d3-view") === "chat" && shell.getAttribute("data-d3-chat-mode") === "kyb";
+    return (
+      shell.getAttribute("data-d3-view") === "chat" &&
+      shell.getAttribute("data-d3-chat-mode") === "kyb" &&
+      (!shell.hasAttribute("data-sp-split") || shell.getAttribute("data-d3-chat-size") === "full")
+    );
   }
 
   /* ---- 1. KYB landing ---------------------------------------------------
@@ -115,10 +122,63 @@
     return null;
   }
 
+  /* With the report on the right the chat keeps a compact card: business name, verdict tag,
+     and a secondary "Viewing" button (already open, so it takes no hover or press). */
+  function compactCards() {
+    Array.prototype.forEach.call(thread.querySelectorAll(".d1-report-ready"), function (card) {
+      var host = card.querySelector(".d1-report-ready__card");
+      var name = host && host.querySelector(".d1-report-ready__name");
+      var btn = host && host.querySelector(":scope > [data-d3-report-open]");
+      if (!name || !btn) return;
+      if (!host.querySelector(".sp-cc__title")) {
+        var src = card.querySelector(".d3-rc__verdict .d1-tag") || ws.querySelector(".d3-workspace__biz .d1-tag");
+        var title = document.createElement("div");
+        title.className = "sp-cc__title";
+        name.parentNode.insertBefore(title, name);
+        title.appendChild(name);
+        if (src) {
+          var tag = src.cloneNode(true);
+          tag.removeAttribute("id");
+          title.appendChild(tag);
+        }
+        /* Entity block (name + verdict, address under it) and the Viewing button, per the
+           Figma "Verification result card". */
+        var entity = document.createElement("div");
+        entity.className = "sp-cc__entity";
+        entity.appendChild(title);
+        var addr = card.querySelector(".d1-report-ready__addr");
+        if (addr) entity.appendChild(addr);
+        host.insertBefore(entity, host.firstChild);
+        host.appendChild(btn);
+      }
+      btn.textContent = "Viewing";
+      btn.className = "sp-cc__viewing";
+      btn.setAttribute("aria-current", "true");
+      card.classList.add("sp-compact");
+    });
+  }
+
   function place() {
     var surface = ws.getAttribute("data-d3-kyb-surface");
-    var wantThread = surface === "report" && !revealing;
-    if (wantThread) {
+    if (surface !== "report") popped = false;
+    var report = surface === "report" && !revealing;
+    var full = shell.getAttribute("data-d3-chat-size") === "full";
+    if (report && popped && !full) {
+      /* Split: the report goes to Demo 3's right-hand slot, the chat keeps its report card. */
+      ws.classList.remove("sp-in-thread");
+      if (ws.parentNode !== wsHome) wsHome.insertBefore(ws, wsHomeNext && wsHomeNext.parentNode === wsHome ? wsHomeNext : null);
+      shell.setAttribute("data-sp-split", "");
+      compactCards();
+      window.setTimeout(function () {
+        window.dispatchEvent(new Event("resize"));
+      }, 120);
+      return;
+    }
+    /* Chat expanded to full width while the report is "on the right": the report comes back
+       into the chat (with its header buttons); the split attribute stays so the chat can be
+       shrunk back to the split. */
+    if (!(report && popped && full)) shell.removeAttribute("data-sp-split");
+    if (report) {
       if (ws.parentNode !== thread) {
         var anchor = reportBlock();
         ws.classList.add("sp-in-thread"); /* before the move, so it lays out once */
@@ -136,6 +196,31 @@
       manualPanel.appendChild(ws);
     }
   }
+
+  /* View report (header of the report in the chat, or the report card Demo 3 shows in the
+     chat once the report is on the right) puts the report on the right. */
+  document.addEventListener(
+    "click",
+    function (event) {
+      var t = event.target;
+      if (!t || !t.closest) return;
+      var pop = t.closest("[data-sp-pop]");
+      if (pop || t.closest(".d1-report-ready__card [data-d3-report-open]")) {
+        popped = true;
+        place();
+        /* The report gets a tab on the right (js/report-tabs.js listens for the card's button). */
+        if (pop) {
+          var open = thread.querySelector(".d1-report-ready__card [data-d3-report-open]");
+          if (open) open.click();
+        }
+        if (shell.getAttribute("data-d3-chat-size") === "full") {
+          var expand = document.querySelector("[data-d3-chat-expand]");
+          if (expand) expand.click();
+        }
+      }
+    },
+    true
+  );
 
   /* ---- Scroll: every response opens at its top ---------------------------
 
@@ -311,6 +396,7 @@
   }
 
   function watch() {
+    new MutationObserver(place).observe(shell, { attributes: true, attributeFilter: ["data-d3-chat-size"] });
     new MutationObserver(place).observe(ws, { attributes: true, attributeFilter: ["data-d3-kyb-surface"] });
     /* A seeded chat (Recent transactions) rewrites the thread right after the report opens. */
     new MutationObserver(function () {
