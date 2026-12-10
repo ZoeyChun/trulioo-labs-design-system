@@ -62,7 +62,7 @@ body.dv-is-resizing {
 }
 
 /* App shell + nav — duplicated here so Cursor/Glass preview iframes render
-   the collapsed sidenav rail even if ../../../../../../pages/shared/app-shell.css fails to load. */
+   the collapsed sidenav rail even if ../../_vendor/pages/shared/app-shell.css fails to load. */
 .app-shell {
   --app-nav-size: var(--spacing-40);
   --app-nav-icon: var(--spacing-24);
@@ -219,7 +219,7 @@ button.tds-side-nav__nav-item,
 }
 
 /* App nav toggle — also defined here so Cursor/Glass preview iframes always
-   constrain the hamburger, even if ../../../../../../pages/shared/app-shell.css fails to load. */
+   constrain the hamburger, even if ../../_vendor/pages/shared/app-shell.css fails to load. */
 .app-nav-toggle {
   display: none !important;
   align-items: center;

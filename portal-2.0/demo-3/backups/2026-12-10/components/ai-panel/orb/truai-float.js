@@ -13,7 +13,7 @@
   /* Resolve from this script's URL so it works from the lab and the portal. */
   var SELF_SRC = (document.currentScript && document.currentScript.src) || "";
   var RING = SELF_SRC
-    ? new URL("../../../../../../demo-4/assets/truai-bubble-orb-ring.svg", SELF_SRC).href
+    ? new URL("../../../_vendor/portal-2.0/demo-4/assets/truai-bubble-orb-ring.svg", SELF_SRC).href
     : "../../demo-4/assets/truai-bubble-orb-ring.svg";
 
   function sampleBezier(t, a, b) {

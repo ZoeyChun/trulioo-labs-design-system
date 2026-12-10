@@ -1,0 +1,183 @@
+/* Labs SideNav — Figma 1187:10323 / 1188:10370. Scoped to experimental pages. */
+
+/* Portal iframe embed: drop the duplicate Labs side nav + card chrome. */
+html.app-embed .tds-side-nav,
+html.app-embed #app-sidenav,
+html.app-embed .app-sidenav,
+html.app-embed .app-sidenav-overlay,
+html.app-embed .app-nav-toggle,
+html.app-embed .truai-btn,
+html.app-embed .app-truai-btn {
+  display: none !important;
+}
+
+html.app-embed,
+html.app-embed body.app-embed {
+  background: transparent !important;
+}
+
+html.app-embed .app-shell {
+  padding: 0 !important;
+  gap: 0 !important;
+  background: transparent !important;
+  min-height: 100% !important;
+}
+
+html.app-embed .app-main,
+html.app-embed .app-main.labs-main,
+html.app-embed .app-main.history-main {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  min-height: 100% !important;
+}
+
+body[data-sidenav="experimental"] .tds-side-nav.tds-side-nav--collapsed {
+  width: 72px;
+}
+
+body[data-sidenav="experimental"] .tds-side-nav.tds-side-nav--collapsed .tds-side-nav__nav-stack {
+  display: none !important;
+}
+
+body[data-sidenav="experimental"] .tds-side-nav.tds-side-nav--collapsed .tds-side-nav__icon-rail {
+  display: flex !important;
+}
+
+body[data-sidenav="experimental"] .tds-side-nav:not(.tds-side-nav--collapsed) {
+  width: 232px;
+}
+
+body[data-sidenav="experimental"] .tds-side-nav:not(.tds-side-nav--collapsed) .tds-side-nav__icon-rail {
+  display: none !important;
+}
+
+body[data-sidenav="experimental"] .tds-side-nav .tds-side-nav__icon-button,
+body[data-sidenav="experimental"] .tds-side-nav button.tds-side-nav__icon-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+}
+
+body[data-sidenav="experimental"] .tds-side-nav .tds-side-nav__icon-button--active,
+body[data-sidenav="experimental"] .tds-side-nav .tds-side-nav__icon-button[aria-current="page"] {
+  background: var(--surface-inverse, #172d2d);
+  color: #fff;
+}
+
+body[data-sidenav="experimental"] .tds-side-nav .tds-side-nav__icon-button--active .icon,
+body[data-sidenav="experimental"] .tds-side-nav .tds-side-nav__icon-button[aria-current="page"] .icon {
+  stroke: #fff;
+  color: #fff;
+}
+
+body[data-sidenav="experimental"] .tds-side-nav .tds-side-nav__icon-button--active .tds-labs-icon,
+body[data-sidenav="experimental"] .tds-side-nav .tds-side-nav__icon-button[aria-current="page"] .tds-labs-icon {
+  stroke: none;
+  fill: #fff;
+}
+
+body[data-sidenav="experimental"] .tds-side-nav .tds-side-nav__profile--collapsed {
+  justify-content: center;
+}
+
+/* Home stays put; KYB/KYC list scrolls so the Home row is not clipped. */
+body[data-sidenav="experimental"] .tds-side-nav:not(.tds-side-nav--collapsed) .tds-side-nav__main {
+  overflow: hidden;
+}
+
+body[data-sidenav="experimental"] .tds-side-nav:not(.tds-side-nav--collapsed) .tds-side-nav__nav-stack {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body[data-sidenav="experimental"] .tds-side-nav:not(.tds-side-nav--collapsed) .tds-side-nav__nav-group {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Default (non-active) rows stay dark on the light sidenav — never inherit white. */
+body[data-sidenav="experimental"] .tds-side-nav__nav-item,
+body[data-sidenav="experimental"] button.tds-side-nav__nav-item,
+body[data-sidenav="experimental"] a.tds-side-nav__nav-item {
+  color: var(--text-default, #172d2d);
+  text-decoration: none;
+  background-color: transparent;
+}
+
+body[data-sidenav="experimental"] .tds-side-nav__nav-item .tds-side-nav__nav-item-icon,
+body[data-sidenav="experimental"] .tds-side-nav__nav-item .tds-side-nav__nav-item-chevron {
+  color: var(--icon-faint, #617269);
+}
+
+body[data-sidenav="experimental"] .tds-side-nav__nav-item .tds-side-nav__nav-item-icon svg {
+  color: inherit;
+}
+
+body[data-sidenav="experimental"] .tds-side-nav__nav-item--active,
+body[data-sidenav="experimental"] .tds-side-nav__nav-item[aria-current="page"],
+body[data-sidenav="experimental"] button.tds-side-nav__nav-item--active,
+body[data-sidenav="experimental"] button.tds-side-nav__nav-item[aria-current="page"],
+body[data-sidenav="experimental"] a.tds-side-nav__nav-item--active,
+body[data-sidenav="experimental"] a.tds-side-nav__nav-item[aria-current="page"] {
+  background-color: var(--surface-inverse, #172d2d);
+  color: var(--text-inverse, #fff);
+}
+
+body[data-sidenav="experimental"] .tds-side-nav__nav-item--active .tds-side-nav__nav-item-icon,
+body[data-sidenav="experimental"] .tds-side-nav__nav-item[aria-current="page"] .tds-side-nav__nav-item-icon,
+body[data-sidenav="experimental"] .tds-side-nav__nav-item--active .tds-side-nav__nav-item-chevron,
+body[data-sidenav="experimental"] .tds-side-nav__nav-item[aria-current="page"] .tds-side-nav__nav-item-chevron {
+  color: var(--icon-inverse, #fff);
+}
+
+/* 24px slot, 20px glyph — keep the Figma symbol box, don't fill the row. */
+body[data-sidenav="experimental"] .tds-side-nav__sub-nav .tds-side-nav__sub-item-icon .fa-icon,
+body[data-sidenav="experimental"] .tds-side-nav__sub-nav .tds-side-nav__sub-item-icon .icon,
+body[data-sidenav="experimental"] .tds-side-nav__sub-nav .tds-side-nav__sub-item-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+body[data-sidenav="experimental"] .tds-side-nav__sub-item--soon {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+body[data-sidenav="experimental"] .tds-side-nav__soon {
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle, #dde2de);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-description, #526660);
+}
+
+body[data-sidenav="experimental"] .tds-side-nav__sub-nav {
+  background-color: #f4f6f4;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+/* Product pages keep the expanded nav-stack for the mobile drawer. */
+@media (max-width: 768px) {
+  body[data-sidenav="experimental"] .tds-side-nav.tds-side-nav--collapsed:has(.tds-side-nav__nav-stack) {
+    width: min(280px, calc(100vw - var(--spacing-16)));
+  }
+
+  body[data-sidenav="experimental"] .tds-side-nav.tds-side-nav--collapsed:has(.tds-side-nav__nav-stack) .tds-side-nav__nav-stack {
+    display: flex !important;
+  }
+
+  body[data-sidenav="experimental"] .tds-side-nav.tds-side-nav--collapsed:has(.tds-side-nav__nav-stack) .tds-side-nav__icon-rail {
+    display: none !important;
+  }
+}

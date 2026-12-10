@@ -81,10 +81,10 @@
         event.preventDefault();
         event.stopPropagation();
         if (window.LabsHistoryReturn && window.LabsHistoryReturn.pageBack) {
-          window.LabsHistoryReturn.pageBack("../../../../../../pages/unified-intelligence-home/labs.html");
+          window.LabsHistoryReturn.pageBack("../../_vendor/pages/unified-intelligence-home/labs.html");
           return;
         }
-        window.location.href = "../../../../../../pages/unified-intelligence-home/labs.html";
+        window.location.href = "../../_vendor/pages/unified-intelligence-home/labs.html";
       });
     }
     if (skip) skip.addEventListener("click", showResultView);

@@ -4,7 +4,7 @@
   var frame = document.querySelector("[data-d3-labs-frame]");
   if (!shell) return;
 
-  var LABS_SRC = "../../../../pages/unified-intelligence-home/labs.html?embed=1&v=11";
+  var LABS_SRC = "../_vendor/portal-2.0/pages/unified-intelligence-home/labs.html?embed=1&v=11";
 
   function ensureFrame() {
     if (!frame) return;

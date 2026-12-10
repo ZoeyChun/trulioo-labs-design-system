@@ -226,9 +226,9 @@
 
   function getHomeUrl() {
     try {
-      return new URL("../../../../../../pages/unified-intelligence-home/labs.html", window.location.href).href;
+      return new URL("../../_vendor/pages/unified-intelligence-home/labs.html", window.location.href).href;
     } catch (e) {
-      return "../../../../../../pages/unified-intelligence-home/labs.html";
+      return "../../_vendor/pages/unified-intelligence-home/labs.html";
     }
   }
 

@@ -1,0 +1,546 @@
+/* AUTO-GENERATED — run: node scripts/build-shared-atoms-bundle.mjs */
+/* Shared atom styles (canonical source: Components/_shared/) */
+
+/* --- field-label --- */
+/* ============================================================
+   FieldLabel
+   States: default | disabled
+   Options: showRequired
+   Figma: FieldLabel (107:2085) — label/sm
+   ============================================================ */
+
+.tds-field-label {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--spacing-2);
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: var(--font-weight-figma);
+  font-variation-settings: var(--font-variation-figma-medium);
+  color: var(--text-default);
+}
+
+.tds-field-label--disabled {
+  color: var(--text-disabled);
+}
+
+.tds-field-label__required {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-default);
+}
+
+.tds-field-label--disabled .tds-field-label__required {
+  color: var(--text-disabled);
+}
+
+/* --- field-caption --- */
+/* ============================================================
+   FieldCaption
+   Figma: FormControl.Caption (648:8460) — body/xs
+   ============================================================ */
+
+.tds-field-caption,
+.tds-text-input__caption {
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: var(--font-weight-regular);
+  color: var(--text-description);
+}
+
+/* --- field-validation --- */
+/* ============================================================
+   FieldValidation
+   Variants: error | success
+   Figma: FieldValidation (107:2078)
+   ============================================================ */
+
+.tds-field-validation {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: var(--font-weight-figma);
+  font-variation-settings: var(--font-variation-figma-medium);
+}
+
+.tds-field-validation__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 11px;
+  height: 12px;
+}
+
+.tds-field-validation__icon svg {
+  display: block;
+  width: 11px;
+  height: 12px;
+}
+
+.tds-field-validation--error {
+  color: var(--text-negative);
+}
+
+.tds-field-validation--error .tds-field-validation__icon {
+  color: var(--icon-negative);
+}
+
+.tds-field-validation--success {
+  color: var(--text-positive);
+}
+
+.tds-field-validation--success .tds-field-validation__icon {
+  color: var(--icon-positive);
+}
+
+/* --- caret --- */
+/* ============================================================
+   Caret
+   Variants: default (up/down) | down | up
+   Figma: caret (640:9140)
+   ============================================================ */
+
+.tds-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--icon-faint);
+}
+
+.tds-caret svg {
+  display: block;
+}
+
+.tds-caret--default svg {
+  width: 8px;
+  height: 11px;
+}
+
+.tds-caret--down svg,
+.tds-caret--up svg {
+  width: 6px;
+  height: 4px;
+}
+
+/* --- dropdown-panel --- */
+/* ============================================================
+   DropdownPanel
+   Figma: DropdownPanel (320:21652)
+   The floating menu for Select, ActionList, NavList, etc.
+   MenuType: text | multiSelect | icon | flag
+   Options: showHeader, showHeaderLink
+
+   Positioning rules (dropdown-panel.js):
+   1. Content sizing — width: max-content by default.
+   2. Alignment — start or end edge of trigger; auto-flip to fit viewport.
+   3. Minimum width — never narrower than the triggering component.
+   4. Overflow — clamp to viewport width; keep min-width; flip alignment.
+   ============================================================ */
+
+.tds-dropdown-panel {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 0;
+  max-width: calc(100vw - var(--spacing-32));
+  max-height: 466px;
+  padding: var(--padding-sm);
+  background-color: var(--surface-neutral-01);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-xl);
+  overflow-y: auto;
+}
+
+/*
+ * Select / Combobox menu shells (fields are full width by default):
+ *   min-width matches trigger; panel grows for wider list items.
+ */
+
+.tds-select--full-width .tds-select__menu.tds-dropdown-panel--viewport,
+.tds-combobox--full-width .tds-combobox__menu.tds-dropdown-panel--viewport {
+  width: auto;
+  max-width: none;
+}
+
+.tds-dropdown-panel[hidden] {
+  display: none !important;
+}
+
+/* Viewport-aware floating position (applied by dropdown-panel.js) */
+.tds-dropdown-panel.tds-dropdown-panel--viewport,
+.tds-select__menu.tds-dropdown-panel--viewport,
+.tds-combobox__menu.tds-dropdown-panel--viewport {
+  position: fixed;
+  z-index: 100;
+}
+
+/* Portaled select/combobox menus leave .tds-select--open; keep them visible while floating */
+.tds-select__menu.tds-dropdown-panel--viewport,
+.tds-combobox__menu.tds-dropdown-panel--viewport {
+  display: block;
+}
+
+/*
+ * Horizontal alignment to trigger edge (static fallback + JS mirror):
+ *   data-dropdown-align="start" — panel left edge aligns to trigger left
+ *   data-dropdown-align="end"   — panel right edge aligns to trigger right
+ * Defaults: ButtonMenu/FilterButton = start, SortButton = end
+ */
+
+/* Extra class + :not() so these beat ActionList.Item --md (16px) when that
+   stylesheet loads after Select. Menu type is body/sm: 14/18 (Figma 320:21652). */
+.tds-dropdown-panel .tds-action-list-item.tds-action-list-item:not([class*="tds-action-list-item--lg"]) {
+  width: auto;
+  min-width: 100%;
+  align-self: stretch;
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  font-weight: var(--font-weight-regular);
+  padding: 6px var(--padding-xs);
+  box-sizing: border-box;
+}
+
+.tds-dropdown-panel .tds-action-list-item.tds-action-list-item:not(:has(.tds-action-list-item__description)) {
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  align-items: center;
+}
+
+.tds-dropdown-panel .tds-action-list-item.tds-action-list-item:has(.tds-action-list-item__description) {
+  align-items: flex-start;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.tds-dropdown-panel .tds-nav-item {
+  white-space: nowrap;
+  width: auto;
+  min-width: 100%;
+  align-self: stretch;
+  flex-shrink: 0;
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  padding: 0 var(--padding-xs);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.tds-dropdown-panel .icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.tds-dropdown-panel .tds-action-list-item__label {
+  overflow: visible;
+  text-overflow: clip;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+  font-weight: var(--font-weight-regular);
+}
+
+.tds-dropdown-panel .tds-action-list-item__description {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: var(--font-weight-regular);
+}
+
+/* --- Header (GroupHeading) --- */
+
+.tds-dropdown-panel__header {
+  padding: var(--padding-xs);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: var(--font-weight-regular);
+  color: var(--text-caption);
+}
+
+/* --- Header link (Clear all) --- */
+
+.tds-dropdown-panel__header-link,
+.tds-dropdown-panel__toolbar .tds-btn--link {
+  display: block;
+  width: 100%;
+  padding: var(--padding-xs);
+  border: none;
+  background: none;
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-link);
+  text-align: right;
+  cursor: pointer;
+  appearance: none;
+}
+
+.tds-dropdown-panel__header-link:hover,
+.tds-dropdown-panel__toolbar .tds-btn--link:hover {
+  text-decoration: underline;
+}
+
+/* --- Toolbar (legacy — prefer __header-link) --- */
+
+.tds-dropdown-panel__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0;
+  border-bottom: none;
+}
+
+/* --- Divider --- */
+
+.tds-dropdown-panel__divider {
+  height: 1px;
+  margin: var(--spacing-4) 0;
+  background-color: var(--border-divider);
+}
+
+/* --- tag --- */
+/* ============================================================
+   Tag
+   Types:  default | positive | intermediate | negative
+   Sizes:  small | medium | large | xlarge
+   States: default
+   Options: leadingVisual, removable
+   ============================================================ */
+
+.tds-tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-badge);
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-figma);
+  font-variation-settings: var(--font-variation-figma-medium);
+  white-space: nowrap;
+  border: 1px solid;
+}
+
+/* --- Sizes --- */
+
+.tds-tag--sm {
+  height: 20px;
+  padding: var(--spacing-2) var(--spacing-8);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+}
+
+.tds-tag--md,
+.tds-tag:not([class*="tds-tag--sm"]):not([class*="tds-tag--lg"]):not([class*="tds-tag--xl"]) {
+  height: 24px;
+  padding: var(--spacing-4) var(--spacing-8);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+}
+
+.tds-tag--lg {
+  height: 26px;
+  padding: var(--spacing-4) var(--spacing-8);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
+}
+
+.tds-tag--xl {
+  height: 28px;
+  padding: var(--spacing-4) var(--spacing-12);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+/* Removable: tighter right padding for dismiss button */
+.tds-tag--removable {
+  padding-right: var(--spacing-2);
+}
+
+/* Removable tags grow taller per Figma variant set */
+.tds-tag--removable.tds-tag--md,
+.tds-tag--md.tds-tag--removable {
+  height: 26px;
+}
+
+.tds-tag--removable.tds-tag--lg,
+.tds-tag--lg.tds-tag--removable {
+  height: 32px;
+}
+
+.tds-tag--removable.tds-tag--xl,
+.tds-tag--xl.tds-tag--removable {
+  height: 32px;
+}
+
+/* --- Type: Default --- */
+
+.tds-tag--default,
+.tds-tag:not([class*="tds-tag--positive"]):not([class*="tds-tag--intermediate"]):not([class*="tds-tag--negative"]) {
+  background-color: var(--surface-neutral-02);
+  border-color: var(--border-subtle);
+  color: var(--text-description);
+}
+
+/* --- Type: Positive --- */
+
+.tds-tag--positive {
+  background-color: var(--surface-positive);
+  border-color: var(--border-positive);
+  color: var(--text-positive);
+}
+
+/* --- Type: Intermediate --- */
+
+.tds-tag--intermediate {
+  background-color: var(--surface-intermediate);
+  border-color: var(--border-intermediate);
+  color: var(--text-intermediate);
+}
+
+/* --- Type: Negative --- */
+
+.tds-tag--negative {
+  background-color: var(--surface-negative);
+  border-color: var(--border-negative);
+  color: var(--text-negative);
+}
+
+/* --- Leading visual --- */
+
+.tds-tag__leading-visual {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-right: var(--spacing-4);
+}
+
+.tds-tag__leading-visual svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Figma tags tint the leading icon with the type's icon token, which is a
+   step stronger than the label colour — so it does not inherit from the tag. */
+.tds-tag--positive .tds-tag__leading-visual {
+  color: var(--icon-positive);
+}
+
+.tds-tag--intermediate .tds-tag__leading-visual {
+  color: var(--icon-intermediate);
+}
+
+.tds-tag--negative .tds-tag__leading-visual {
+  color: var(--icon-negative);
+}
+
+/* --- Remove button --- */
+
+.tds-tag__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: var(--spacing-2);
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-full);
+  padding: 0;
+  flex-shrink: 0;
+  opacity: 0.7;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+/* Square frames per size — width always equals height */
+.tds-tag--sm .tds-tag__remove { width: 16px; height: 16px; }
+.tds-tag--lg .tds-tag__remove { width: 20px; height: 20px; }
+.tds-tag--xl .tds-tag__remove { width: 20px; height: 20px; }
+
+.tds-tag__remove:hover {
+  opacity: 1;
+  background-color: var(--overlay-on-neutral);
+}
+
+/* --- radio --- */
+/* ============================================================
+   Radio
+   Figma: Radio (100:4253)
+   States: rest | focus | disabled · checked | unchecked
+   ============================================================ */
+
+.tds-radio {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background-color: var(--surface-neutral-01);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  -webkit-appearance: none;
+  appearance: none;
+  flex-shrink: 0;
+}
+
+.tds-radio:checked {
+  background-color: var(--interactive-default);
+  border-color: var(--interactive-default);
+}
+
+.tds-radio:checked::after {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--icon-inverse);
+}
+
+.tds-radio:focus-visible {
+  outline: none;
+}
+
+.tds-radio:focus-visible::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 1px solid var(--border-focus);
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+
+.tds-radio:disabled {
+  background-color: var(--surface-disabled);
+  border-color: var(--border-disabled);
+  cursor: not-allowed;
+}
+
+.tds-radio:disabled:checked {
+  background-color: var(--interactive-disabled);
+  border-color: var(--interactive-disabled);
+}
+
+.tds-radio:disabled:checked::after {
+  background-color: var(--icon-inverse);
+}
+
