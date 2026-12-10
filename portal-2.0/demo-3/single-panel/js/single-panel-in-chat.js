@@ -227,9 +227,96 @@
     true
   );
 
+  /* ---- KYB landing and Transactions: surfaces 16px, controls 8px (css/single-panel-in-chat.css) ---- */
+
+  /* Transactions is a same-origin iframe (shared embed): inject a style tag so it matches. */
+  function styleTransactions(frame) {
+    try {
+      var d = frame.contentDocument;
+      if (!d || !d.head || d.getElementById("sp-radius")) return;
+      var st = d.createElement("style");
+      st.id = "sp-radius";
+      st.textContent = [
+        ".tds-btn,.tds-select__field{border-radius:var(--radius-lg)!important}",
+        /* search + date: same field as the KYB business search */
+        ".tds-text-input__field,.tds-date-picker__field{min-height:56px!important;border-radius:var(--radius-2xl)!important;border-color:var(--border-subtle)!important;box-shadow:none!important}",
+        ".tds-text-input__field{padding-block:0!important;padding-inline:var(--spacing-16)!important}",
+        ".ut-tx-search__submit{border-radius:9999px!important}",
+        ".tds-date-picker__field{padding-inline:var(--spacing-16)!important}",
+        ".tds-text-input__field:focus-within,.tds-date-picker__field:focus-within{border-color:var(--border-focus)!important}",
+        /* table card */
+        ".tds-data-table-container{border-radius:var(--radius-2xl)}",
+        ".th-tx .ut-tx-table tr>:first-child{padding-left:var(--spacing-16)!important}",
+        ".th-tx .ut-tx-table tr>:last-child{padding-right:var(--spacing-16)!important}",
+        ".th-tx .ut-tx-table tbody td{height:var(--spacing-48,48px)!important}",
+        /* page inset 24/24/32 (was 40/24/48) */
+        ".d3-tx-embed__main{padding:var(--spacing-24) var(--spacing-24) var(--spacing-32)!important}",
+        ".th-tx__title{font-size:2.25rem!important;line-height:2.75rem!important}"
+      ].join("");
+      d.head.appendChild(st);
+    } catch (e) {}
+  }
+
+  function watchTransactionsFrame() {
+    document.querySelectorAll('iframe[src*="transactions-preview/embed"]').forEach(function (f) {
+      styleTransactions(f);
+      if (!f.__spRadius) {
+        f.__spRadius = 1;
+        f.addEventListener("load", function () {
+          styleTransactions(f);
+        });
+      }
+    });
+  }
+
+  /* KYB recent transactions: same clock icon, title and "View all" link as Home's card */
+  function unifyRecent() {
+    var title = document.querySelector(".d3-kyb-recent__title");
+    var home = document.querySelector(".d1-brief__card--activity .d1-brief__label svg");
+    if (title && home && !title.querySelector("svg")) title.insertBefore(home.cloneNode(true), title.firstChild);
+    if (title) {
+      var n = Array.prototype.filter.call(title.childNodes, function (x) {
+        return x.nodeType === 3 && x.textContent.trim();
+      })[0];
+      if (n) n.textContent = "Recent Transactions";
+    }
+    var all = document.querySelector(".d3-kyb-recent__viewall");
+    if (all && !all.__sp) {
+      all.__sp = 1;
+      all.textContent = "View all transactions";
+      if (home) {
+        all.insertAdjacentHTML(
+          "beforeend",
+          '<svg class="d3-fa-line" viewBox="0 0 16 16" fill="none" aria-hidden="true" width="16" height="16"><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M3 8h10m0 0-3.5-3.5M13 8l-3.5 3.5"/></svg>'
+        );
+      }
+    }
+  }
+
+  /* Status tags use the same tds-tag (small) as Home */
+  function retagRecent() {
+    document.querySelectorAll(".d3-kyb-recent__card .d1-tag").forEach(function (tag) {
+      var kind = /--negative/.test(tag.className) ? "negative" : /--positive/.test(tag.className) ? "positive" : "intermediate";
+      tag.className = "tds-tag tds-tag--sm tds-tag--" + kind;
+    });
+  }
+
+  function styleKyb() {
+    watchTransactionsFrame();
+    document.addEventListener("d3-view:transactions", function () {
+      window.setTimeout(watchTransactionsFrame, 0);
+      window.setTimeout(watchTransactionsFrame, 600);
+    });
+    retagRecent();
+    unifyRecent();
+  }
+
   SP.start({
     place: place,
-    init: guardThreadHtml,
+    init: function () {
+      guardThreadHtml();
+      styleKyb();
+    },
     onReportReady: function () {
       place();
     },

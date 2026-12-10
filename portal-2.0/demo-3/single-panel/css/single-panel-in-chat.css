@@ -171,3 +171,92 @@
   background: var(--icon-positive, #2f9e63);
   box-shadow: 0 0 0 2px var(--surface-default, #fff);
 }
+
+/* ---- KYB landing and Transactions: surfaces 16px, controls 8px, one 792px column --------
+   Option 2 only. Home, the chat, the split view and the report are not touched. */
+
+.vb-search-field { border-radius: var(--radius-2xl); }
+.d3-workspace[data-d3-kyb-surface="resume"] :is(.tds-btn, .tds-text-input__field, .tds-select__field, .tds-date-picker__field):not(.d3-rp *, .d3-kyb-resume__body *, .kyb-tab-layout *) {
+  border-radius: var(--radius-lg);
+}
+
+/* Titles: one size, same as Home (display 36/44) */
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing] .d3-workspace__title,
+.d3-workspace[data-d3-kyb-surface="resume"] .d3-workspace__title {
+  font-size: 2.25rem;
+  line-height: 2.75rem;
+}
+
+/* One 792px content column on KYB */
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing]:not([hidden]) { width: 100%; max-width: 792px; }
+.d3-workspace[data-d3-kyb-surface="resume"] .d3-workspace__hero,
+.d3-workspace[data-d3-kyb-surface="resume"] .d3-workspace__search .vb-lookup,
+.vb-lookup,
+.d3-kyb-country { width: 100%; max-width: 792px; }
+
+/* KYB without pre-fill: the Country field is the same field as the business search (56px, 16px) */
+[data-d3-prefill="off"] .d3-kyb-countrycb { padding: 0; }
+[data-d3-prefill="off"] .d3-kyb-countrycb .tds-combobox__field {
+  min-height: 56px;
+  padding: 7px 7px 7px 10px;
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: var(--radius-2xl);
+  background: var(--surface-neutral-01, #fff);
+  box-shadow: none;
+}
+[data-d3-prefill="off"] .d3-kyb-countrycb .tds-combobox__field:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: none;
+  outline: none;
+}
+
+/* KYB Recent transactions = the same card as Home's Recent card */
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing] .d3-kyb-recent {
+  display: flex; flex-direction: column; gap: var(--spacing-16); padding: var(--spacing-16);
+  border-radius: var(--radius-2xl); background: var(--surface-neutral-01, #fff);
+  box-shadow: inset 0 0 0 1px var(--border-subtle, #dde2de);
+}
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing] .d3-kyb-recent__head { display: contents; }
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing] .d3-kyb-recent__title {
+  order: 1; display: flex; align-items: center; gap: 8px; margin: 0;
+  font-size: 14px; font-weight: 500; line-height: 18px;
+}
+.d3-kyb-recent__title .d3-fa-line { width: 16px; height: 16px; flex: none; }
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing] .d3-kyb-recent__grid {
+  order: 2; gap: 0; margin-bottom: 8px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+}
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing] .d3-kyb-recent__viewall {
+  order: 3; align-self: flex-start; gap: 8px; font-size: 12px; font-weight: 500; line-height: 16px;
+}
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing] .d3-kyb-recent__card {
+  gap: 12px; padding: var(--spacing-16) 0; border-top: 0; border-bottom: 1px solid var(--border-subtle, #dde2de);
+}
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing] .d3-kyb-recent__card + .d3-kyb-recent__card { border-top: 0; }
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing] .d3-kyb-recent__card .d3-kyb-recent__name {
+  flex: 1 1 auto; order: 1; text-align: left;
+  font-size: 14px; line-height: 20px; font-weight: 600;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-variation-settings: "wght" 500;
+}
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing] .d3-kyb-recent__card:hover { background: transparent; }
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing] .d3-kyb-recent__card:hover .d3-kyb-recent__name {
+  color: var(--text-link, #006b5c); text-decoration: underline; text-underline-offset: 3px;
+}
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing] .d3-kyb-recent__card:focus-visible {
+  outline: 2px solid var(--border-focus, #004c45); outline-offset: 2px; border-radius: 6px;
+}
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing] .d3-kyb-recent__card .tds-tag { order: 2; margin-left: auto; flex: none; }
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing] .d3-kyb-recent__card .d3-kyb-recent__product,
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing] .d3-kyb-recent__card .d3-kyb-recent__role,
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing] .d3-kyb-recent__card .d3-kyb-recent__date,
+.d3-workspace[data-d3-kyb-surface="resume"] [data-d3-kyb-landing] .d3-kyb-recent__card::after { display: none; }
+
+/* Transactions: plain gray ground, no dotted pattern */
+.d1-shell[data-d3-view="transactions"] .d3-canvas::before,
+.d1-shell[data-d3-view="transactions"] .d3-canvas::after { content: none; }
+
+/* Coming from Transactions the chat slides in over the canvas, and for a moment the canvas'
+   own KYB dotted ground (css/d3-kyb-canvas.css) shows beside it. The KYB chat is its own
+   canvas here, so the dotted ground is never wanted behind it. */
+.d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-canvas::before {
+  content: none !important; /* beats the :has() rules of d3-kyb-canvas.css */
+}
