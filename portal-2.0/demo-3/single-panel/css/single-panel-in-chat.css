@@ -158,3 +158,16 @@
   display: none !important;
 }
 
+/* The conversation that the KYB menu moved into Chats: the same "ongoing" dot as a minimized
+   chat (css/d3-shell.css) until the Chats menu is opened (js/single-panel-in-chat.js). */
+.d1-shell[data-sp-parked] .d1-nav-btn[data-d3-nav="messages"]::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--icon-positive, #2f9e63);
+  box-shadow: 0 0 0 2px var(--surface-default, #fff);
+}

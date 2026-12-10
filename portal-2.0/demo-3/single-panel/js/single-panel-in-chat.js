@@ -181,6 +181,52 @@
     }).observe(thread, { childList: true });
   }
 
+  /* KYB in the side menu is the KYB landing (title, country, recent transactions), as it is
+     without a conversation. Demo 3 would bring the running conversation back instead (the
+     thread carries on across pages, js/d3-chat-history.js) and leave the chat layout behind
+     the landing. So a click here starts a new chat the way the chat's own New chat button
+     does: the conversation goes into Chats and the landing is clean. The Chats icon keeps its
+     "ongoing" dot (data-sp-parked) until the Chats menu is opened, so the conversation can be
+     found again. It runs before the page switches, so the conversation is stored as it is
+     (report open) and comes back that way from Chats. Only Demo 3's chat history handles this
+     click: the page handlers for New chat stay out (the Transactions one would reset the
+     table filters). */
+  function swallow(e) {
+    e.stopPropagation();
+  }
+  document.addEventListener(
+    "click",
+    function (event) {
+      var t = event.target;
+      if (!t.closest) return;
+      if (t.closest("[data-d3-nav='messages'], .d3-chat-row")) {
+        shell.removeAttribute("data-sp-parked");
+        return;
+      }
+      if (!t.closest("[data-d3-nav='kyb']") || !thread.querySelector(".d1-user")) return;
+      var fresh = document.querySelector("[data-d3-chat-new]");
+      if (!fresh) return;
+      fresh.addEventListener("click", swallow, { once: true });
+      /* The conversation is a KYB one even when the click comes from Transactions: store it as
+         such (Chats then reopens it on KYB with its report), not as a Transactions chat. */
+      var view = shell.getAttribute("data-d3-view");
+      var mode = shell.getAttribute("data-d3-chat-mode");
+      var away = view !== "chat" || mode !== "kyb";
+      if (away) {
+        shell.setAttribute("data-d3-view", "chat");
+        shell.setAttribute("data-d3-chat-mode", "kyb");
+      }
+      fresh.click();
+      if (away) {
+        shell.setAttribute("data-d3-view", view);
+        if (mode === null) shell.removeAttribute("data-d3-chat-mode");
+        else shell.setAttribute("data-d3-chat-mode", mode);
+      }
+      shell.setAttribute("data-sp-parked", "");
+    },
+    true
+  );
+
   SP.start({
     place: place,
     init: guardThreadHtml,
