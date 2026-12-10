@@ -1,0 +1,614 @@
+html {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+}
+
+/* Portal embed (?embed=1): page header + filter, no marketing hero.
+   Match Portal Demo 3 chrome — Inter UI + same title/filter rhythm. */
+html.labs--embed {
+  --font-ui: var(--font-family, "Inter", system-ui, -apple-system, sans-serif);
+  --font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+html.labs--embed,
+html.labs--embed body {
+  overflow: hidden;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  font-family: var(--font-ui);
+}
+
+body.labs--embed .app-sidenav-overlay,
+body.labs--embed #app-sidenav,
+body.labs--embed .truai-btn,
+body.labs--embed .truai-dialog,
+body.labs--embed .labs-hero-zone {
+  display: none !important;
+}
+
+body.labs--embed .app-shell {
+  display: block;
+  min-height: 100%;
+  height: 100%;
+  padding: 0;
+  gap: 0;
+  background: transparent;
+}
+
+/* Flatten the page box — no card chrome inside the portal iframe. */
+body.labs--embed .app-main.labs-main {
+  width: 100%;
+  min-height: 100%;
+  height: 100%;
+  max-height: none;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  background-image: none;
+}
+
+body.labs--embed .labs-page {
+  padding: 40px 24px 48px;
+  gap: 40px;
+  max-width: none;
+}
+
+/* Shared Portal page header: title (+ lede) | filters; crumb sits above via labs-breadcrumb. */
+.labs-page-header {
+  display: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.labs-page-header[hidden] {
+  display: none !important;
+}
+
+body.labs--embed .labs-page-header {
+  display: flex;
+}
+
+body.labs--embed .labs-page-header[hidden] {
+  display: flex !important;
+}
+
+.labs-page-header__text {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  max-width: 640px;
+}
+
+/* Keep in sync with Demo 3 .th-tx__title (Transactions embed). */
+.labs-page-header__title {
+  margin: 0;
+  font-family: var(--font-family, var(--font-ui, "Inter", system-ui, sans-serif));
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  color: var(--text-default, #172d2d);
+}
+
+.labs-page-header__lede {
+  margin: 0;
+  font-family: var(--font-ui, inherit);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 22px;
+  color: var(--text-description, #526660);
+}
+
+.labs-page-header__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+#labsFilterBar .tds-filter-button:not(.tds-filter-button--selected) .tds-filter-button__clear {
+  display: none !important;
+}
+
+.app-main.labs-main {
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  min-height: calc(100dvh - (2 * var(--spacing-8)));
+  height: auto;
+  max-height: none;
+  background-color: var(--surface-page, #fff);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)),
+    var(--hero-bg-image);
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  position: relative;
+}
+
+.labs-page {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 64px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  box-sizing: border-box;
+}
+
+.labs-hero-zone {
+  padding: 80px 0 0;
+}
+
+.labs-hero-zone .hero-sub {
+  font-family: var(--font-founders);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.21;
+}
+
+.hero-card.labs-search-card {
+  padding: 12px;
+  gap: 0;
+  width: 720px;
+  max-width: 100%;
+  border-radius: 24px;
+  box-shadow: 0 12px 24px 0 rgba(0, 0, 0, 0.06);
+}
+
+.labs-search-card .search-row {
+  gap: 12px;
+  height: 56px;
+  min-height: 56px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.labs-search-card .search-input[type="search"]::-webkit-search-cancel-button,
+.labs-search-card .search-input[type="search"]::-webkit-search-decoration,
+.labs-search-card .search-input[type="search"]::-webkit-search-results-button,
+.labs-search-card .search-input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.labs-search-clear {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--icon-faint, #617269);
+  cursor: pointer;
+}
+
+.labs-search-clear[hidden] {
+  display: none !important;
+}
+
+.labs-search-clear svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.labs-search-card .tds-filter-button {
+  flex-shrink: 0;
+}
+
+#labsFilterBar .tds-btn {
+  white-space: nowrap;
+}
+
+.labs-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.labs-filter-menu {
+  min-width: 220px;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.labs-filter-group + .labs-filter-group {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle, #dde2de);
+}
+
+.labs-filter-group__label {
+  margin: 0;
+  padding: 6px 8px 2px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-description, #526660);
+}
+
+.labs-active-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.labs-active-filters[hidden] {
+  display: none !important;
+}
+
+.labs-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 100%;
+}
+
+.labs-featured,
+.labs-browse {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.labs-featured[hidden] {
+  display: none !important;
+}
+
+.labs-section-label {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--text-primary, #172d2d);
+}
+
+.labs-featured-row,
+.labs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.labs-featured-card,
+.labs-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface-neutral-01, #fff);
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+}
+
+button.labs-featured-card,
+button.labs-card {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.labs-featured-card:not(.labs-card--static):hover,
+.labs-card:not(.labs-card--static):hover {
+  box-shadow:
+    0 6px 10px -2px rgba(0, 0, 0, 0.06),
+    0 16px 32px -6px rgba(0, 0, 0, 0.12);
+}
+
+.labs-card--static {
+  position: relative;
+  cursor: default;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.labs-card-soon {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle, #dde2de);
+  background: var(--surface-neutral-01, #fff);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-description, #526660);
+}
+
+.labs-featured-card:focus-visible,
+.labs-card:focus-visible {
+  outline: 2px solid var(--border-focus, #0e8a78);
+  outline-offset: 2px;
+}
+
+.labs-featured-card {
+  height: auto;
+  min-height: 323px;
+  gap: 8px;
+}
+
+.labs-featured-card__header {
+  flex: 1 1 auto;
+  height: auto;
+  padding: 24px 16px 0;
+  box-sizing: border-box;
+}
+
+.labs-featured-card__preview {
+  flex: 0 0 163px;
+  height: 163px;
+  min-height: 163px;
+  margin-top: auto;
+  display: flex;
+  align-items: stretch;
+  padding: 8px 24px 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.labs-featured-card__preview-frame {
+  flex: 0 0 auto;
+  width: 100%;
+  height: 155px;
+  min-height: 155px;
+  border-radius: 3px 3px 0 0;
+  background-color: #f4f4f4;
+  background-image:
+    linear-gradient(45deg, #d5d5d5 25%, transparent 25%),
+    linear-gradient(-45deg, #d5d5d5 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #d5d5d5 75%),
+    linear-gradient(-45deg, transparent 75%, #d5d5d5 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  box-shadow:
+    0 4px 6px -2px rgba(0, 0, 0, 0.06),
+    0 8px 16px -4px rgba(0, 0, 0, 0.1);
+}
+
+.labs-featured-card__preview-frame--shot {
+  position: relative;
+  background-image: none;
+  background-color: var(--surface-neutral-02, #f4f6f4);
+  overflow: hidden;
+}
+
+.labs-featured-card__preview-frame img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.labs-card {
+  height: auto;
+  min-height: 177px;
+}
+
+.labs-card__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  padding: 24px 16px 0;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+.labs-featured-card__header,
+.labs-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.labs-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 24px;
+  flex-shrink: 0;
+  color: var(--icon-faint, #617269);
+}
+
+/* Same 24x24 symbols as the side nav (Figma SideNavIcons 7225:32904). */
+.labs-card-icon svg {
+  display: block;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+}
+
+.labs-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+}
+
+.labs-card-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+}
+
+.labs-card-title {
+  margin: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--font-size-md);       /* heading/sm — 16px */
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-md);   /* 20px */
+  color: var(--text-primary, #172d2d);
+}
+
+.labs-card-ext {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--icon-muted, #526660);
+}
+
+.labs-card-ext svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.labs-card-desc {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--text-description, #526660);
+}
+
+.labs-card-tags {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.labs-card-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.labs-card-badge__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.labs-card-badge__dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.labs-card-badge--demo {
+  color: var(--text-intermediate, #775516);
+}
+
+.labs-card-badge--demo .labs-card-badge__dot {
+  color: var(--icon-intermediate, #b07a1a);
+}
+
+.labs-card-badge--external {
+  color: #005399;
+}
+
+.labs-card-badge--external .labs-card-badge__dot {
+  color: #006cf8;
+}
+
+.labs-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 32px;
+  text-align: center;
+  color: var(--text-caption, #617269);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+@media (max-width: 1100px) {
+  .labs-featured-row,
+  .labs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .labs-page {
+    padding: 0 24px 48px;
+  }
+
+  .labs-hero-zone {
+    padding: 48px 0 0;
+  }
+
+  .labs-search-card .search-row {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 12px 16px;
+  }
+
+  .labs-featured-row,
+  .labs-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .labs-featured-card,
+  .labs-card {
+    height: auto;
+  }
+
+  .labs-featured-card {
+    min-height: 323px;
+  }
+
+  .labs-card {
+    min-height: 177px;
+  }
+
+  .labs-featured-card__header {
+    flex-basis: auto;
+    height: auto;
+  }
+}

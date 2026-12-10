@@ -1,0 +1,470 @@
+/* ============================================================
+   02 — PAGE  ·  left column
+   ============================================================
+   Owns: side rail, workspace header, Traffic hero, action cards,
+         Recent transactions, and their entrance delays.
+   Prefix: v2-
+   Scope:  everything inside .v2-content (plus .v2-rail).
+
+   Do not style .v2-stage, .v2-panel-slot, .ai-*, or the
+   [data-truai] states — those belong to shared/portal-shell/.
+   ============================================================ */
+
+/* Home has no breadcrumbs — keep the previous 64px top breathing room
+   while other pages stay at the shell's 24px. */
+.v2-content {
+  padding-top: var(--spacing-64);
+}
+
+@media (max-width: 1400px) {
+  .v2-content { padding-top: var(--spacing-64); }
+}
+
+@media (max-width: 860px) {
+  .v2-content { padding-top: var(--spacing-64); }
+}
+
+/* ------------------------------------------------------------------
+   Side rail — 72px, right hairline
+   ------------------------------------------------------------------ */
+
+.v2-rail {
+  display: flex;
+  flex: 0 0 72px;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 72px;
+  border-right: 1px solid var(--border-subtle);
+}
+
+.v2-rail__header {
+  display: flex;
+  justify-content: center;
+  padding: 20px var(--padding-lg) var(--padding-lg);
+}
+
+.v2-rail__logo {
+  display: grid;
+  place-items: center;
+  width: 40px; height: 40px;
+  border-radius: var(--radius-lg);
+  background: var(--interactive-default);
+}
+
+.v2-rail__main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-sm);
+  padding: var(--padding-xl) var(--padding-lg);
+}
+
+.v2-rail__item {
+  display: grid;
+  place-items: center;
+  width: 40px; height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  color: var(--icon-faint);
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.v2-rail__item:hover {
+  color: var(--icon-default);
+  background: var(--surface-neutral-02);
+}
+
+.v2-rail__item[aria-current="page"],
+.v2-rail__item[aria-current="page"]:hover {
+  color: var(--icon-inverse);
+  background: var(--surface-inverse);
+}
+
+.v2-rail__item svg { width: 16px; height: 16px; }
+
+.v2-rail__collapse {
+  display: flex;
+  justify-content: center;
+  padding: var(--padding-md) var(--padding-lg);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.v2-rail__collapse button {
+  display: grid;
+  place-items: center;
+  width: 24px; height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  color: var(--icon-faint);
+  background: transparent;
+  cursor: pointer;
+}
+
+.v2-rail__collapse svg { width: 16px; height: 16px; }
+
+.v2-rail__user {
+  display: flex;
+  justify-content: center;
+  padding: var(--padding-md);
+}
+
+.v2-rail__avatar {
+  display: grid;
+  place-items: center;
+  width: 40px; height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: 18px;
+  color: var(--text-inverse);
+  background: var(--interactive-default);
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------
+   Greeting — node 1015:91926 drops the workspace/org header entirely.
+   What is left is a single plain heading.
+   ------------------------------------------------------------------ */
+
+.v2-greeting {
+  margin: 0;
+  max-width: 100%;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-2xl);
+  color: var(--text-default);
+}
+
+/* ------------------------------------------------------------------
+   Service-call summary strip
+
+   Replaces the gradient hero + stacked bar + breakdown list from the
+   previous node. One flat grey bar: a total with its trend pill, three
+   channel percentages, a period label — no chart, no per-row data.
+   ------------------------------------------------------------------ */
+
+.v2-stat-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-24);
+  flex: 0 0 auto;
+  padding: var(--spacing-24);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface-neutral-01);
+}
+
+.v2-stat-strip__figures {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+}
+
+.v2-stat {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  height: 100%;
+  padding-right: var(--spacing-24);
+  border-right: 1px solid var(--border-strong);
+}
+
+.v2-stat:last-child { border-right: 0; padding-right: 0; }
+.v2-stat + .v2-stat { padding-left: var(--spacing-24); }
+
+.v2-stat__label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  color: var(--text-caption);
+}
+
+.v2-stat__value {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-default);
+}
+
+/* The one surviving piece of the old hero: a small red trend pill next
+   to the total. Node keeps this exact treatment. */
+.v2-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  padding: var(--spacing-4) var(--padding-sm);
+  border: 1px solid var(--border-negative);
+  border-radius: var(--radius-badge);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  color: var(--text-negative);
+  background: var(--surface-negative);
+}
+
+.v2-trend svg { width: 12px; height: 12px; color: var(--icon-negative); }
+
+.v2-stat-strip__period {
+  font-size: var(--font-size-xs);
+  font-style: italic;
+  color: var(--text-caption);
+}
+
+/* ------------------------------------------------------------------
+   Quick access — section label above the action cards
+   ------------------------------------------------------------------ */
+
+.v2-quick-access {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: 24px;
+  color: var(--text-default);
+}
+
+/* ------------------------------------------------------------------
+   Action cards — three, header strip over a figure block
+   ------------------------------------------------------------------ */
+
+.v2-cards {
+  display: flex;
+  align-items: stretch;
+  gap: var(--spacing-16);
+  flex: 0 0 auto;
+}
+
+.v2-card {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  background: var(--surface-neutral-01);
+  color: var(--text-default);
+  text-decoration: none;
+  overflow: hidden;
+  transition: border-color 160ms ease;
+}
+
+.v2-card:hover,
+.v2-card:focus-visible {
+  border-color: var(--border-focus);
+}
+
+.v2-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-8);
+  padding: var(--spacing-12);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.v2-card__id {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  min-width: 0;
+}
+
+.v2-card__icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 16px; height: 16px;
+  color: var(--icon-interactive);
+}
+
+.v2-card__icon svg { width: 16px; height: 16px; }
+
+.v2-card__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 18px;
+}
+
+.v2-card__go {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 12px; height: 12px;
+  color: var(--icon-faint);
+  transition: transform 160ms ease, color 160ms ease;
+}
+
+.v2-card__go svg { width: 12px; height: 12px; }
+
+.v2-card:hover .v2-card__go {
+  transform: translateX(2px);
+  color: var(--interactive-default);
+}
+
+.v2-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: var(--spacing-24);
+}
+
+.v2-card__figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  align-items: flex-start;
+}
+
+/* 40px type on a 61px line box, straight from the node — the figure sits
+   in a taller band than it needs, which is what gives the card its air. */
+.v2-card__value {
+  font-size: 2.5rem;
+  font-weight: var(--font-weight-regular);
+  line-height: 61px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-default);
+}
+
+.v2-card__state {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 18px;
+  color: var(--text-caption);
+}
+
+/* ------------------------------------------------------------------
+   Recent transactions
+   ------------------------------------------------------------------ */
+
+.v2-txn {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface-neutral-01);
+  overflow: hidden;
+}
+
+.v2-txn__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+  padding: var(--spacing-12);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.v2-txn__title {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: 24px;
+}
+
+.v2-txn__all svg { width: 16px; height: 16px; color: var(--icon-faint); }
+
+/* The node wraps the table in a 24px pad. Every row divider therefore
+   stops short of the panel edge instead of bleeding to it. */
+.v2-txn__table-wrap { padding: var(--spacing-24); }
+
+.v2-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.v2-table th {
+  padding: 0 var(--spacing-8) 9px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text-caption);
+}
+
+.v2-table td {
+  padding: var(--spacing-16) var(--spacing-8) var(--spacing-16) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--font-size-xs);
+  line-height: 18px;
+  white-space: nowrap;
+  color: var(--text-caption);
+  vertical-align: middle;
+}
+
+.v2-table th:last-child, .v2-table td:last-child { padding-right: 0; }
+.v2-table tbody tr:last-child td { border-bottom: 0; }
+.v2-table__name { color: var(--text-default); }
+
+
+/* ------------------------------------------------------------------
+   Entrance — left column. Delays are part of one page-wide sequence
+   that ends on the TruAI orb; see shared/portal-shell/ai-panel.css for the closing beats.
+   ------------------------------------------------------------------ */
+
+.v2-greeting,
+.v2-stat-strip,
+.v2-quick-access,
+.v2-card,
+.v2-txn {
+  animation: v2-rise 380ms cubic-bezier(0.22, 0.75, 0.3, 1) both;
+}
+
+.v2-greeting     { animation-delay: 40ms; }
+.v2-stat-strip   { animation-delay: 90ms; }
+.v2-quick-access { animation-delay: 140ms; }
+
+.v2-cards .v2-card:nth-child(1) { animation-delay: 170ms; }
+.v2-cards .v2-card:nth-child(2) { animation-delay: 205ms; }
+.v2-cards .v2-card:nth-child(3) { animation-delay: 240ms; }
+
+.v2-txn { animation-delay: 285ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-rail > *,
+  .v2-greeting,
+  .v2-stat-strip,
+  .v2-quick-access,
+  .v2-card,
+  .v2-txn { animation: none; }
+
+  .v2-card,
+  .v2-card__go { transition: none; }
+
+  .v2-card:hover .v2-card__go { transform: none; }
+}
+
+/* ------------------------------------------------------------------
+   Focus — page controls only. tds-btn and tds-icon-btn express focus
+   with a 2px --border-focus border of their own, so they are
+   deliberately absent: overriding them would double the indicator.
+   The panel's own controls are handled in shared/portal-shell/ai-panel.css.
+   ------------------------------------------------------------------ */
+
+.v2-rail__item:focus-visible,
+.v2-rail__collapse button:focus-visible,
+.v2-rail__avatar:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
