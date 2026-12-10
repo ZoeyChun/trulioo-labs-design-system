@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" data-d3-home-layout="4">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo 3 — Home card states</title>
+
+<!-- Tokens and the real DS components. Nothing on this page is restyled:
+     the cards below are the same markup and the same CSS the home page
+     loads, so what renders here is what ships. -->
+<link rel="stylesheet" href="../../../tokens/fonts.css">
+<link rel="stylesheet" href="../../../tokens/tokens.css">
+<link rel="stylesheet" href="../../../Components/button/button.css">
+<link rel="stylesheet" href="../../../Components/icon-button/icon-button.css">
+<link rel="stylesheet" href="../../../Components/data-table/data-table.css">
+<link rel="stylesheet" href="../../../Components/_shared/tag/tag.css">
+
+<!-- Demo 3's own layers, in the order index.html loads them. -->
+<link rel="stylesheet" href="../css/messages.css">
+<link rel="stylesheet" href="../css/briefing.css">
+<link rel="stylesheet" href="../css/d3-fa.css">
+<link rel="stylesheet" href="../css/d3-icon-weight.css">
+<link rel="stylesheet" href="../css/d3-home-refresh.css">
+<link rel="stylesheet" href="../css/d3-brief-states.css">
+
+<style>
+/* ============================================================
+   Page chrome only — the frame around the cards. No rule in
+   this block touches a .d1-brief or .tds- class.
+   ============================================================ */
+
+.d1-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: var(--spacing-48) 0 var(--spacing-80);
+  background: var(--surface-neutral-01, #ffffff);
+  color: var(--text-default);
+  font-family: var(--font-family, Inter, system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+.pg {
+  width: min(1280px, calc(100% - 64px));
+  margin: 0 auto;
+}
+
+.pg-title {
+  margin: 0 0 var(--spacing-40);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-2xl);
+}
+
+/* ---- state rows ---- */
+
+.pg-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-48);
+}
+
+.pg-label {
+  margin: 0 0 var(--spacing-16);
+  color: var(--text-caption);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-xs);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* Sits under the row it describes, at caption weight. */
+.pg-note {
+  max-width: 72ch;
+  margin: var(--spacing-16) 0 0;
+  color: var(--text-description);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-lg);
+}
+
+/* The home page's own grid: the insight card at 1.44fr, the two data
+   cards at 1fr each, 16px apart. */
+.pg-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1.44fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--spacing-16);
+  align-items: stretch;
+}
+
+@media (max-width: 1180px) {
+  .pg-cards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pg-cards > :first-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) {
+  .pg { width: calc(100% - 32px); }
+  .pg-cards { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<main class="pg">
+  <h1 class="pg-title">Home card states</h1>
+  <div class="pg-matrix" data-pg-matrix></div>
+</main>
+
+<!-- ========================================================= Templates ===
+     One template per card, each carrying all four bodies. These are the
+     handoff artifact: copy a template's contents into index.html in place
+     of the card that is there now.
+     ==================================================================== -->
+
+<template data-pg-template="insight">
+  <article class="d1-brief__card d1-brief__card--alert" data-d1-card="insight" data-d1-card-state="ready">
+    <div class="d1-brief__ready">
+      <h2>Business verification successes increased by 60% yesterday.</h2>
+      <p>29 KYB verifications passed vs. a 7-day average of 18. Most of the lift is from BC-registered entities clearing document checks on the first pass.</p>
+    </div>
+
+    <div class="d1-brief__state d1-brief__state--loading" aria-hidden="true">
+      <div class="d1-brief__sk-lines">
+        <span class="d1-brief__bone d1-brief__bone--headline d1-brief__bone--w90"></span>
+        <span class="d1-brief__bone d1-brief__bone--headline d1-brief__bone--w60"></span>
+      </div>
+    </div>
+
+    <div class="d1-brief__state d1-brief__state--empty">
+      <h2>Today’s insight couldn’t be loaded.</h2>
+    </div>
+
+    <div class="d1-brief__state d1-brief__state--error">
+      <h2>Something went wrong. Try again later.</h2>
+    </div>
+
+    <button type="button" class="d1-brief__go" data-d1-demo data-agent="tx" data-prompt="Investigate why successes increased">
+      <svg class="d3-fa-line" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" d="M6.5 5 7.9 8.1 11 9.5 7.9 10.9 6.5 14 5.1 10.9 2 9.5 5.1 8.1ZM12 1.5l.6 1.9 1.9.6-1.9.6-.6 1.9-.6-1.9-1.9-.6 1.9-.6Z"/></svg>Investigate why successes increased
+    </button>
+
+    <span class="d1-brief__bone d1-brief__bone--go" aria-hidden="true"></span>
+
+    <p class="d1-visually-hidden" role="status" data-d1-card-live></p>
+  </article>
+</template>
+
+<template data-pg-template="summary">
+  <article class="d1-brief__card d1-brief__card--summary" data-d1-card="summary" data-d1-card-state="ready">
+    <div class="d1-brief__stack">
+      <h2 class="d1-brief__label"><svg class="d3-fa-line" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" d="M2.5 2.5v11h11M5.75 10.5V8.25M8.5 10.5V5.5M11.25 10.5V7.25"/></svg>Verification Summary</h2>
+
+      <div class="d1-brief__ready">
+        <div class="d1-brief__figure">
+          <p class="d1-brief__num">47</p>
+          <div>
+            <span class="d1-tag d1-tag--positive">↗ 40%</span>
+            <p>verifications processed</p>
+          </div>
+        </div>
+        <hr class="d1-brief__rule">
+        <dl class="d1-brief__rows">
+          <div><dt>Flagged</dt><dd class="is-bad">12</dd></div>
+          <div><dt>Pending Review</dt><dd class="is-review">6</dd></div>
+          <div><dt>Approved</dt><dd class="is-good">29</dd></div>
+        </dl>
+      </div>
+
+      <div class="d1-brief__state d1-brief__state--loading" aria-hidden="true">
+        <div class="d1-brief__sk-figure">
+          <span class="d1-brief__bone d1-brief__bone--num"></span>
+          <div>
+            <span class="d1-brief__bone d1-brief__bone--pill d1-brief__bone--tag"></span>
+            <span class="d1-brief__bone d1-brief__bone--caption"></span>
+          </div>
+        </div>
+        <hr class="d1-brief__rule">
+        <div class="d1-brief__sk-rows">
+          <div><span class="d1-brief__bone d1-brief__bone--label"></span><span class="d1-brief__bone d1-brief__bone--value"></span></div>
+          <div><span class="d1-brief__bone d1-brief__bone--label"></span><span class="d1-brief__bone d1-brief__bone--value"></span></div>
+          <div><span class="d1-brief__bone d1-brief__bone--label"></span><span class="d1-brief__bone d1-brief__bone--value"></span></div>
+        </div>
+      </div>
+
+      <div class="d1-brief__state d1-brief__state--empty">
+        <div class="d1-brief__empty">
+          <p class="d1-brief__empty-title">No verifications in this period</p>
+          <p class="d1-brief__empty-note">Counts appear here once this account runs its first verification.</p>
+        </div>
+      </div>
+
+      <div class="d1-brief__state d1-brief__state--error">
+        <div class="d1-brief__empty">
+          <p class="d1-brief__empty-title">Something went wrong</p>
+          <p class="d1-brief__empty-note">We could not load your verification data. Try again later.</p>
+        </div>
+      </div>
+        </div>
+      </div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="d1-brief__go" data-d1-demo data-agent="tx" data-prompt="Investigate verification pattern">
+      <svg class="d3-fa-line" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" d="M6.5 5 7.9 8.1 11 9.5 7.9 10.9 6.5 14 5.1 10.9 2 9.5 5.1 8.1ZM12 1.5l.6 1.9 1.9.6-1.9.6-.6 1.9-.6-1.9-1.9-.6 1.9-.6Z"/></svg>Investigate verification pattern
+    </button>
+
+    <span class="d1-brief__bone d1-brief__bone--go" aria-hidden="true"></span>
+
+    <p class="d1-visually-hidden" role="status" data-d1-card-live></p>
+  </article>
+</template>
+
+<template data-pg-template="activity">
+  <article class="d1-brief__card d1-brief__card--activity" data-d1-card="activity" data-d1-card-state="ready">
+    <div class="d1-brief__stack">
+      <h2 class="d1-brief__label"><svg class="d3-fa-line" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.25"/><path stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" d="M8 4.5V8l2.25 1.5"/></svg>Recent Transactions</h2>
+
+      <div class="d1-brief__ready">
+        <div class="tds-data-table-container d1-brief__tx">
+          <table class="tds-data-table tds-data-table--compact d1-brief__tx-table">
+            <caption class="d1-visually-hidden">Recent transactions</caption>
+            <tbody>
+              <tr class="d1-brief__tx-row"><td class="tds-data-table__text-cell tds-data-table__row-header">Northwind Traders Ltd</td><td data-align="right"><span class="tds-tag tds-tag--sm tds-tag--positive">Verified</span></td></tr>
+              <tr class="d1-brief__tx-row"><td class="tds-data-table__text-cell tds-data-table__row-header">Apex Nordic Logistics AB</td><td data-align="right"><span class="tds-tag tds-tag--sm tds-tag--positive">Verified</span></td></tr>
+              <tr class="d1-brief__tx-row"><td class="tds-data-table__text-cell tds-data-table__row-header">Kestrel Freight GmbH</td><td data-align="right"><span class="tds-tag tds-tag--sm tds-tag--intermediate">In Progress</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="d1-brief__state d1-brief__state--loading" aria-hidden="true">
+        <div class="d1-brief__sk-tx">
+          <div><span class="d1-brief__bone d1-brief__bone--name"></span><span class="d1-brief__bone d1-brief__bone--pill d1-brief__bone--tag"></span></div>
+          <div><span class="d1-brief__bone d1-brief__bone--name"></span><span class="d1-brief__bone d1-brief__bone--pill d1-brief__bone--tag"></span></div>
+          <div><span class="d1-brief__bone d1-brief__bone--name"></span><span class="d1-brief__bone d1-brief__bone--pill d1-brief__bone--tag"></span></div>
+        </div>
+      </div>
+
+      <div class="d1-brief__state d1-brief__state--empty">
+        <div class="d1-brief__empty">
+          <p class="d1-brief__empty-title">No transactions yet</p>
+          <p class="d1-brief__empty-note">The five most recent verifications land here as they run.</p>
+        </div>
+      </div>
+
+      <div class="d1-brief__state d1-brief__state--error">
+        <div class="d1-brief__empty">
+          <p class="d1-brief__empty-title">Something went wrong</p>
+          <p class="d1-brief__empty-note">We could not load your recent transactions. Try again later.</p>
+        </div>
+      </div>
+        </div>
+      </div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="d1-brief__go" data-d1-demo data-agent="tx" data-prompt="View all recent transactions">
+View all transactions<svg class="d3-fa-line" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" d="M2.5 8h11M9.5 4l4 4-4 4"/></svg>
+    </button>
+
+    <span class="d1-brief__bone d1-brief__bone--go" aria-hidden="true"></span>
+
+    <p class="d1-visually-hidden" role="status" data-d1-card-live></p>
+  </article>
+</template>
+
+<script src="card-states.js"></script>
+</body>
+</html>

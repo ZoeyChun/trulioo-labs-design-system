@@ -1,0 +1,909 @@
+/* TruAI docs — app chrome.
+   One screen, one subject: the page itself never scrolls; the sidebar and the
+   stage scroll independently. Everything here is namespaced `dx-`. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;                 /* the shell owns scrolling */
+}
+
+body {
+  background: var(--surface-neutral-02, #f4f6f4);
+  color: var(--text-default, #172d2d);
+  font-family: var(--font-family-base, "Inter", system-ui, sans-serif);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dx-app {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-rows: 52px minmax(0, 1fr);
+  grid-template-areas: "bar bar" "nav stage";
+  height: 100dvh;
+}
+
+/* ------------------------------------------------------------- top bar --- */
+
+.dx-bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border-subtle, #dde2de);
+  background: var(--surface-neutral-01, #fff);
+}
+
+.dx-bar__mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--interactive-default, #004c45);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dx-bar__title { font-size: 14px; font-weight: 600; }
+.dx-bar__sub { color: var(--text-description, #617269); font-size: 12px; }
+
+.dx-bar__links { display: flex; gap: 6px; margin-left: auto; }
+
+
+/* ------------------------------------------------------------- sidebar --- */
+
+.dx-nav {
+  grid-area: nav;
+  overflow-y: auto;
+  padding: 12px 8px 24px;
+  border-right: 1px solid var(--border-subtle, #dde2de);
+  background: var(--surface-neutral-01, #fff);
+}
+
+.dx-nav__group {
+  margin: 14px 0 4px;
+  padding: 0 10px;
+  color: var(--text-caption, #617269);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.dx-nav__group:first-child { margin-top: 2px; }
+
+.dx-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-description, #617269);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dx-nav__item:hover { background: var(--surface-neutral-02, #f4f6f4); color: var(--text-default, #172d2d); }
+
+.dx-nav__item.is-on {
+  background: var(--interactive-subtle, #e3f1ee);
+  color: var(--interactive-default, #004c45);
+  font-weight: 600;
+}
+
+.dx-nav__n {
+  margin-left: auto;
+  color: var(--text-placeholder, #8a9a90);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------- stage --- */
+
+.dx-stage {
+  grid-area: stage;
+  min-width: 0;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) { .dx-stage { scroll-behavior: auto; } }
+
+.dx-head { padding: 18px 24px 10px; }
+
+.dx-head__eyebrow {
+  margin: 0 0 1px;
+  color: var(--text-caption, #617269);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.dx-head__title { margin: 0; font-size: 19px; font-weight: 600; line-height: 26px; }
+
+.dx-head__line {
+  margin: 2px 0 0;
+  max-width: 76ch;
+  color: var(--text-description, #617269);
+  font-size: 13px;
+}
+
+.dx-head__files { display: flex; flex-wrap: wrap; gap: 5px; margin-left: auto; max-width: 42%; justify-content: flex-end; }
+
+.dx-file {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--surface-neutral-01, #fff);
+  border: 1px solid var(--border-subtle, #dde2de);
+  color: var(--text-description, #617269);
+  font-family: var(--font-family-mono, ui-monospace, "SF Mono", Menlo, monospace);
+  font-size: 10.5px;
+}
+
+/* ------------------------------------------------------------ branch --- */
+
+/* Sticky so the switch stays reachable while the flow is scrolled. */
+.dx-branchbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 24px 4px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-neutral-01, #fff) 94%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.dx-branchbar__label {
+  color: var(--text-caption, #617269);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.dx-branchbar__hint {
+  margin-left: auto;
+  color: var(--text-placeholder, #8a9a90);
+  font-size: 11.5px;
+}
+
+.dx-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.dx-chip {
+  padding: 4px 11px;
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: 999px;
+  background: var(--surface-neutral-01, #fff);
+  color: var(--text-description, #617269);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dx-chip:hover { border-color: var(--interactive-default, #004c45); }
+
+.dx-chip.is-on {
+  border-color: var(--interactive-default, #004c45);
+  background: var(--interactive-subtle, #e3f1ee);
+  color: var(--interactive-default, #004c45);
+  font-weight: 600;
+}
+
+.dx-chip:focus-visible { outline: 2px solid var(--border-focus, #004c45); outline-offset: 2px; }
+
+/* ---------------------------------------------------------- the flow --- */
+
+.dx-flow {
+  margin: 12px 0 0;
+  padding: 0 24px;
+  list-style: none;
+}
+
+.dx-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 0 16px;
+  padding-bottom: 28px;
+}
+
+/* the line that makes the sequence read as one flow */
+.dx-step:not(.dx-step--last)::before {
+  content: "";
+  position: absolute;
+  top: 30px;
+  bottom: 0;
+  left: 13px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--border-subtle, #dde2de);
+}
+
+.dx-step__num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--interactive-default, #004c45);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dx-step__body { min-width: 0; padding-top: 2px; }
+
+.dx-step__head { display: flex; align-items: baseline; gap: 8px; }
+
+.dx-step__title { margin: 0; font-size: 15.5px; font-weight: 600; line-height: 24px; }
+
+.dx-step__trigger {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 2px 0 10px;
+  color: var(--text-default, #172d2d);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+
+.dx-step__actor {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--interactive-default, #004c45);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.dx-step__actor--sys { background: var(--surface-neutral-02, #f4f6f4); color: var(--text-description, #617269); }
+
+/* ---- the specimen ---- */
+
+.dx-view {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: 12px;
+  background:
+    repeating-conic-gradient(var(--surface-neutral-02, #f4f6f4) 0% 25%, transparent 0% 50%) 0 0 / 16px 16px,
+    var(--surface-neutral-01, #fff);
+}
+
+.dx-view [hidden] { display: none !important; }
+
+/* ---- specimen containers, used by the views ---- */
+
+/* The panel column, so chat specimens sit in a real width. */
+.dx-panelbox {
+  width: 100%;
+  max-width: 438px;
+  padding: 16px;
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: 12px;
+  background: var(--surface-neutral-01, #fff);
+}
+
+.dx-panelbox--wide { max-width: 600px; }
+
+/* The workspace sheet on the right of the portal. */
+.dx-sheet {
+  width: 100%;
+  max-width: 560px;
+  padding: 20px;
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: 12px;
+  background: var(--surface-neutral-01, #fff);
+  box-shadow: var(--elevation-sm);
+}
+
+.dx-sheet .tds-dropdown-panel { position: static; }
+
+/* The landing, as the KYB workspace lays it out on its resume surface
+   (css/d3-kyb-canvas.css, d3-workspace.css) — mirrored here because the real
+   rules hang off a .d3-workspace that is display:none until the page is live. */
+.dx-landing { display: flex; flex-direction: column; align-items: stretch; gap: 24px; width: 100%; max-width: 600px; margin: 0 auto; }
+.dx-landing .d3-workspace__hero { display: flex; flex-direction: column; align-items: center; gap: 24px; width: 100%; text-align: center; }
+.dx-landing .d3-workspace__title { margin: 0; font-family: var(--font-family-display, "Tobias", Georgia, serif); font-size: 32px; font-weight: 400; line-height: 40px; letter-spacing: 0; color: var(--text-default); text-align: center; }
+.dx-landing .d3-workspace__lede { margin: -8px 0 0; max-width: 46ch; font-size: 15px; line-height: 22px; color: var(--text-caption, #617269); }
+.dx-landing .vb-lookup { width: 100%; max-width: 560px; }
+.dx-landing .vb-search-country .vb-search-country__value,
+.dx-landing .vb-search-country .tds-select__value { display: none; }
+.dx-landing .vb-search-country .tds-select__trigger { min-width: 0; width: auto; padding-inline: 12px; gap: 6px; }
+.dx-noanim { animation: none; }
+.dx-sheet--menu { min-height: 400px; }
+.dx-sheet:has(> .dx-landing .vb-lookup--filled) { padding: 0; border: 0; box-shadow: none; background: transparent; }
+
+/* The workspace Overview's Suggested Actions (css/d3-kyb-findings.css). */
+.dx-sheet .d3h-suggested { display: flex; flex-direction: column; gap: var(--spacing-8, 8px); min-width: 0; }
+.dx-sheet .d3h-suggested__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-8, 8px); }
+.dx-sheet .d3h-section-label { margin: 0; color: var(--text-caption, #617269); font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; line-height: 16px; }
+
+/* Turns stack with the real thread's 24px rhythm (components/ai-panel/ai-panel.css). */
+.dx-panelbox .d1-thread { display: flex; flex-direction: column; gap: var(--spacing-24, 24px); width: 100%; }
+
+.dx-caption {
+  width: 100%;
+  margin: 0;
+  color: var(--text-placeholder, #8a9a90);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+/* Marks the one control a step is about. */
+.dx-point { outline: 2px solid var(--interactive-default, #004c45); outline-offset: 3px; border-radius: 8px; }
+
+/* ---- what changes ---- */
+
+.dx-changes {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--surface-neutral-01, #fff);
+  border: 1px solid var(--border-subtle, #dde2de);
+}
+
+.dx-changes__k {
+  margin: 0 0 4px;
+  color: var(--text-caption, #617269);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.dx-changes ul { margin: 0; padding-left: 18px; }
+
+.dx-changes li {
+  margin: 2px 0;
+  color: var(--text-default, #172d2d);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.dx-changes li::marker { color: var(--interactive-default, #004c45); }
+
+/* ---- a step that does not happen on this branch ---- */
+
+.dx-step--skip .dx-step__num {
+  background: var(--surface-neutral-02, #f4f6f4);
+  border: 1px dashed var(--border-strong, #c4cdc8);
+  color: var(--text-placeholder, #8a9a90);
+}
+
+.dx-step--skip .dx-step__title { color: var(--text-placeholder, #8a9a90); text-decoration: line-through; }
+.dx-step--skip .dx-step__trigger { opacity: .55; }
+
+.dx-step__none {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed var(--border-subtle, #dde2de);
+  border-radius: 10px;
+  color: var(--text-placeholder, #8a9a90);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ---- notes ---- */
+
+.dx-note {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-left: 3px solid var(--interactive-default, #004c45);
+  border-radius: 0 8px 8px 0;
+  background: var(--interactive-subtle, #e3f1ee);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.dx-note--warn { border-left-color: #c2850c; background: #fdf4e3; }
+
+.dx-note__k {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  line-height: 18px;
+}
+
+.dx-demo {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fdf4e3;
+  color: #8a5d05;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+/* ---- the table at the end ---- */
+
+.dx-end { padding: 4px 24px 40px; }
+
+.dx-end__title {
+  margin: 0 0 10px;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.dx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  background: var(--surface-neutral-01, #fff);
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.dx-table th, .dx-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border-subtle, #dde2de);
+  text-align: left;
+  vertical-align: top;
+}
+
+.dx-table th {
+  color: var(--text-caption, #617269);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: var(--surface-neutral-02, #f4f6f4);
+}
+
+.dx-table tr:last-child td { border-bottom: 0; }
+
+@media (max-width: 900px) {
+  .dx-app { grid-template-columns: 1fr; grid-template-areas: "bar" "stage"; }
+  .dx-nav { display: none; }
+}
+
+/* ---- the portal home hero, as scenery for the homepage step ---- */
+
+.dx-hero {
+  position: relative;
+  width: 100%;
+  min-height: 420px;
+  border-radius: 12px;
+  background: var(--surface-inverse, #172d2d);
+  overflow: hidden;
+}
+
+/* Home 4: a dot globe behind a blurred plate, so no dots run under the text. */
+.dx-hero__globe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.dx-hero__veil {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(760px, 62%);
+  height: 300px;
+  transform: translate(-50%, -50%);
+  background: var(--surface-inverse, #172d2d);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 80%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 80%, transparent 100%);
+  pointer-events: none;
+}
+
+.dx-hero__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+  min-height: 420px;
+  padding: 48px 24px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.dx-hero__hello {
+  margin: 0;
+  color: var(--text-inverse, #f4f6f4);
+  font-family: var(--font-family-display, "Tobias", Georgia, serif);
+  font-size: var(--font-size-display-md, 42px);
+  font-weight: 400;
+  line-height: 3.125rem;
+}
+
+/* The home stage lays the composer out as a grid: entry on top, context tag
+   and actions sharing the row below. Same rules the portal uses. */
+.dx-hero .d1-composer { width: 100%; }
+
+.dx-hero .d1-prompt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: var(--spacing-8, 8px);
+  row-gap: var(--spacing-16, 16px);
+  width: min(520px, 100%);
+  min-height: 128px;
+  margin: 0 auto;
+  padding: var(--spacing-16, 16px);
+  border: 4px solid rgba(0, 0, 0, .04);
+  box-shadow: none;
+}
+
+.dx-hero .d1-prompt__field { display: contents; }
+
+.dx-hero .d1-prompt__entry { grid-column: 1 / -1; grid-row: 1; align-self: start; }
+
+.dx-hero .d1-prompt__input {
+  display: block;
+  width: 100%;
+  height: 22px;
+  border: 0;
+  background: transparent;
+  color: var(--text-default, #172d2d);
+  font: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  resize: none;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.dx-hero .d1-prompt__input:focus { outline: none; }
+
+/* Plain text with a green dot on the home stage, not a chip. */
+.dx-hero .tds-tag.d1-prompt__ctx {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+  align-self: center;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none;
+  color: var(--text-secondary, #526660);
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dx-hero .d1-prompt__ctx-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--interactive-default, #004c45);
+}
+
+.dx-hero .d1-prompt__bar { grid-column: 2; grid-row: 2; width: auto; }
+.dx-hero .d1-prompt__send-wrap { display: flex; align-items: center; gap: 4px; }
+
+.dx-hero__note {
+  margin: 12px 0 0;
+  color: rgba(244, 246, 244, .5);
+  font-size: 12px;
+}
+
+/* Sub-steps (2a, 2b …) need a pill rather than a circle. */
+.dx-step__num--wide { width: auto; min-width: 28px; padding: 0 7px; border-radius: 14px; }
+
+/* A dialog specimen shows the panel in place, not as a fixed overlay. */
+.dx-dialog { width: 100%; max-width: 460px; }
+.dx-dialog .tds-dialog__panel { max-height: none; box-shadow: var(--elevation-lg); }
+
+/* A step with no reference screenshot: described, not drawn. */
+.dx-step--text .dx-changes { margin-top: 0; }
+
+/* ---------------------------------------------------------------- cards ---
+   Reference notes rather than a flow: each stands on its own, so there is no
+   number and no connector running between them. */
+.dx-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-24, 24px);
+  max-width: 880px;
+  margin: 0 auto;
+  padding: var(--spacing-8, 8px) 0 var(--spacing-40, 40px);
+}
+
+.dx-card {
+  padding: var(--spacing-24, 24px);
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--surface-default, #fff);
+}
+
+.dx-card__title {
+  margin: 0;
+  font-size: var(--font-size-lg, 18px);
+  font-weight: var(--font-weight-semibold, 600);
+  line-height: 24px;
+  color: var(--text-default);
+}
+
+.dx-card__line {
+  margin: var(--spacing-4, 4px) 0 0;
+  font-size: var(--font-size-sm, 14px);
+  line-height: 20px;
+  color: var(--text-description, #4a5a51);
+}
+
+.dx-card .dx-view { margin-top: var(--spacing-16, 16px); }
+.dx-card--text .dx-changes { margin-top: var(--spacing-16, 16px); }
+
+/* The dot on the rail's Chats button while a chat runs in the background.
+   Copied from css/d3-shell.css (".d1-shell[data-d3-chat-ongoing=true]"), which
+   this page cannot link wholesale: its .d1-shell rules would restyle every
+   panel specimen. */
+.dx-view .d1-nav-btn[data-d3-nav="messages"] { position: relative; }
+.dx-view .d1-shell[data-d3-chat-ongoing="true"] .d1-nav-btn[data-d3-nav="messages"]::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--icon-positive, #2f9e63);
+  box-shadow: 0 0 0 2px var(--surface-default, #fff);
+}
+/* The hover labels belong to css/d3-shell.css, which this page does not load. */
+.dx-view .d1-nav-tip { display: none; }
+
+/* The Chats dock, shown beside the portal's own rail. */
+.dx-sheet:has(> .dx-dock) { width: max-content; max-width: 100%; padding: 0; overflow: hidden; border-radius: 16px; }
+.dx-dock { display: flex; align-items: stretch; width: max-content; max-width: 100%; min-height: 360px; }
+/* The rail's own look, from css/shell.css (".d1-rail", ".d1-rail__header",
+   ".d1-logo", ".d1-rail__nav", ".d1-nav-btn"), which this page cannot link
+   wholesale: it styles html, body and .d1-shell. Only the sizing and the
+   logo plate are copied; d3-rail.css supplies the rest. */
+.dx-dock__rail {
+  position: static;
+  z-index: auto;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 72px;
+  width: 72px;
+  height: auto;
+  background: var(--surface-neutral-01, #fff);
+  border-right: 1px solid var(--border-subtle, #dde2de);
+}
+.dx-view .d1-rail__header {
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: var(--spacing-16, 16px) var(--padding-lg, 16px) var(--padding-lg, 16px);
+}
+.dx-view .d1-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg, 12px);
+  /* Home layout 4 draws the mark without the green tile: the dark symbol as a
+     plain background (css/d3-home-refresh.css). */
+  background: url("../assets/logo-mark-dark.svg") center / 30px 24.6px no-repeat;
+  overflow: visible;
+}
+.dx-view .d1-logo img { display: block; flex-shrink: 0; visibility: hidden; }
+.dx-view .d1-rail__nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 auto;
+  gap: var(--gap-lg, 16px);
+  min-height: 0;
+  padding: var(--padding-xl, 24px) var(--padding-lg, 16px);
+}
+.dx-view .d1-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--icon-faint, #617269);
+  cursor: pointer;
+}
+.dx-view .d3-rail__rule { width: 24px; margin: 0; border: 0; border-top: 1px solid var(--border-subtle, #dde2de); }
+.dx-dock.d1-shell[data-d3-chatdock] .d3-chatdock {
+  position: static;
+  display: flex;
+  transform: none;
+  inset: auto;
+  /* The real dock is a narrow 200px panel beside the 72px rail (css/d3-rail.css). */
+  width: 200px;
+  flex: 0 0 200px;
+  min-width: 0;
+  height: auto;
+  border: 0;
+  box-shadow: none;
+}
+
+/* The ask bar sits on the page background, not inside a panel. */
+.dx-askbar-stage {
+  position: relative;
+  min-height: 104px;
+  padding: var(--spacing-24, 24px) var(--spacing-16, 16px);
+}
+/* The bar positions itself from the bottom of its shell; here the stage is
+   the shell, so it only needs a floor to sit on. */
+.dx-askbar-stage .d3-askbar { bottom: 24px; width: calc(100% - 32px); max-width: 560px; }
+
+/* The state picker: one live orb, and the states to put it in. */
+.dx-orbplay {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-16, 16px);
+  padding: var(--spacing-32, 32px) var(--spacing-16, 16px) var(--spacing-24, 24px);
+}
+
+.dx-orbplay__stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+}
+
+.dx-orbplay__stage .truai-bubble__pill,
+.dx-orbplay__stage .truai-bubble__measure { display: none; }
+
+.dx-orbplay__ident { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 40px; }
+.dx-orbplay__title { margin: 0; color: var(--text-default); font-size: var(--font-size-md, 16px); font-weight: var(--font-weight-medium, 500); line-height: 22px; }
+.dx-orbplay__status { margin: 0; display: flex; align-items: center; gap: 4px; color: var(--text-description, #4a5a51); font-size: var(--font-size-sm, 14px); line-height: 18px; }
+.dx-orbplay__status-icon { display: inline-flex; color: var(--icon-faint, #617269); }
+
+.dx-orbplay__states {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-8, 8px);
+}
+
+.dx-orbplay__btn {
+  padding: 7px var(--spacing-16, 16px);
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: 999px;
+  background: var(--surface-default, #fff);
+  color: var(--text-description, #4a5a51);
+  font-family: inherit;
+  font-size: var(--font-size-sm, 14px);
+  line-height: 20px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.dx-orbplay__btn:hover { border-color: var(--border-default, #b9c3bc); color: var(--text-default); }
+
+.dx-orbplay__btn.is-on {
+  border-color: transparent;
+  background: var(--surface-brand, #16423a);
+  color: #fff;
+  font-weight: var(--font-weight-medium, 500);
+}
+
+.dx-orbplay__hint {
+  margin: 0;
+  color: var(--text-caption, #617269);
+  font-size: var(--font-size-xs, 12px);
+  line-height: 16px;
+}
+
+/* The orb's states, side by side and running. */
+.dx-orbs {
+  /* .dx-view is a flex row, so the grid has to claim the width itself. */
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--spacing-16, 16px);
+  padding: var(--spacing-24, 24px);
+}
+.dx-orb-cell { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-8, 8px); }
+.dx-orb-cell__host { position: relative; width: 96px; }
+/* mountPanel draws the whole panel presentation — orb plus a "TruAI" caption
+   and a status line. Only the orb is the subject here; the state is named by
+   the cell's own label underneath. */
+.dx-orb-cell__host .truai-panel__text { display: none; }
+.dx-orb-cell__name {
+  margin: 0;
+  font-size: var(--font-size-sm, 14px);
+  font-weight: var(--font-weight-medium, 500);
+  color: var(--text-description, #4a5a51);
+}
+
+/* The Chats rows' base look, from css/shell.css (".d1-chat-row"), which this
+   page cannot link wholesale: it styles html, body and .d1-shell. */
+.dx-view .d1-chat-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8, 8px);
+  width: 100%;
+  height: 29px;
+  margin: 0;
+  padding: 7px var(--spacing-12, 12px);
+  border: 0;
+  border-radius: var(--radius-lg, 12px);
+  background: transparent;
+  color: var(--text-default);
+  font-family: inherit;
+  font-size: var(--font-size-xs, 12px);
+  font-weight: var(--font-weight-regular, 400);
+  line-height: normal;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Expanded: a real desktop frame, scaled to the column by docs.js. */
+.dx-desktop-wrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: 12px;
+  background: var(--surface-neutral-01, #fff);
+}
+.dx-desktop {
+  display: flex;
+  align-items: stretch;
+  width: 1440px;
+  height: 820px;
+  transform-origin: 0 0;
+  background: var(--surface-neutral-01, #fff);
+  text-align: left;
+}
+.dx-desktop .d3-chat-pane { height: calc(100% - 16px); }
+.dx-desktop .d3-chat-pane__thread { flex: 1 1 auto; overflow: hidden; }
+.dx-desktop .dx-dock__rail { height: auto; }

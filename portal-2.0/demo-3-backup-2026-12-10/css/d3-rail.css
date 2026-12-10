@@ -1,0 +1,408 @@
+/* Demo 3 — redesigned SideNav (Figma 1274:15593)
+   Icons: home, building, clock, flask, laptop-code, message, gear. */
+
+.d1-rail {
+  overflow: visible;
+}
+
+.d1-rail__nav {
+  justify-content: space-between;
+  gap: 0;
+  overflow: visible;
+}
+
+.d1-rail__nav-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-16);
+}
+
+.d1-rail__nav-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: auto;
+}
+
+.d1-rail__tools {
+  padding-top: var(--padding-md);
+  padding-bottom: var(--padding-md);
+}
+
+/* Pill buttons + line/fill swap must win over shell.css on every view. */
+.d1-rail .d1-nav-btn,
+.d1-rail .d1-tool-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  color: var(--icon-faint);
+  background: transparent;
+}
+
+/* Stack line/fill on the same center so FA/SVG glyphs don’t optically drift. */
+.d1-rail .d1-nav-btn .d1-nav-btn__icon--line,
+.d1-rail .d1-nav-btn .d1-nav-btn__icon--fill {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+
+.d1-rail .d1-nav-btn--lg .d1-nav-btn__icon--line,
+.d1-rail .d1-nav-btn--lg .d1-nav-btn__icon--fill {
+  width: 20px;
+  height: 20px;
+}
+
+.d1-rail .d1-nav-btn svg.d1-nav-btn__icon--line,
+.d1-rail .d1-nav-btn svg.d1-nav-btn__icon--fill {
+  display: block;
+  overflow: visible;
+}
+
+/* FA building (KYB) — keep glyph optically centered in the 16px slot. */
+.d1-rail .d1-nav-btn .fa-building.d1-nav-btn__icon--line,
+.d1-rail .d1-nav-btn .fa-building.d1-nav-btn__icon--fill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1;
+  text-align: center;
+}
+
+/* Labs flask — its 16px artboard is edge to edge, so it reads larger than the
+   24px-grid icons at the same size. */
+.d1-rail .d1-nav-btn[data-d3-nav="labs"] .d1-nav-btn__icon--line,
+.d1-rail .d1-nav-btn[data-d3-nav="labs"] .d1-nav-btn__icon--fill {
+  width: 13px;
+  height: 13px;
+}
+
+/* Hover / focus name labels beside the rail. */
+.d1-rail .d1-nav-tip {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  z-index: 40;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface-inverse, #161616);
+  color: var(--text-inverse, #fff);
+  font-family: var(--font-family, Inter, system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(4px, -50%);
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+
+.d1-rail .d1-nav-btn:hover .d1-nav-tip,
+.d1-rail .d1-nav-btn:focus-visible .d1-nav-tip,
+.d1-rail .d1-tool-btn:hover .d1-nav-tip,
+.d1-rail .d1-tool-btn:focus-visible .d1-nav-tip {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.d1-rail .d1-nav-btn--placeholder:hover .d1-nav-tip,
+.d1-rail .d1-nav-btn--placeholder:focus-visible .d1-nav-tip {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d1-rail .d1-nav-tip {
+    transition: none;
+  }
+}
+
+.d1-rail .d1-nav-btn:hover,
+.d1-rail .d1-tool-btn:hover,
+.d1-rail .d1-nav-btn:focus-visible,
+.d1-rail .d1-tool-btn:focus-visible {
+  color: var(--icon-default);
+  background: color-mix(in srgb, var(--surface-neutral-01) 70%, transparent);
+}
+
+.d1-rail .d1-nav-btn.is-active,
+.d1-rail .d1-nav-btn[aria-current="page"] {
+  color: var(--text-inverse);
+  background: var(--surface-inverse);
+}
+
+.d1-rail .d1-nav-btn.is-active:hover,
+.d1-rail .d1-nav-btn[aria-current="page"]:hover {
+  color: var(--text-inverse);
+  background: var(--surface-inverse);
+}
+
+/* Inactive = line; active = fill. !important beats shell `.d1-nav-btn svg`. */
+.d1-rail .d1-nav-btn .d1-nav-btn__icon--fill {
+  display: none !important;
+}
+
+.d1-rail .d1-nav-btn.is-active .d1-nav-btn__icon--line,
+.d1-rail .d1-nav-btn[aria-current="page"] .d1-nav-btn__icon--line {
+  display: none !important;
+}
+
+.d1-rail .d1-nav-btn.is-active .d1-nav-btn__icon--fill,
+.d1-rail .d1-nav-btn[aria-current="page"] .d1-nav-btn__icon--fill {
+  display: block !important;
+}
+
+.d1-rail .d1-nav-btn.is-active i.d1-nav-btn__icon--fill,
+.d1-rail .d1-nav-btn[aria-current="page"] i.d1-nav-btn__icon--fill,
+.d1-rail .d1-nav-btn:not(.is-active):not([aria-current="page"]) i.d1-nav-btn__icon--line {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Placeholder nav items stay in the rail but never navigate. */
+.d1-rail .d1-nav-btn--placeholder {
+  cursor: default;
+}
+
+.d1-rail .d1-nav-btn--placeholder:hover,
+.d1-rail .d1-nav-btn--placeholder:focus-visible {
+  color: var(--icon-default);
+  background: color-mix(in srgb, var(--surface-neutral-01) 70%, transparent);
+}
+
+.d1-nav-btn svg,
+.d1-tool-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.d1-nav-btn--lg svg,
+.d1-tool-btn--lg svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Chat flyout opens beside the message icon at the top of the nav */
+.d1-fly--chats .d1-fly__panel {
+  top: 0;
+  bottom: auto;
+  left: calc(100% + 12px);
+}
+
+/* Divider between Chats and the page destinations */
+.d1-rail .d3-rail__rule {
+  width: 24px;
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border-neutral-02, rgba(0, 0, 0, 0.12));
+}
+
+/* Keep any open fly panel above siblings inside the rail. */
+.d1-fly:hover,
+.d1-fly:focus-within {
+  z-index: 30;
+}
+
+/* ------------------------------------------------------------------
+   Chats tooltip — the flyout already says "Chats", so the label must not
+   sit on top of it.
+   ------------------------------------------------------------------ */
+.d1-rail .d1-fly:hover .d1-nav-tip,
+.d1-rail .d1-fly:focus-within .d1-nav-tip {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Chats: one click opens the full list (second layer). No hover menu; hover shows the tooltip. */
+.d1-fly--chats .d1-fly__panel { display: none; }
+.d1-rail .d1-fly--chats .d1-nav-tip {
+  opacity: 0;
+  visibility: hidden;
+}
+.d1-rail .d1-fly--chats .d1-nav-btn[aria-expanded="false"]:hover .d1-nav-tip {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ------------------------------------------------------------------
+   Chats dock — a narrow panel beside the rail. Opened and closed by the Chats icon only.
+   ------------------------------------------------------------------ */
+.d3-chatdock {
+  display: none;
+  flex: 0 0 200px;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+  width: 200px;
+  min-height: 0;
+  padding: var(--spacing-16, 16px) var(--spacing-8, 8px);
+  border-radius: var(--radius-xl, 16px);
+  background: var(--surface-neutral-01, #fff);
+  overflow: hidden;
+}
+.d1-shell[data-d3-chatdock="open"] .d3-chatdock { display: flex; }
+
+.d3-chatdock__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  padding: 0 var(--spacing-4, 4px) 0 var(--spacing-8, 8px);
+}
+.d3-chatdock__hide { margin: 0; }
+.d3-chatdock__title {
+  margin: 0;
+  padding: 0;
+  color: var(--text-caption, #617269);
+  font-size: var(--font-size-xs, 12px);
+  font-weight: var(--font-weight-medium, 500);
+  line-height: var(--line-height-xs, 16px);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.d3-chatdock__list,
+.d3-chatdock__home {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+}
+.d3-chatdock__list { flex: 1 1 auto; overflow-y: auto; }
+.d3-chatdock__home:empty { display: none; }
+
+/* Rows: xs type, one line, the title fades out at the edge instead of an ellipsis. */
+.d3-chatdock .d1-chat-row {
+  position: relative;
+  height: 28px;
+  padding: 6px var(--spacing-8, 8px);
+  font-size: var(--font-size-xs, 12px);
+  line-height: var(--line-height-xs, 16px);
+  font-weight: var(--font-weight-regular, 400);
+  justify-content: flex-start;
+}
+.d3-chatdock .d3-chat-row__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.d3-chatdock .d1-chat-row--current { background: var(--surface-neutral-02, #f4f6f4); font-weight: var(--font-weight-medium, 500); }
+.d3-chatdock .d1-chat-row--live::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--icon-positive, #2f9e63);
+}
+.d3-chatdock .d1-chat-row--live::after { content: none; }
+.d1-l2__empty { margin: 0; padding: 0 var(--spacing-8, 8px); color: var(--text-caption, #617269); font-size: var(--font-size-xs, 12px); line-height: 16px; }
+
+/* Full title on hover, only for titles that are cut off. */
+.d3-chat-tip {
+  position: fixed;
+  z-index: 60;
+  max-width: 320px;
+  padding: 6px 10px;
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-neutral-01, #fff);
+  color: var(--text-default, #172d2d);
+  box-shadow: 0 4px 16px rgba(23, 45, 45, 0.16);
+  font-size: var(--font-size-xs, 12px);
+  line-height: 16px;
+  pointer-events: none;
+}
+.d3-chat-tip[hidden] { display: none; }
+
+/* The Chats icon reads as pressed while the dock is open. */
+.d1-nav-btn[data-d3-nav="messages"][aria-expanded="true"] {
+  background: var(--surface-neutral-02, #f4f6f4);
+  color: var(--icon-default, #172d2d);
+}
+
+/* Narrow windows: the dock floats over the content instead of pushing it, so the AI panel
+   and the page keep their width. It still stays open until it is hidden. */
+@media (max-width: 1399px) {
+  .d1-shell[data-d3-chatdock="open"] .d3-chatdock {
+    position: fixed;
+    z-index: 40;
+    top: var(--spacing-8, 8px);
+    bottom: var(--spacing-8, 8px);
+    left: calc(72px + var(--spacing-8, 8px));
+    flex: none;
+    box-shadow: 0 8px 28px rgba(23, 45, 45, 0.18);
+  }
+}
+
+.d3-chatdock__hide[data-tooltip] { position: relative; }
+.d3-chatdock__hide[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm, 4px);
+  background: var(--surface-inverse, #172d2d);
+  color: var(--text-inverse, #f4f6f4);
+  font-size: var(--font-size-xs, 12px);
+  font-weight: var(--font-weight-regular, 400);
+  line-height: 16px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-2px);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+.d3-chatdock__hide[data-tooltip]:hover::after,
+.d3-chatdock__hide[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 150ms;
+}
+
+/* The rail's tooltips (Home, KYB…) reach past the rail; keep them above the Chats dock. */
+.d1-shell[data-d3-chatdock="open"] .d1-rail { position: relative; z-index: 50; }
+
+/* Every page: the dock gets its own edge, so it never blends into a white page. Docked (wide windows) it
+   is flush with the rail and ends in the same subtle hairline; floating (narrow windows) it is a rounded
+   card with a subtle outline and the shadow. */
+.d3-chatdock {
+  background: var(--surface-neutral-01, #fff);
+}
+@media (min-width: 1400px) {
+  .d3-chatdock {
+    border-radius: 0;
+    border-right: 1px solid var(--border-subtle, #dde2de);
+  }
+}
+@media (max-width: 1399px) {
+  .d1-shell[data-d3-chatdock="open"] .d3-chatdock {
+    border: 1px solid var(--border-subtle, #dde2de);
+  }
+}
+
+
+/* The Chats icon is only highlighted while the pointer is on it or the dock is open; focus left on it
+   after closing the dock (or the flyout hover area around it) must not keep the hover color. */
+.d1-fly--chats:focus-within .d1-nav-btn:not(:hover):not([aria-expanded="true"]),
+.d1-fly--chats:hover .d1-nav-btn:not(:hover):not([aria-expanded="true"]) {
+  background: transparent;
+}

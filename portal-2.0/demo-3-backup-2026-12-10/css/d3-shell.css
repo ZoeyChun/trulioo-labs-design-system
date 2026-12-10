@@ -1,0 +1,202 @@
+/* Demo 3 — AI-chat PageShell
+   Figma: Portal 2.0 1280:20394
+   Rail (72) + neutral-01 canvas [ TruAI 478 | main content ] */
+
+/* Shell + canvas + rail share surface-neutral-01; rail has a subtle right edge.
+   Zero shell inset/gap on every view so the rail stays edge-flush
+   and does not jump when leaving home. */
+.d1-shell {
+  padding: 0;
+  gap: 0;
+  background: var(--surface-neutral-01, #fff);
+}
+
+.d1-rail {
+  /* Above .d3-canvas so flyouts clear home briefing cards
+     (.d1-brief z-index:2 would otherwise paint over the rail). */
+  z-index: 20;
+  background: var(--surface-neutral-01, #fff);
+  border-right: 1px solid var(--border-subtle, #dde2de);
+}
+
+/* Main is never a floating card — flush to the canvas. */
+.d1-main {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.d3-canvas {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface-neutral-01, #fff);
+  transition: background-color var(--d3-dur-panel, 300ms) var(--d3-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+body {
+  background: var(--surface-neutral-01, #fff);
+  /* Shell owns scroll; never let the document bar appear/disappear. */
+  overflow: hidden;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+.d1-shell:not([data-d3-view="home"]) .d3-canvas {
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 0;
+  margin: 0;
+  gap: 0;
+  min-height: 0;
+}
+
+/* TruAI panel: 8px inset on all sides so it doesn’t hug canvas edges. */
+.d1-shell[data-d3-chat="open"] .d3-chat-pane {
+  align-self: stretch;
+  margin: 8px;
+  height: auto;
+  max-height: none;
+}
+
+/* Main is flat on the canvas — not a second white card.
+   No padding/gap transitions: animating inset makes pages look like
+   they shrink/expand on navigation. */
+.d1-shell:not([data-d3-view="home"]) .d1-main {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 40px 24px 24px;
+  gap: 40px;
+  overflow: hidden;
+}
+
+/* Closed report drawer still painted 1px transparent borders → hairline seam. */
+.d1-shell:not([data-d3-view="home"]) .d1-main[data-d1-drawer="closed"] .d1-drawer {
+  display: none;
+  width: 0;
+  min-width: 0;
+  border: 0;
+}
+
+/* KYB map + report: outer main has no inset — content fills the column. */
+.d1-shell[data-d3-chat-mode="kyb"]:not([data-d3-view="home"]) .d1-main:has([data-d3-kyb-surface="map"]),
+.d1-shell[data-d3-chat-mode="kyb"]:not([data-d3-view="home"]) .d1-main:has([data-d3-kyb-surface="report"]),
+.d1-shell[data-d3-chat-mode="kyb"]:not([data-d3-view="home"]) .d1-main:has([data-d3-kyb-surface="resume"]) {
+  padding: 0;
+  gap: 0;
+}
+
+.d1-shell[data-d3-chat-mode="kyb"]:not([data-d3-view="home"]) .d1-main:has([data-d3-kyb-surface="map"]) .d1-slot,
+.d1-shell[data-d3-chat-mode="kyb"]:not([data-d3-view="home"]) .d1-main:has([data-d3-kyb-surface="report"]) .d1-slot,
+.d1-shell[data-d3-chat-mode="kyb"]:not([data-d3-view="home"]) .d1-main:has([data-d3-kyb-surface="resume"]) .d1-slot {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100%;
+  align-self: stretch;
+}
+
+/* Closed drawer still reserves 2px via transparent borders — hide in map/report. */
+.d1-shell[data-d3-chat-mode="kyb"]:not([data-d3-view="home"]) .d1-main:has([data-d3-kyb-surface="map"]) .d1-drawer,
+.d1-shell[data-d3-chat-mode="kyb"]:not([data-d3-view="home"]) .d1-main:has([data-d3-kyb-surface="report"]) .d1-drawer,
+.d1-shell[data-d3-chat-mode="kyb"]:not([data-d3-view="home"]) .d1-main:has([data-d3-kyb-surface="resume"]) .d1-drawer {
+  display: none;
+}
+
+/* Default: slot fills main when drawer is closed. Open/expanded widths
+   come from drawer.js (--d1-slot-w); transactions overrides when entity is open. */
+.d1-shell:not([data-d3-view="home"]) .d1-main[data-d1-drawer="closed"] .d1-slot,
+.d1-shell:not([data-d3-view="home"]) .d1-main:not([data-d1-drawer]) .d1-slot {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+.d1-shell:not([data-d3-view="home"]) .d1-main[data-d1-drawer="open"] .d1-slot,
+.d1-shell:not([data-d3-view="home"]) .d1-main[data-d1-drawer="expanded"] .d1-slot {
+  flex: 0 0 auto !important;
+  width: var(--d1-slot-w) !important;
+  max-width: var(--d1-slot-w) !important;
+  min-width: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d3-canvas {
+    transition: none;
+  }
+}
+
+/* Chats menu — page chats (KYB / Transactions) stored by js/d3-chat-history.js,
+   listed above chat.js's own home chats. */
+.d3-chats__pages:empty {
+  display: none;
+}
+
+.d3-chats__pages:empty::before {
+  content: none;
+}
+
+/* One "Recent" label, one empty state, across both lists. */
+.d3-chats__pages:not(:empty) ~ .d1-chats__recent .d1-fly__label {
+  display: none;
+}
+
+.d3-chats__pages:not(:empty) ~ .d1-chats__recent:empty {
+  /* The (empty) home-chats list would otherwise add a 24px gap under the menu. */
+  display: none;
+}
+
+.d3-chat-row {
+  justify-content: space-between;
+  gap: var(--spacing-16, 16px);
+  height: auto;
+  min-height: 29px;
+}
+
+.d3-chat-row__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.d3-chat-row__tag {
+  flex-shrink: 0;
+  color: var(--text-caption, #617269);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+/* Ongoing chat while the panel is minimized: a small dot on the Chats icon and on the live row. */
+.d1-nav-btn[data-d3-nav="messages"] { position: relative; }
+.d1-shell[data-d3-chat-ongoing="true"] .d1-nav-btn[data-d3-nav="messages"]::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--icon-positive, #2f9e63);
+  box-shadow: 0 0 0 2px var(--surface-default, #fff);
+}
+.d1-chat-row--live { position: relative; font-weight: var(--font-weight-medium); }
+.d1-chat-row--live::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--icon-positive, #2f9e63);
+}

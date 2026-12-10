@@ -1,0 +1,167 @@
+/* Demo 3 — Transactions page (left chat + right table). */
+
+.d3-tx {
+  display: none;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.d1-shell[data-d3-view="transactions"] .d3-tx {
+  display: flex;
+}
+
+.d1-shell[data-d3-view="transactions"] .d1-home,
+.d1-shell[data-d3-view="transactions"] .d3-labs,
+.d1-shell[data-d3-view="transactions"] .d3-workspace {
+  display: none !important;
+}
+
+.d3-tx__frame {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  transition: opacity var(--d3-dur-panel, 300ms) var(--d3-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.d1-shell[data-d3-view="transactions"] .d3-tx.d3-motion-enter .d3-tx__frame {
+  animation: v2-rise var(--d3-dur-page, 380ms) var(--d3-ease-spring, cubic-bezier(0.22, 0.75, 0.3, 1)) both;
+  animation-delay: 40ms;
+}
+
+/* Fill the main column like map/report (open or minimized chat). */
+.d1-shell[data-d3-view="transactions"] .d1-main {
+  padding: 0;
+  gap: 0;
+  /* Entity open/close: snap widths — no slide/fade. */
+  --d1-drawer-shell-ms: 0ms;
+  --d1-drawer-content-ms: 0ms;
+}
+
+.d1-shell[data-d3-view="transactions"] .d1-main[data-d1-drawer="closed"] .d1-slot {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100%;
+  align-self: stretch;
+}
+
+/* Entity open: honor drawer.js widths. */
+.d1-shell[data-d3-view="transactions"] .d1-main[data-d1-drawer="open"] .d1-slot,
+.d1-shell[data-d3-view="transactions"] .d1-main[data-d1-drawer="expanded"] .d1-slot {
+  flex: 0 0 auto !important;
+  width: var(--d1-slot-w) !important;
+  max-width: var(--d1-slot-w) !important;
+  min-width: 0 !important;
+  overflow: hidden;
+  transition: none;
+}
+
+.d1-shell[data-d3-view="transactions"] .d1-drawer,
+.d1-shell[data-d3-view="transactions"] .d1-drawer__surface {
+  transition: none;
+}
+
+.d1-shell[data-d3-view="transactions"] .d1-drawer__surface {
+  opacity: 1;
+  transform: none;
+}
+
+.d1-shell[data-d3-view="transactions"] .d1-drawer.is-content-in .d1-doc.is-in,
+.d1-shell[data-d3-view="transactions"] .d1-drawer.is-content-in .d1-tx.is-in {
+  animation: none;
+}
+
+/* Minimized: slim table strip stays interactive for switching rows. */
+.d1-shell[data-d3-view="transactions"] .d1-main[data-d1-drawer="open"] .d1-slot {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Expanded: table fully collapsed — chat + entity only. */
+.d1-shell[data-d3-view="transactions"] .d1-main[data-d1-drawer="expanded"] .d1-slot {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.d1-shell[data-d3-view="transactions"] .d1-main[data-d1-drawer="open"] .d1-drawer,
+.d1-shell[data-d3-view="transactions"] .d1-main[data-d1-drawer="expanded"] .d1-drawer {
+  flex: 0 0 auto !important;
+  width: var(--d1-drawer-w) !important;
+  max-width: none !important;
+}
+
+/* Avoid padding/radius jumps fighting the width tween on expand toggle. */
+.d1-shell[data-d3-view="transactions"] .d1-main[data-d1-drawer="open"],
+.d1-shell[data-d3-view="transactions"] .d1-main[data-d1-drawer="expanded"] {
+  padding: 0;
+}
+
+.d1-shell[data-d3-view="transactions"] .d1-main[data-d1-drawer="open"] .d1-drawer,
+.d1-shell[data-d3-view="transactions"] .d1-main[data-d1-drawer="expanded"] .d1-drawer {
+  border-radius: var(--radius-2xl);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d3-tx__frame {
+    transition: none;
+  }
+
+  .d1-shell[data-d3-view="transactions"] .d3-tx.d3-motion-enter .d3-tx__frame {
+    animation: none;
+  }
+}
+
+/* Same ground as the KYB landing: soft gray with a dotted pattern across the whole canvas, so the AI
+   panel floats on it too. Behind the page column sits a clear, feathered patch of the same gray, so
+   the dots melt away toward the content instead of stopping at a hard edge. */
+.d1-shell[data-d3-view="transactions"] .d3-canvas {
+  isolation: isolate;
+  background: var(--surface-neutral-02, #f4f6f4);
+}
+.d1-shell[data-d3-view="transactions"] .d3-canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(88, 121, 101, 0.4) 1.2px, transparent 1.5px);
+  background-size: 18px 18px;
+}
+.d1-shell[data-d3-view="transactions"] .d3-canvas::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: 4px;
+  bottom: 4px;
+  left: calc(var(--d3-kyb-cx, 50%) - var(--d3-ground-w, 600px) / 2 + 4px);
+  width: calc(var(--d3-ground-w, 600px) - 8px);
+  background: var(--surface-neutral-02, #f4f6f4);
+  filter: blur(28px);
+}
+
+/* The details drawer sits in the same frame as the chat pane beside it: the pane is inset 8px top and bottom
+   from the canvas, so the drawer is inset to match, and on its right edge too, so it reads as a card. The
+   width is `!important` above, so the width that makes room for the margin carries the flag as well. */
+.d1-shell[data-d3-view="transactions"] .d1-main > .d1-drawer {
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+.d1-shell[data-d3-view="transactions"] .d1-main[data-d1-drawer="open"] > .d1-drawer,
+.d1-shell[data-d3-view="transactions"] .d1-main[data-d1-drawer="expanded"] > .d1-drawer {
+  width: calc(var(--d1-drawer-w) - 8px) !important;
+  margin-right: 8px;
+}

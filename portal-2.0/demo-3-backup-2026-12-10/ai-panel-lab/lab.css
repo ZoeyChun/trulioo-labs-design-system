@@ -1,0 +1,1211 @@
+/* Demo 3 — TruAI panel lab
+   Left: live panel at demo-3 size (478px default, resizable).
+   Right: step picker for orb and progress treatments. */
+
+body.d3-ai-panel-lab {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--surface-neutral-01, #fff);
+  color: var(--text-default, #1a1f1c);
+  font-family: var(--font-family, "Inter", system-ui, sans-serif);
+}
+
+body.d3-ai-panel-lab .d1-shell {
+  opacity: 1;
+  animation: none;
+  display: flex;
+  height: 100dvh;
+  padding: 0;
+  gap: 0;
+  background: var(--surface-neutral-01, #fff);
+}
+
+body.d3-ai-panel-lab .d3-canvas {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--interactive-default, #0e8a78) 8%, transparent), transparent 55%),
+    var(--surface-neutral-01, #fff);
+}
+
+/* Pass-through so .d3-chat-pane + askbar are flex children of .d3-canvas
+   (same contract as demo-3 portal — width/fullscreen/resize from size.js). */
+body.d3-ai-panel-lab .d3-lab-live {
+  display: contents;
+}
+
+/* Docked panel: keep demo-3 chrome (margin + --d3-chat-pane-w). Height fills canvas. */
+body.d3-ai-panel-lab .d1-shell[data-d3-chat="open"] .d3-chat-pane {
+  align-self: stretch;
+  height: auto;
+  max-height: none;
+}
+
+/* Full-canvas: hide gallery so panel can fill .d3-canvas (same as hiding .d1-main). */
+body.d3-ai-panel-lab .d1-shell[data-d3-chat="open"][data-d3-chat-size="full"] .d3-lab-gallery {
+  display: none !important;
+}
+
+/* —— Component overview (right) —— */
+body.d3-ai-panel-lab .d3-lab-gallery {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 20px 24px 40px;
+  border-left: 1px solid var(--border-subtle, #dfe4e1);
+  background: var(--surface-neutral-02, #f7f9f8);
+  -webkit-overflow-scrolling: touch;
+}
+
+.d3-lab-gallery__intro {
+  margin: 0 0 16px;
+  max-width: none;
+}
+
+.d3-lab-gallery__title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--text-default, #1a1f1c);
+}
+
+.d3-lab-gallery__hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-secondary, #5c6660);
+}
+
+/* Specimens side-by-side */
+.d3-lab-gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.d3-lab-gallery__section {
+  margin: 0;
+  min-width: 0;
+}
+
+.d3-lab-gallery__label {
+  display: block;
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary, #5c6660);
+}
+
+.d3-lab-gallery__frame {
+  position: relative;
+  padding: 16px 18px;
+  background: var(--surface-neutral-01, #fff);
+  border: 1px solid var(--border-subtle, #dfe4e1);
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+/* Cards that already have their own chrome — don't double-box them. */
+.d3-lab-gallery__section--bare .d3-lab-gallery__frame {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.d3-lab-gallery__frame,
+.d3-lab-gallery__frame * {
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Same as pane: icon-btn display must not revive [hidden] controls. */
+.d3-lab-gallery__frame [hidden] {
+  display: none !important;
+}
+
+/* Specimens that expect pane/thread ancestors get a width-matched context. */
+.d3-lab-gallery__pane-ctx {
+  width: 100%;
+  max-width: 444px;
+}
+
+.d3-lab-gallery__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.d3-lab-gallery__frame .d3-chat-pane__head {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  background: none;
+}
+
+.d3-lab-gallery__frame .d3-chat-pane__head::after {
+  display: none;
+}
+
+.d3-lab-gallery__frame .d3-chat-pane__back {
+  display: inline-grid !important;
+}
+
+.d3-lab-gallery__frame .d3-prompt-card {
+  width: 100%;
+  max-width: 100%;
+}
+
+.d3-lab-gallery__frame .d3-chat-pane__composer {
+  margin: 0;
+}
+
+.d3-lab-gallery__frame .d3-askbar {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  z-index: 0;
+  width: 100%;
+  max-width: none;
+  opacity: 1;
+  translate: none;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 10px color-mix(in srgb, #c4f1e2 70%, transparent));
+}
+
+.d3-lab-gallery__frame .d1-thinking,
+.d3-lab-gallery__frame .d1-block,
+.d3-lab-gallery__frame .d1-ai,
+.d3-lab-gallery__frame .d1-turn {
+  margin: 0;
+}
+
+.d3-lab-gallery__frame .d1-progress__fill {
+  width: 42%;
+}
+
+.d3-lab-gallery__icon-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Wide specimens span two columns when space allows */
+.d3-lab-gallery__section--wide {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 1100px) {
+  .d3-lab-gallery__section--wide {
+    grid-column: span 2;
+  }
+}
+
+/*
+  KYB map / report stubs stay in the DOM for agent init, off-layout.
+*/
+body.d3-ai-panel-lab .d1-main {
+  position: fixed !important;
+  left: -10000px !important;
+  top: 0 !important;
+  width: 480px !important;
+  height: 360px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  flex: none !important;
+  min-width: 0 !important;
+  z-index: -1;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body.d3-ai-panel-lab .d3-lab-workspace {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  overflow: hidden;
+  background: var(--surface-neutral-03, #f3f5f4);
+}
+
+body.d3-ai-panel-lab .d3-lab-workspace .d3-kyb-map {
+  position: absolute;
+  inset: 0;
+  min-height: 200px;
+}
+
+body.d3-ai-panel-lab .d3-lab-workspace .d3-kyb-map__leaflet {
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+}
+
+body.d3-ai-panel-lab .d3-lab-workspace .d3-workspace__detail {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+
+.d3-lab-park {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 900px) {
+  body.d3-ai-panel-lab .d3-canvas {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  body.d3-ai-panel-lab .d3-lab-live {
+    display: block;
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: min(70dvh, 640px);
+  }
+
+  body.d3-ai-panel-lab .d1-shell[data-d3-chat="open"] .d3-chat-pane {
+    width: calc(100% - 16px);
+    max-width: none;
+    flex: 1 1 auto;
+  }
+
+  body.d3-ai-panel-lab .d3-lab-gallery {
+    flex: 1 1 auto;
+    border-left: 0;
+    border-top: 1px solid var(--border-subtle, #dfe4e1);
+    overflow: visible;
+  }
+
+  .d3-lab-gallery__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* —— Variation picker —— */
+
+.d3-lab-picker__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 4px;
+}
+
+.d3-lab-picker__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.d3-lab-picker__actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.d3-lab-picker__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-default, #172d2d);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.d3-lab-picker__ext {
+  display: block;
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  color: var(--icon-faint, #617269);
+}
+
+.d3-lab-picker__link:hover .d3-lab-picker__ext {
+  color: currentColor;
+}
+
+.d3-lab-picker__link:hover {
+  color: var(--interactive-default, #004c45);
+  background: var(--surface-neutral-02, #f4f6f4);
+}
+
+.d3-lab-picker__link:focus-visible {
+  outline: 2px solid var(--interactive-default, #004c45);
+  outline-offset: 2px;
+}
+
+.d3-lab-picker__restart {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 5px 12px;
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: 999px;
+  background: var(--surface-neutral-01, #fff);
+  color: var(--text-default, #172d2d);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.d3-lab-picker__restart:hover {
+  border-color: var(--interactive-default, #004c45);
+  color: var(--interactive-default, #004c45);
+}
+
+.d3-lab-picker__restart:focus-visible {
+  outline: 2px solid var(--interactive-default, #004c45);
+  outline-offset: 2px;
+}
+
+.d3-lab-picker__hint,
+.d3-lab-picker__note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-secondary, #5c6660);
+}
+
+.d3-lab-picker__hint {
+  margin-bottom: 20px;
+}
+
+.d3-lab-picker__step {
+  margin: 0 0 18px;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+
+.d3-lab-picker__step.is-current {
+  background: var(--surface-neutral-01, #fff);
+  border-color: var(--border-subtle, #dfe4e1);
+}
+
+.d3-lab-picker__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+
+.d3-lab-picker__label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.d3-lab-picker__step.is-current .d3-lab-picker__label {
+  color: var(--interactive-default, #004c45);
+}
+
+.d3-lab-picker__step-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.d3-lab-picker__restart--step {
+  padding: 4px 10px;
+}
+
+.d3-lab-picker__goto {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: 999px;
+  background: var(--surface-neutral-01, #fff);
+  color: var(--text-default, #172d2d);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.d3-lab-picker__goto:hover {
+  border-color: var(--interactive-default, #004c45);
+  color: var(--interactive-default, #004c45);
+}
+
+.d3-lab-picker__step.is-current .d3-lab-picker__goto {
+  border-color: var(--interactive-default, #004c45);
+  background: var(--surface-interactive-subtle, #e7f6f2);
+  color: var(--interactive-default, #004c45);
+}
+
+.d3-lab-picker__goto:focus-visible {
+  outline: 2px solid var(--interactive-default, #004c45);
+  outline-offset: 2px;
+}
+
+.d3-lab-picker__group + .d3-lab-picker__group {
+  margin-top: 12px;
+}
+
+.d3-lab-picker__group-label {
+  margin: 10px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--text-secondary, #5c6660);
+}
+
+.d3-lab-picker__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.d3-lab-picker__group-label + .d3-lab-picker__options {
+  margin-top: 0;
+}
+
+/* User prompt — Figma Prompt 1585:158833. */
+body.d3-ai-panel-lab .d1-user p {
+  max-width: max-content;
+  padding: var(--spacing-16, 16px);
+  border: 0;
+  border-radius: var(--radius-3xl, 24px);
+  background: var(--color-teal-20, #c2ede4);
+  box-shadow: none;
+  color: var(--text-default, #172d2d);
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: var(--font-weight-regular, 400);
+  line-height: var(--line-height-sm, 1.125rem);
+  overflow: hidden;
+}
+
+.d3-lab-picker__opt {
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: 999px;
+  background: var(--surface-neutral-01, #fff);
+  color: var(--text-default, #172d2d);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.d3-lab-picker__opt:hover {
+  background: var(--surface-neutral-02, #f4f6f4);
+}
+
+.d3-lab-picker__opt.is-selected {
+  border-color: var(--interactive-default, #004c45);
+  background: var(--surface-interactive-subtle, #e7f6f2);
+  color: var(--interactive-default, #004c45);
+  font-weight: 600;
+}
+
+.d3-lab-picker__opt:focus-visible {
+  outline: 2px solid var(--interactive-default, #004c45);
+  outline-offset: 2px;
+}
+
+/* —— Orb placement —— */
+
+body.d3-ai-panel-lab .d3-chat-pane__brand {
+  display: none;
+}
+
+.d3-lab-hero,
+.d3-lab-float,
+.d3-lab-ident {
+  display: none;
+}
+
+.d1-shell[data-lab-orb="hero"] .d3-lab-hero,
+.d1-shell[data-lab-orb="float"] .d3-lab-float {
+  display: flex;
+  justify-content: center;
+}
+
+.d1-shell[data-lab-orb="header"] .d3-lab-ident {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+  /* Let the header orb breathe past its 40px slot while animating. */
+  overflow: visible;
+}
+
+.d3-lab-hero .truai-panel__text,
+.d3-lab-ident__orb .truai-panel__text {
+  display: none;
+}
+
+.d3-lab-ident__orb {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  /* Acting/thinking scales the orb past 1.0 — do not clip. */
+  overflow: visible;
+  z-index: 2;
+}
+
+.d3-lab-ident__orb-scale {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  transform: translate(-50%, -50%) scale(0.625);
+  transform-origin: center center;
+}
+
+/* Header tools stay above the thread feather; keep head from clipping the orb. */
+.d1-shell[data-lab-orb="header"] .d3-chat-pane__head {
+  overflow: visible;
+}
+
+/* Pane overflow:hidden clips the header orb breathe (~1.11×). Clip the thread instead. */
+body.d3-ai-panel-lab .d1-shell[data-lab-orb="header"] .d3-chat-pane {
+  overflow: visible;
+}
+
+/* Not the body: it stays overflow:visible so the composer's ring + shadow aren't clipped. */
+body.d3-ai-panel-lab .d1-shell[data-lab-orb="header"] [data-d3-chat-thread] {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.d3-lab-ident__copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.d3-lab-ident__title {
+  overflow: hidden;
+  color: var(--text-default, #172d2d);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.d3-lab-ident__status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-description, #526660);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.d3-lab-ident__status-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  color: var(--icon-faint, #617269);
+}
+
+.d3-lab-ident__status-icon[hidden],
+.d3-lab-ident__status-icon.is-empty {
+  display: none;
+}
+
+.d3-lab-ident__status-icon svg {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 12px;
+  max-height: 12px;
+}
+
+.d1-shell[data-lab-orb="float"] .d3-chat-pane__head {
+  /* Orb (64) + pill with acting subtext (~52) − overlap; keep subtext unclipped. */
+  min-height: 120px;
+  align-items: flex-start;
+  overflow: visible;
+}
+
+.d3-chat-pane__head > .d3-lab-float {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.d3-lab-float [data-truai-float-orb] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.d3-lab-float .truai-bubble__title {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.d1-shell[data-lab-orb="hero"] .d3-chat-pane__close,
+.d1-shell[data-lab-orb="header"] .d3-chat-pane__close {
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: 999px;
+  background: var(--surface-neutral-01, #fff);
+}
+
+.d1-shell[data-lab-step="landing"] .d3-chat-pane__empty {
+  gap: 32px;
+}
+
+.d1-shell[data-lab-step="landing"] .d3-chat-pane__sub {
+  margin-top: 4px;
+  color: var(--text-default, #172d2d);
+  line-height: 22px;
+}
+
+.d1-shell[data-lab-landing="large"] .d3-prompt-card {
+  align-items: center;
+  min-height: 0;
+  padding: 12px;
+  border-color: transparent;
+  background: var(--surface-neutral-02, #f4f6f4);
+}
+
+.d1-shell[data-lab-landing="large"] .d3-prompt-card__title {
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.d1-shell[data-lab-landing="large"] .d3-chat-pane__prompts {
+  gap: 12px;
+  padding-top: 0;
+}
+
+/* Investigating: expand/collapse progress + dots field (Figma 1585:159312). */
+
+.d3-lab-dots {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+
+.d3-lab-dots[hidden] {
+  display: none !important;
+}
+
+.d3-lab-dots__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+
+.d3-lab-dots__steps {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+/* Figma 1585:159312 — compact % on the activity row, top-right. */
+.d3-lab-dots__pct {
+  flex-shrink: 0;
+  margin: 0;
+  font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 22px;
+  color: var(--text-description, #526660);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.d3-lab-dots__canvas {
+  display: block;
+  width: 240px;
+  height: 240px;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+/* One main line: arrow + label. Spinner/check stay hidden; details under arrow. */
+.d3-lab-dots .d1-activity__toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  color: var(--text-description, #526660);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 22px;
+  text-align: left;
+}
+
+.d3-lab-dots .d1-activity__toggle--current {
+  color: var(--text-description, #526660);
+}
+
+.d3-lab-dots .d1-activity__mark {
+  display: none;
+}
+
+.d3-lab-dots .d1-chev-down,
+.d3-lab-dots .d1-chev-up {
+  flex-shrink: 0;
+  order: -1;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  color: var(--icon-default, #172d2d);
+}
+
+/* Collapsed = chevron-right (Figma); expanded = chevron-up. */
+.d3-lab-dots .d1-activity__toggle[aria-expanded="false"] .d1-chev-down {
+  transform: rotate(-90deg);
+}
+
+.d3-lab-dots [data-d1-activity-label] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.d3-lab-dots .d1-activity__body {
+  padding-left: 28px;
+}
+
+.d3-lab-dots .d1-activity__rail {
+  display: none;
+}
+
+.d1-shell[data-lab-investigate="bar"] .d3-lab-dots,
+.d1-shell:not([data-lab-step="investigating"]) .d3-lab-dots {
+  display: none !important;
+}
+
+.d1-shell[data-lab-step="investigating"][data-lab-investigate="dots"] .d1-block:has(.d1-progress) {
+  display: none !important;
+}
+
+/* Live KYB tools block wins — hide the lab preview if both landed in the thread. */
+body.d3-ai-panel-lab
+  .d1-thread:has(.d1-block:not([data-d3-lab-bar]) .d1-progress)
+  [data-d3-lab-bar] {
+  display: none !important;
+}
+
+/* Author display:flex beats the hidden attribute, so the match list stays up. */
+body.d3-ai-panel-lab .d3-kyb-cand-panel[hidden],
+body.d3-ai-panel-lab .d3-chat-pane .d1-follow[hidden] {
+  display: none !important;
+}
+
+body.d3-ai-panel-lab .d1-shell[data-lab-step="investigating"] .d1-thinking {
+  display: none !important;
+}
+
+/* Report step: next-step cards vs list (Figma 1585:159473 / 1585:159608). */
+
+body.d3-ai-panel-lab .d1-shell[data-lab-step="report"] .d1-follow,
+body.d3-ai-panel-lab .d1-shell[data-lab-step="report"] [data-d3-kyb-next] {
+  display: none !important;
+}
+
+body.d3-ai-panel-lab .d1-shell:not([data-lab-step="report"]) [data-d3-lab-next],
+body.d3-ai-panel-lab .d1-shell:not([data-lab-step="report"]) .d1-block:has([data-d1-co]),
+body.d3-ai-panel-lab .d1-shell:not([data-lab-step="report"]) .d1-block:has(.d1-report__title) {
+  display: none !important;
+}
+
+.d3-lab-next {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.d3-lab-next--list {
+  gap: 4px;
+}
+
+.d3-lab-next__label {
+  margin: 0;
+  color: var(--text-caption, #617269);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.d3-lab-next__list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.d3-lab-next--cards .d3-lab-next__list {
+  gap: 8px;
+}
+
+.d3-lab-next__btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-default, #172d2d);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.d3-lab-next__btn:focus-visible {
+  outline: 2px solid var(--interactive-default, #004c45);
+  outline-offset: 2px;
+}
+
+.d3-lab-next--cards .d3-lab-next__btn {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-neutral-02, #f4f6f4);
+}
+
+.d3-lab-next--cards .d3-lab-next__btn:hover {
+  background: color-mix(in srgb, var(--surface-neutral-02, #f4f6f4) 80%, #172d2d);
+}
+
+.d3-lab-next--cards .d3-lab-next__text {
+  flex: 1 1 auto;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.d3-lab-next--cards .d3-lab-next__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--icon-faint, #617269);
+}
+
+.d3-lab-next--list .d3-lab-next__btn {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-subtle, #dde2de);
+}
+
+.d3-lab-next--list .d3-lab-next__btn:last-child {
+  border-bottom: 0;
+}
+
+.d3-lab-next--list .d3-lab-next__btn:hover .d3-lab-next__text {
+  color: var(--interactive-default, #004c45);
+}
+
+.d3-lab-next--list .d3-lab-next__text {
+  flex: 1 1 auto;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 22px;
+}
+
+.d3-lab-next--list .d3-lab-next__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  color: var(--icon-faint, #617269);
+}
+
+.d3-lab-next__arrow svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* Verify step: city selector in place of the match cards. */
+
+.d1-shell[data-lab-verify="selector"] .d3-kyb-cand-panel:has([data-d3-lab-selector]) > .ai-reply,
+.d1-shell[data-lab-verify="selector"] .d3-kyb-cand-panel:has([data-d3-lab-selector]) > .ai-chips,
+.d1-shell[data-lab-verify="selector"] .d3-kyb-cand-panel:has([data-d3-lab-selector]) > .ai-cands {
+  display: none !important;
+}
+
+.d3-lab-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px;
+  border-radius: var(--radius-3xl, 24px);
+  background: var(--surface-neutral-02, #f4f6f4);
+}
+
+.d3-lab-selector__title {
+  margin: 0;
+  color: var(--text-default, #172d2d);
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: 600;
+  line-height: var(--line-height-sm, 1.125rem);
+}
+
+.d3-lab-selector__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.d3-lab-selector__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.d3-lab-selector__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: var(--radius-full, 9999px);
+  background: var(--surface-neutral-01, #fff);
+  color: var(--text-description, #526660);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.d3-lab-selector__chip.is-on {
+  border-color: var(--interactive-default, #004c45);
+  background: var(--surface-interactive-subtle, #e7f6f2);
+  color: var(--interactive-default, #004c45);
+}
+
+.d3-lab-selector__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--surface-neutral-03, #e8ede8);
+  color: var(--text-default, #172d2d);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.d3-lab-selector__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.d3-lab-selector__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--radius-xl, 12px);
+  background: var(--surface-neutral-01, #fff);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.d3-lab-selector__row:hover {
+  background: color-mix(in srgb, var(--surface-neutral-01, #fff) 82%, var(--surface-neutral-03, #e8ede8));
+}
+
+.d3-lab-selector__mark {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-neutral-02, #f4f6f4);
+  color: var(--icon-faint, #617269);
+  font-size: 32px;
+}
+
+.d3-lab-selector__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.d3-lab-selector .ai-cand__name {
+  color: var(--text-default, #172d2d);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.d3-lab-selector__addr,
+.d3-lab-selector__reg {
+  color: var(--text-description, #526660);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.d3-lab-selector__reg {
+  color: var(--text-placeholder, #8a9a90);
+}
+
+.d3-lab-selector__empty {
+  margin: 0;
+  color: var(--text-description, #526660);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.d3-lab-selector__pager {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--text-description, #526660);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.d3-lab-selector__pager > span:first-child {
+  flex: 1 1 auto;
+}
+
+.d3-lab-selector__pages {
+  display: flex;
+  gap: 4px;
+}
+
+.d3-lab-selector__page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: var(--radius-full, 9999px);
+  background: var(--surface-neutral-01, #fff);
+  color: var(--icon-faint, #617269);
+  cursor: pointer;
+}
+
+.d3-lab-selector__page svg {
+  display: block;
+}
+
+.d3-lab-selector__page:disabled {
+  border-color: transparent;
+  background: var(--surface-neutral-03, #e8ede8);
+  cursor: default;
+}
+
+/* ---- Parity with the main portal panel ---- */
+
+/* The agent's echo of the picked business is a user-side bubble too. */
+body.d3-ai-panel-lab .d3-chat-pane .d3-kyb-cand-panel .ai-said {
+  max-width: max-content;
+  padding: var(--spacing-16, 16px);
+  border: 0;
+  border-radius: var(--radius-3xl, 24px);
+  background: var(--color-teal-20, #c2ede4);
+  box-shadow: none;
+  color: var(--text-default, #172d2d);
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: var(--font-weight-regular, 400);
+  line-height: var(--line-height-sm, 1.125rem);
+}
+
+/* Entity confirmation box: neutral surface. */
+body.d3-ai-panel-lab .d3-chat-pane .d1-confirm.tds-announcement {
+  background-color: var(--surface-neutral-02, #f4f6f4);
+}
+
+/* Investigating: loading bar without the percentage, step text at xs. */
+body.d3-ai-panel-lab .d3-chat-pane .d1-progress__pct {
+  display: none;
+}
+
+body.d3-ai-panel-lab .d3-chat-pane .d1-activity__toggle,
+body.d3-ai-panel-lab .d3-chat-pane .d1-activity__detail p {
+  font-size: var(--font-size-xs, 0.75rem);
+  line-height: var(--line-height-xs, 1rem);
+}
+
+/* Report-ready card title at size s. */
+body.d3-ai-panel-lab .d3-chat-pane .d1-report-ready__title {
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: var(--line-height-sm, 1.125rem);
+}

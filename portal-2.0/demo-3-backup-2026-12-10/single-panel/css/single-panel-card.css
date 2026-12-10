@@ -1,0 +1,132 @@
+/* Demo 3 — single panel, option 3 (index-card.html): the "Verification result card" in the
+   chat. Figma 2885:58148 (View) and 2885:58156 (Viewing). Built by js/result-card-compact.js. */
+
+.d1-report-ready.sp3 .d1-report-ready__icon,
+.d1-report-ready.sp3 .d1-report-ready__meta,
+.d1-report-ready.sp3 .d3-rc__body {
+  display: none;
+}
+
+.d1-report-ready.sp3 .d1-report-ready__card {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-8, 8px);
+  padding: 17px;
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: 16px;
+  background: var(--surface-neutral-01, #fff);
+  box-shadow: none;
+}
+
+.sp3__entity {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+
+.sp3__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--spacing-8, 8px);
+  min-width: 0;
+}
+
+.sp3__title .d1-report-ready__name {
+  margin: 0;
+  color: var(--text-body, #172d2d);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+/* Small tag (Figma Tag, size small). */
+.sp3__title .d1-tag {
+  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.sp3__sub {
+  margin: 0;
+  color: var(--text-description, #526660);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.d1-report-ready.sp3 [data-d3-report-open] {
+  flex: none;
+}
+
+/* One arrow button, identical in every state (report closed, opening, on screen, chat full
+   or split). report-tabs.js still toggles .is-viewing and the primary/secondary classes on
+   it; none of that is allowed to show. */
+.d1-report-ready.sp3 [data-d3-report-open],
+.d1-report-ready.sp3 [data-d3-report-open].is-viewing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--interactive-default, #004c45);
+  box-shadow: none !important;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.32, 0.72, 0, 1), background-color 160ms ease;
+}
+
+.sp3__arrow { display: block; }
+
+/* The whole card is the button. */
+.d1-report-ready.sp3 .d1-report-ready__card {
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.d1-report-ready.sp3 .d1-report-ready__card:hover,
+.d1-report-ready.sp3.is-opening .d1-report-ready__card {
+  border-color: var(--interactive-default, #004c45);
+  background: var(--surface-neutral-02, #f7f9f8);
+}
+
+.d1-report-ready.sp3 .d1-report-ready__card:hover [data-d3-report-open],
+.d1-report-ready.sp3.is-opening [data-d3-report-open] {
+  transform: translateX(2px);
+}
+
+.d1-report-ready.sp3 [data-d3-report-open]:focus-visible {
+  outline: 2px solid var(--interactive-default, #004c45);
+  outline-offset: 2px;
+}
+
+/* ---- Auto-open choreography ------------------------------------------------ */
+
+/* The card eases in instead of popping. */
+.d1-report-ready.sp3 {
+  animation: sp3-rise 420ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+/* The report slides in from the right as the split forms. */
+.d1-shell[data-sp-split] .d1-slot > .d3-workspace {
+  animation: sp3-panel 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@keyframes sp3-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes sp3-panel { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .d1-report-ready.sp3,
+  .d1-shell[data-sp-split] .d1-slot > .d3-workspace { animation: none; }
+}

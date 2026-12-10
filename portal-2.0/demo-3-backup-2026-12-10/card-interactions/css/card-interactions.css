@@ -1,0 +1,1363 @@
+/* ============================================================
+   Demo 3 — home card interactions lab.
+
+   Lab chrome only. Not one rule in this file restyles
+   .d1-brief__card's own surface, radius, border, padding or type —
+   the card look-and-feel is locked (explorations/02 §1), and every
+   option here adds chrome AROUND cards so that a card looks identical
+   whichever option put it on the page.
+
+   Companion to card-interactions/js/card-interactions.js.
+   ============================================================ */
+
+/* ---- the grid ------------------------------------------------ */
+
+/* briefing.css owns the default 1.44fr 1fr 1fr row and keeps it until
+   something is customized; the JS only sets a 24-column template once
+   the layout stops being today's. Cards need to stretch either way. */
+.d1-brief[data-ci-grid] {
+  align-items: stretch;
+}
+
+
+
+.d1-brief[data-ci-layout="packed"] {
+  grid-auto-rows: minmax(0, auto);
+  row-gap: var(--spacing-16, 16px);
+}
+/* The packed template and every span are set inline, so the collapse can
+   only be reached with !important. It keys off the grid's own measured
+   width — set by measureGrid() in the JS — rather than a viewport media
+   query, because option A's drawer takes 360px off the portal without
+   the window changing at all, and a media query cannot see that. */
+.d1-brief[data-ci-layout="packed"][data-ci-width="mid"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+}
+
+.d1-brief[data-ci-layout="packed"][data-ci-width="narrow"] {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.d1-brief[data-ci-layout="packed"]:is([data-ci-width="mid"], [data-ci-width="narrow"]) > * {
+  grid-column: auto !important;
+}
+
+.d1-brief[data-ci-layout="packed"][data-ci-width="mid"] > .d1-brief__card--alert,
+.d1-brief[data-ci-layout="packed"][data-ci-width="mid"] > .ci-addtile {
+  grid-column: 1 / -1 !important;
+}
+
+/* Size sets the width and a floor on the height, not the height itself.
+   One unit is the floor for every card, so a card left alone in its row
+   cannot quietly shrink to its content and read as a smaller size than
+   the one it is set to — but above that floor a card hugs what it has to
+   show. Forcing Large to a fixed two units left the thinner cards with a
+   long run of empty space under them. */
+.d1-brief[data-ci-grid] .d1-brief__card[data-ci-size] {
+  min-height: var(--ci-card-h);
+}
+
+/* A Large card earns its height by showing more, the way Apple's widgets
+   do — rows marked data-ci-more stay out of the way until a card is
+   Large. Since height now hugs the content, this is also what makes a
+   Large card taller at all: Recent Transactions goes from three rows to
+   six, and the card grows to fit them. */
+.d1-brief__card [data-ci-more] { display: none; }
+
+.d1-brief__card[data-ci-size="large"] tr[data-ci-more] { display: table-row; }
+.d1-brief__card[data-ci-size="large"] li[data-ci-more] { display: block; }
+.d1-brief__card[data-ci-size="large"] .d1-brief__rows > [data-ci-more],
+.d1-brief__card[data-ci-size="large"] .ci-digest > [data-ci-more] { display: flex; }
+
+/* The card is the positioning context for every badge and menu below.
+   briefing.css does not set position, so this is additive, not an
+   override. */
+.d1-brief[data-ci-grid] .d1-brief__card {
+  position: relative;
+}
+
+/* ---- the Customize entry point ------------------------------- */
+
+/* Options A and B need a way in that is not a card and not Settings —
+   02 §1 ruled Settings-only "invisible". It sits on the briefing's own
+   leading edge, above the row, so it costs no pixels on any card. */
+/* The row under the cards that carries the Customize button, and in
+   edit mode the Add card button beside it. */
+.ci-entry-row {
+  display: none;
+  justify-content: flex-end;
+  gap: var(--spacing-8, 8px);
+  box-sizing: border-box;
+  width: 100%;
+  /* The same inline padding the grid carries in layout 4, so the buttons
+     stop exactly where the last card's right edge does. */
+  padding: 0 48px;
+  /* Padding, not margin, at the foot: the row is the last thing in the
+     scrolling pane, and a trailing margin is not always counted in
+     scrollHeight — the buttons ended up flush against the bottom edge. */
+  padding-bottom: var(--spacing-24, 24px);
+  margin: var(--spacing-16, 16px) 0 0;
+  position: relative;
+  z-index: 2;
+}
+
+body[data-ci-mode="A"] .ci-entry-row,
+body[data-ci-mode="B"] .ci-entry-row { display: flex; }
+
+.ci-entry-row [hidden] { display: none; }
+
+/* ---- per-card ⋯ menu (options C and D) ----------------------- */
+
+.ci-cardmenu {
+  position: absolute;
+  top: var(--spacing-12, 12px);
+  right: var(--spacing-12, 12px);
+  z-index: 3;
+}
+
+.ci-cardmenu__btn {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+/* Hover-reveal costs no pixels when idle, which is what 02 §1 worried
+   about — but it must never be the only path, so the button is also
+   revealed by keyboard focus. */
+.d1-brief__card:hover .ci-cardmenu__btn,
+.d1-brief__card:focus-within .ci-cardmenu__btn,
+.ci-cardmenu__btn[aria-expanded="true"] { opacity: 1; }
+
+.ci-cardmenu__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 184px;
+  z-index: 40;
+  font-size: var(--font-size-sm, 0.875rem);
+}
+
+/* The component sizes `.icon` inside a leading visual, and demo-3's
+   `d3-fa.css` sizes `.d3-fa-line` only inside a listed container — a
+   menu row is neither, so these icons collapsed to 0px wide and every
+   row above Size sat flush against the panel edge while the ticked size
+   row was indented. One 16px box for every row puts the labels on one
+   column, whether or not that row carries a glyph. */
+.ci-cardmenu__panel .tds-action-list-item__leading-visual {
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+.ci-cardmenu__panel .tds-action-list-item__leading-visual .d3-fa-line {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* Set by the open handler when the menu would run off the bottom. */
+.ci-cardmenu__panel.is-up {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.ci-cardmenu__danger .tds-action-list-item__label { color: var(--text-negative, #ba151d); }
+.ci-cardmenu__danger .tds-action-list-item__leading-visual { color: var(--icon-negative, #db2b2b); }
+.ci-cardmenu__danger:hover { background-color: var(--surface-negative, #fff1f1); }
+
+/* A move that would run off the end of the row reads as unavailable,
+   not as a faded copy of itself — colour it, don't dim it. */
+.ci-cardmenu__panel .tds-action-list-item[disabled] {
+  color: var(--text-disabled, #8a9a90);
+  pointer-events: none;
+}
+
+.ci-cardmenu__panel .tds-action-list-item[disabled] .tds-action-list-item__label,
+.ci-cardmenu__panel .tds-action-list-item[disabled] .tds-action-list-item__leading-visual {
+  color: inherit;
+}
+
+/* The panel's own divider and group heading, matching DropdownPanel's
+   (`__divider`, `__header`) rather than inventing a second look. */
+.ci-cardmenu__rule {
+  flex: 0 0 auto;
+  height: 1px;
+  margin: var(--spacing-4, 4px) calc(var(--padding-sm, 8px) * -1);
+  background: var(--border-divider, #e7eae8);
+}
+
+.ci-cardmenu__group {
+  margin: 2px 0 2px;
+  padding: var(--spacing-4, 4px) var(--spacing-8, 8px) 2px;
+  color: var(--text-caption, #617269);
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: var(--font-weight-regular, 400);
+  line-height: var(--line-height-xs, 1rem);
+}
+
+/* Option C's size picker: named rows at the foot of the card's own menu,
+   with a tick on the current one. */
+.ci-cardmenu__size .tds-action-list-item__leading-visual {
+  color: var(--icon-interactive, #004c45);
+}
+
+.ci-cardmenu__size[aria-checked="true"] .tds-action-list-item__label {
+  font-weight: var(--font-weight-medium, 500);
+}
+/* ---- option B — edit mode ------------------------------------ */
+
+/* Whop's badge-swap: the glyph sits in the card's own corner, overhanging
+   by half, so entering the mode shifts nothing. */
+.ci-badge {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: var(--radius-full, 9999px);
+  background: var(--surface-neutral-01, #fff);
+  color: var(--text-default, #172d2d);
+  box-shadow: 0 1px 3px rgba(23, 45, 45, 0.16);
+  cursor: pointer;
+}
+
+.ci-badge svg { width: 14px; height: 14px; }
+.ci-badge:hover {
+  border-color: var(--border-negative, #db2b2b);
+  color: var(--text-negative, #ba151d);
+}
+.ci-badge:focus-visible {
+  outline: 2px solid var(--border-focus, #0e8a78);
+  outline-offset: 2px;
+}
+
+/* Option B's size picker: a compact S / M / L pill in the card's corner,
+   the current size filled. Three-way and absolute rather than Xero's
+   relative "Make larger" step, so the card says what size it is as well
+   as letting you change it. */
+/* Sits on the card's top edge, overhanging by half — the same trick the
+   remove badge plays in the opposite corner, and for the same reason:
+   entering the mode must not move anything. */
+.ci-size {
+  position: absolute;
+  right: var(--spacing-12, 12px);
+  top: -13px;
+  z-index: 3;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--surface-inverse, #172d2d);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.d1-brief__card:hover .ci-size,
+.d1-brief__card:focus-within .ci-size { opacity: 1; }
+
+.ci-size__btn {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full, 9999px);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ci-size__btn:hover { color: #fff; background: rgba(255, 255, 255, 0.16); }
+
+.ci-size__btn.is-on {
+  background: var(--surface-neutral-01, #fff);
+  color: var(--text-default, #172d2d);
+}
+
+.ci-size__btn:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+
+body[data-ci-editing="true"] .d1-brief__card[data-ci-draggable] { cursor: grab; }
+body[data-ci-editing="true"] .d1-brief__card[data-ci-draggable]:focus-visible {
+  outline: 2px solid var(--border-focus, #0e8a78);
+  outline-offset: 3px;
+}
+
+/* Whop lifts the card and lets the neighbours reflow; Shopify shows the
+   target as a dashed cell. Both, since one reads as "this is moving" and
+   the other as "this is where it lands". */
+.d1-brief__card.is-dragging {
+  opacity: 0.4;
+  cursor: grabbing;
+}
+
+.d1-brief__card.is-dropbefore::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2px dashed var(--border-focus, #0e8a78);
+  border-radius: var(--radius-2xl, 16px);
+  pointer-events: none;
+}
+
+/* ---- the add tile (option C) --------------------------------- */
+
+/* QuickBooks puts a dashed tile in the grid, in sequence with the real
+   cards. 02 §7.1 picked it because it is visible and adds nothing to the
+   cards themselves. It borrows .d1-brief__card so its footprint matches
+   a real card exactly, then replaces the surface with a dashed outline.
+
+   Kept quiet on purpose: a subtle hairline and caption-weight text, so
+   it reads as an invitation at the end of the row rather than competing
+   with the cards it sits beside. It only firms up on hover. */
+.ci-addtile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8, 8px);
+  min-height: 100%;
+  border: 1px dashed var(--border-subtle, #dde2de);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-caption, #617269);
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.ci-addtile:hover {
+  border-color: var(--border-strong, #c5cec8);
+  background: var(--surface-neutral-02, #f4f6f4);
+  color: var(--text-default, #172d2d);
+}
+
+.ci-addtile:focus-visible {
+  outline: 2px solid var(--border-focus, #0e8a78);
+  outline-offset: 2px;
+}
+
+/* Once the tile has stretched past about two thirds of the row it stops
+   reading as a card-shaped slot and starts reading as a hole, so it lays
+   itself out as a bar instead — and a short one, since a full-width
+   dashed box as tall as a card is a lot of nothing. Steep's inline add
+   control is a slim full-width bar like this. */
+.ci-addtile.is-wide {
+  flex-direction: row;
+  gap: var(--spacing-8, 8px);
+  min-height: 56px;
+  /* The tile borrows .d1-brief__card, whose 24px padding alone made the
+     bar 70px tall — the min-height never got a say. A real card keeps
+     its padding; this one is not holding any content. */
+  padding: var(--spacing-12, 12px);
+}
+
+.ci-addtile__plus {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: inherit;
+}
+
+.ci-addtile__plus svg { width: 16px; height: 16px; }
+
+.ci-addtile__label {
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: var(--font-weight-regular, 400);
+  line-height: var(--line-height-sm, 1.125rem);
+  color: inherit;
+}
+
+/* ---- the picker ---------------------------------------------- */
+
+.ci-picker .tds-dialog__panel { width: min(840px, calc(100vw - 48px)); }
+
+/* A fixed height, not a minimum. The preview is a real card and the
+   cards are different heights, so a dialog sized to its content jumped
+   every time the selection changed. */
+.ci-picker__body {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: var(--spacing-24, 24px);
+  height: 400px;
+}
+
+.ci-picker__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  /* The size has to be set on the container. An action list item is a
+     <button>, and `button.tds-action-list-item { font-size: inherit }`
+     scores (0,1,1), which outranks the `--sm` modifier at (0,1,0) — so
+     the modifier alone never changes the size. Inheriting from here is
+     what the component's own rule is actually asking for. Same root
+     cause as the selected-state note below. */
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: var(--line-height-sm, 1.125rem);
+  padding-right: var(--spacing-8, 8px);
+  overflow-y: auto;
+  min-height: 0;
+  border-right: 1px solid var(--border-subtle, #dde2de);
+}
+
+/* The catalogue's own groups are the three verbs — 02 §7.1: "Our groups
+   already exist… The picker should use them as its section headings." */
+.ci-picker__group,
+.ci-drawer__group {
+  margin: var(--spacing-12, 12px) 0 var(--spacing-4, 4px);
+  color: var(--text-caption, #617269);
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: var(--font-weight-medium, 500);
+  line-height: var(--line-height-xs, 1rem);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.ci-picker__group:first-child { margin-top: 0; }
+
+.ci-picker__none {
+  margin: 0;
+  color: var(--text-description, #526660);
+  font-size: var(--font-size-sm, 0.875rem);
+}
+
+/* The selected row has to be re-stated here. The component's own
+   `.tds-action-list-item--selected` scores (0,1,0) and loses to its own
+   base rule `button.tds-action-list-item { background: transparent }` at
+   (0,1,1) — so on a <button>, which is what an action list item usually
+   is, the selected state never paints. Worth fixing in the component;
+   until then this (0,2,0) selector covers it here. */
+.ci-picker__item.tds-action-list-item--selected,
+.ci-picker__item[aria-selected="true"] {
+  background-color: var(--surface-selected, #e6f8f4);
+  font-weight: var(--font-weight-medium, 500);
+}
+
+.ci-picker__preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-12, 12px);
+  min-height: 0;
+}
+
+/* The left list already groups by verb, so the pane's heading is just
+   the card's name — repeating "Follow up" beside "Still running" said
+   nothing the list had not already said. The one-line description sits
+   with the name rather than under the stage: it tells you what the card
+   is, so it is worth reading before you look at it, not after. */
+.ci-picker__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ci-picker__name {
+  margin: 0;
+  color: var(--text-default, #172d2d);
+  font-size: var(--font-size-md, 1rem);
+  font-weight: var(--font-weight-semibold, 600);
+  line-height: var(--line-height-md, 1.25rem);
+}
+
+/* The preview is the real card, not a thumbnail — Revolut, Aboard and
+   Steep all do this, and it is the difference between choosing from a
+   list of labels and choosing from a list of cards. */
+.ci-picker__stage {
+  flex: 1 1 auto;
+  display: grid;
+  /* One centred track of a fixed width, so every card previews at the
+     same size. `place-content: center` alone sizes the track to the
+     card's own content, which previewed each card at a different width
+     and made them hard to compare. */
+  grid-template-columns: min(100%, 340px);
+  justify-content: center;
+  align-content: center;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--spacing-16, 16px);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-neutral-02, #f4f6f4);
+}
+
+.ci-picker__stage .d1-brief__card {
+  pointer-events: none;
+  /* Fills the fixed track above, so the preview is card-shaped rather
+     than stretched across the whole stage. */
+  width: 100%;
+}
+
+.ci-picker__desc {
+  margin: 0;
+  color: var(--text-description, #526660);
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: var(--line-height-lg, 1.375rem);
+}
+
+/* ---- option B's add wizard ----------------------------------- */
+
+/* Steep's "New widget" modal: preview on top with a chevron either side,
+   dots for where you are in the set, settings underneath. */
+.ci-wizard .tds-dialog__panel { width: min(720px, calc(100vw - 48px)); }
+
+/* The panel takes focus when the dialog opens; it is a container, not a
+   control, so it should not draw a ring for it. */
+.ci-wizard .tds-dialog__panel:focus { outline: none; }
+
+/* One fixed body for both steps, so the dialog never resizes under the
+   pointer when you step between them. */
+.ci-wizard__body {
+  height: 400px;
+  padding: var(--spacing-24, 24px);
+  overflow: hidden;
+}
+
+.ci-wizard__pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.ci-wizard__pane[hidden] { display: none; }
+
+/* ---- step 1: the groups ---- */
+
+.ci-wizard__search { flex: 0 0 auto; margin-bottom: var(--spacing-16, 16px); }
+
+.ci-wizard__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8, 8px);
+}
+
+/* The groups divide what the body has left between them instead of
+   stacking at the top of it — three short rows in a fixed 400px body
+   left the bottom third of the dialog empty, which is most of why it
+   read as unfinished. */
+.ci-wizard__item {
+  flex: 1 1 0;
+  min-height: 68px;
+  max-height: 104px;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-16, 16px);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--spacing-16, 16px);
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-neutral-01, #fff);
+  color: var(--text-default, #172d2d);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.ci-wizard__item:hover {
+  border-color: var(--border-strong, #c5cec8);
+  background: var(--surface-neutral-02, #f4f6f4);
+}
+
+.ci-wizard__item:hover .ci-wizard__item-go { color: var(--text-default, #172d2d); }
+
+.ci-wizard__item:focus-visible {
+  outline: 2px solid var(--border-focus, #0e8a78);
+  outline-offset: -1px;
+}
+
+.ci-wizard__item-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4, 4px);
+}
+
+.ci-wizard__item-top {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8, 8px);
+  min-width: 0;
+}
+
+.ci-wizard__item-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-md, 1rem);
+  line-height: var(--line-height-lg, 1.375rem);
+  font-weight: var(--font-weight-medium, 500);
+}
+
+/* What the group is for. It used to list the cards in the group, which
+   turned three rows into an index of every card in the lab and left the
+   carousel behind them with nothing to say. */
+.ci-wizard__item-sub {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-description, #526660);
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: var(--line-height-sm, 1.125rem);
+  font-weight: var(--font-weight-regular, 400);
+}
+
+.ci-wizard__item-count {
+  flex: 0 0 auto;
+  padding: 1px var(--spacing-8, 8px);
+  border-radius: var(--radius-full, 9999px);
+  background: var(--surface-neutral-03, #e8ede8);
+  color: var(--text-caption, #617269);
+  font-size: var(--font-size-xs, 0.75rem);
+  line-height: var(--line-height-lg, 1.375rem);
+  white-space: nowrap;
+}
+
+.ci-wizard__item-go {
+  flex: 0 0 auto;
+  display: block;
+  width: 16px;
+  height: 16px;
+  color: var(--icon-muted, #526660);
+}
+
+.ci-wizard__item-go svg { width: 16px; height: 16px; display: block; }
+
+/* A search hit sits under the group it was found in: a plain row, so it
+   never competes with the group tiles above it, and it keeps its own
+   height rather than sharing out the body like they do. */
+.ci-wizard__item--sub {
+  flex: 0 0 auto;
+  min-height: 0;
+  max-height: none;
+  margin-top: calc(var(--spacing-4, 4px) * -1);
+  padding: var(--spacing-8, 8px) var(--spacing-16, 16px) var(--spacing-8, 8px) var(--spacing-32, 32px);
+  border: 0;
+  background: transparent;
+}
+
+.ci-wizard__item--sub:hover { background: var(--surface-neutral-02, #f4f6f4); }
+
+.ci-wizard__item--sub .ci-wizard__item-name {
+  /* The name is the row's only text here, so it takes the width and
+     leaves the chevron on the right edge, in line with the tiles'. */
+  flex: 1 1 auto;
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: var(--font-weight-regular, 400);
+  color: var(--text-description, #526660);
+}
+
+.ci-wizard__none {
+  margin: var(--spacing-16, 16px) var(--spacing-8, 8px);
+  color: var(--text-description, #526660);
+  font-size: var(--font-size-sm, 0.875rem);
+}
+
+/* ---- step 2: the carousel ---- */
+
+.ci-wizard__back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-4, 4px);
+  flex: 0 0 auto;
+  margin: 0 0 var(--spacing-12, 12px) calc(var(--spacing-8, 8px) * -1);
+  padding: var(--spacing-4, 4px) var(--spacing-8, 8px);
+  border: 0;
+  border-radius: var(--radius-button, 6px);
+  background: transparent;
+  color: var(--text-link, #006b5c);
+  font: inherit;
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: var(--line-height-sm, 1.125rem);
+  font-weight: var(--font-weight-medium, 500);
+  cursor: pointer;
+}
+
+.ci-wizard__back svg { width: 14px; height: 14px; }
+.ci-wizard__back:hover { background: var(--surface-neutral-02, #f4f6f4); }
+.ci-wizard__back:focus-visible { outline: 2px solid var(--border-focus, #0e8a78); outline-offset: 1px; }
+
+.ci-wizard__stage {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: stretch;
+  min-height: 0;
+  gap: var(--spacing-12, 12px);
+}
+
+.ci-wizard__stage .ci-wizard__arrow { align-self: center; }
+
+.ci-wizard__arrow {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: var(--radius-full, 9999px);
+  background: var(--surface-neutral-01, #fff);
+  color: var(--text-default, #172d2d);
+  cursor: pointer;
+}
+
+.ci-wizard__arrow svg { width: 16px; height: 16px; }
+.ci-wizard__arrow:hover:not([disabled]) { background: var(--surface-neutral-02, #f4f6f4); }
+.ci-wizard__arrow[disabled] { opacity: 0.3; cursor: default; }
+.ci-wizard__arrow:focus-visible { outline: 2px solid var(--border-focus, #0e8a78); outline-offset: 2px; }
+
+/* A fixed box: it takes whatever the pane has left over, which is a
+   constant, and the preview is centred inside it rather than sizing it —
+   so stepping through a group moves nothing but the card. */
+.ci-wizard__row {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--spacing-16, 16px);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-neutral-02, #f4f6f4);
+}
+
+/* The strip is the real grid width and the card inside it is a real
+   card at its real size; the whole thing is then scaled down to fit the
+   dialog. Laying the card out at dialog width instead would squeeze its
+   contents and a Small card would read as cramped rather than small. */
+.ci-wizard__strip {
+  display: flex;
+  /* The card is centred in the row it stands for, so the preview sits in
+     the middle of the stage while its width still reads as a share of a
+     real row. */
+  justify-content: center;
+  width: var(--ci-row-w, 1214px);
+  transform: translate(var(--ci-row-dx, 0px), var(--ci-row-dy, 0px)) scale(var(--ci-row-scale, 1));
+  transform-origin: top left;
+}
+
+.ci-wizard__card {
+  min-width: 0;
+  transition: width 0.18s ease;
+}
+
+.ci-wizard__card .d1-brief__card { pointer-events: none; }
+
+.ci-wizard__dots {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-8, 8px);
+  margin: var(--spacing-16, 16px) 0;
+}
+
+.ci-wizard__dot {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--surface-neutral-04, #dde2de);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.ci-wizard__dot.is-on { background: var(--text-default, #172d2d); }
+.ci-wizard__dot:focus-visible { outline: 2px solid var(--border-focus, #0e8a78); outline-offset: 2px; }
+
+.ci-wizard__fields {
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: var(--radius-lg, 8px);
+  overflow: hidden;
+}
+
+.ci-wizard__field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-16, 16px);
+  min-height: 48px;
+  padding: var(--spacing-8, 8px) var(--spacing-16, 16px);
+  border-bottom: 1px solid var(--border-subtle, #dde2de);
+}
+
+.ci-wizard__field:last-child { border-bottom: 0; }
+
+.ci-wizard__field dt {
+  color: var(--text-caption, #617269);
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: var(--line-height-sm, 1.125rem);
+}
+
+.ci-wizard__field dd {
+  margin: 0;
+  color: var(--text-default, #172d2d);
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: var(--line-height-sm, 1.125rem);
+}
+
+.ci-wizard__name { font-weight: var(--font-weight-medium, 500); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ci-wizard__card { transition: none; }
+}
+
+@media (max-width: 760px) {
+  .ci-wizard__body { padding: var(--spacing-16, 16px); }
+  .ci-wizard__arrow { width: 28px; height: 28px; }
+}
+
+/* ---- the drawer (option A) ----------------------------------- */
+
+/* Narrow enough that the grid stays visible and reflows live behind it,
+   which is the whole point of Base44's model and of 02 §7.3's
+   "panel leaves the grid visible while you work". */
+.ci-drawer {
+  position: fixed;
+  /* Below the lab strip, not under it — at top: 0 the strip covered the
+     drawer's own title and close button. */
+  top: var(--ci-bar-h);
+  right: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--ci-drawer-w), 100vw);
+  height: calc(100vh - var(--ci-bar-h));
+  background: var(--surface-neutral-01, #fff);
+  box-shadow: -8px 0 32px -12px rgba(23, 45, 45, 0.28);
+}
+
+.ci-drawer[hidden] { display: none; }
+
+/* The portal yields the drawer's width instead of being covered by it.
+   Base44's dashboard reflows live behind its panel, and that is the whole
+   argument for this option — you cannot judge a layout change you cannot
+   see. 02 §7.3 says the same: "panel leaves the grid visible while you
+   work". */
+body[data-ci-drawer-open="true"] .d1-shell {
+  width: calc(100% - var(--ci-drawer-w));
+  transition: width 0.18s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-ci-drawer-open="true"] .d1-shell { transition: none; }
+}
+
+@media (max-width: 920px) {
+  /* Too narrow to give the drawer its own column — it overlays instead. */
+  body[data-ci-drawer-open="true"] .d1-shell { width: 100%; }
+}
+
+/* One line, not three. The old head stacked a title and a sentence of
+   explanation over 91px of the panel — the group labels below say
+   the same thing where the eye already is. */
+.ci-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-12, 12px);
+  flex: 0 0 auto;
+  padding: var(--spacing-12, 12px) var(--spacing-12, 12px) var(--spacing-12, 12px) var(--spacing-16, 16px);
+  border-bottom: 1px solid var(--border-subtle, #dde2de);
+}
+
+.ci-drawer__title {
+  margin: 0;
+  font-size: var(--font-size-md, 1rem);
+  font-weight: var(--font-weight-semibold, 600);
+  line-height: var(--line-height-lg, 1.375rem);
+}
+
+.ci-drawer__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--spacing-16, 16px) var(--spacing-16, 16px) var(--spacing-24, 24px);
+}
+
+.ci-drawer__group {
+  margin: var(--spacing-16, 16px) 0 var(--spacing-8, 8px);
+  color: var(--text-caption, #617269);
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: var(--font-weight-medium, 500);
+  line-height: var(--line-height-xs, 1rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ci-drawer__group:first-child { margin-top: 0; }
+
+.ci-drawer__none {
+  margin: 0;
+  padding: var(--spacing-8, 8px) var(--spacing-12, 12px);
+  color: var(--text-description, #526660);
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: var(--line-height-lg, 1.375rem);
+}
+
+.ci-drawer__rule {
+  height: 1px;
+  margin: var(--spacing-24, 24px) 0 var(--spacing-16, 16px);
+  background: var(--border-subtle, #dde2de);
+}
+
+.ci-drawer__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-8, 8px);
+  flex: 0 0 auto;
+  padding: var(--spacing-12, 12px) var(--spacing-16, 16px);
+  border-top: 1px solid var(--border-subtle, #dde2de);
+}
+
+/* A card that is on your home is a solid object you can pick up; one
+   that is not is a line of text you can click. The difference is the
+   container, not a tick — you should be able to see what your home
+   holds without reading a single checkbox. */
+.ci-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8, 8px);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--spacing-8, 8px) var(--spacing-12, 12px);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg, 8px);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  color: var(--text-default, #172d2d);
+}
+
+.ci-row + .ci-row { margin-top: var(--spacing-4, 4px); }
+
+.ci-row--on {
+  cursor: grab;
+  background: var(--surface-neutral-01, #fff);
+  border-color: var(--border-subtle, #dde2de);
+  box-shadow: 0 1px 2px rgba(23, 45, 45, 0.04);
+}
+
+.ci-row--on:hover { border-color: var(--border-strong, #c5cec8); }
+.ci-row--on:active { cursor: grabbing; }
+
+.ci-row--on:focus-visible {
+  outline: 2px solid var(--border-focus, #0e8a78);
+  outline-offset: 1px;
+}
+
+.ci-row--off {
+  cursor: pointer;
+  /* Same text colour as the rows above: these are real cards you can
+     have, not disabled ones. The container carries the difference. */
+  color: var(--text-default, #172d2d);
+}
+
+.ci-row--off:hover {
+  background: var(--surface-neutral-02, #f4f6f4);
+  color: var(--text-default, #172d2d);
+}
+
+.ci-row--off:focus-visible {
+  outline: 2px solid var(--border-focus, #0e8a78);
+  outline-offset: 1px;
+}
+
+.ci-row.is-dragging { opacity: 0.45; }
+
+/* The drop line sits in the 4px gutter between rows, so nothing shifts
+   while you drag — the list stays still and only the line moves. */
+.ci-row.is-dropbefore::before,
+.ci-row.is-dropafter::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--interactive-default, #004c45);
+}
+
+.ci-row.is-dropbefore::before { top: -4px; }
+.ci-row.is-dropafter::after { bottom: -4px; }
+
+.ci-row__grip {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  color: var(--icon-disabled, #8a9a90);
+}
+
+.ci-row__grip svg { width: 16px; height: 16px; display: block; }
+.ci-row--on:hover .ci-row__grip { color: var(--icon-muted, #526660); }
+
+.ci-row__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: var(--line-height-lg, 1.375rem);
+}
+
+.ci-row--on .ci-row__name { font-weight: var(--font-weight-medium, 500); }
+
+.ci-row__add {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  color: var(--icon-muted, #526660);
+}
+
+.ci-row__add svg { width: 16px; height: 16px; display: block; }
+
+.ci-row__drop {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm, 4px);
+  background: transparent;
+  color: var(--icon-muted, #526660);
+  cursor: pointer;
+}
+
+.ci-row__drop svg { width: 16px; height: 16px; display: block; }
+
+.ci-row__drop:hover {
+  background: var(--surface-negative, #fff1f1);
+  color: var(--icon-negative, #db2b2b);
+}
+
+.ci-row__drop:focus-visible {
+  outline: 2px solid var(--border-focus, #0e8a78);
+  outline-offset: 1px;
+}
+
+/* Option A's size picker: three bars of increasing width, the current
+   one filled. The drawer already owns what shows and the order it shows
+   in, so size joins the same row — and a picture of the width reads
+   faster down a list than the words Small, Medium, Large. */
+.ci-bars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  padding: 0 var(--spacing-4, 4px);
+}
+
+.ci-bars__btn {
+  display: grid;
+  place-items: center;
+  /* Auto width so each button is only as wide as the bar it shows. */
+  width: auto;
+  height: 20px;
+  padding: 0 1px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ci-bars__bar {
+  display: block;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--surface-neutral-04, #dde2de);
+  transition: background-color 0.12s ease;
+}
+
+.ci-bars__bar--small  { width: 6px; }
+.ci-bars__bar--medium { width: 12px; }
+.ci-bars__bar--large  { width: 18px; }
+
+.ci-bars__btn:hover .ci-bars__bar { background: var(--border-strong, #c5cec8); }
+.ci-bars__btn.is-on .ci-bars__bar { background: var(--interactive-default, #004c45); }
+.ci-bars__btn:focus-visible { outline: 2px solid var(--border-focus, #0e8a78); outline-offset: 1px; border-radius: var(--radius-sm, 4px); }
+
+/* ---- the undo snackbar --------------------------------------- */
+
+/* The one thing every competitor flow is missing. */
+.ci-snack {
+  position: fixed;
+  left: 50%;
+  bottom: var(--spacing-24, 24px);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-16, 16px);
+  padding: var(--spacing-12, 12px) var(--spacing-12, 12px) var(--spacing-12, 12px) var(--spacing-16, 16px);
+  transform: translateX(-50%);
+  border-radius: var(--radius-lg, 8px);
+  background: var(--surface-inverse, #172d2d);
+  color: var(--text-inverse, #fff);
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: var(--line-height-sm, 1.125rem);
+  box-shadow: 0 8px 24px -8px rgba(23, 45, 45, 0.4);
+}
+
+.ci-snack[hidden] { display: none; }
+
+.ci-snack__undo {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-teal-30, #8ed8ca);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: var(--font-weight-medium, 500);
+  cursor: pointer;
+}
+
+.ci-snack__undo:hover { text-decoration: underline; }
+.ci-snack__undo:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: var(--radius-sm, 4px); }
+
+/* ---- the lab strip ------------------------------------------- */
+
+/* A toolbar across the top of the window with the portal below it,
+   rather than a pill floating over the hero. The portal keeps the whole
+   of the remaining viewport, so nothing the lab adds can ever sit on the
+   hero, a card, or the composer. */
+
+body { padding-top: var(--ci-bar-h); }
+
+:root {
+  --ci-bar-h: 52px;
+  /* Grip, name, size bars and the remove button fit at 360 without a
+     label wrapping; the panel is narrow so the grid behind it keeps as
+     much of the portal as possible. */
+  --ci-drawer-w: 360px;
+  /* One row of cards at today's content height — a Large card is two of
+     these plus the gap between them. */
+  --ci-card-h: 297px;
+}
+
+.d1-shell { height: calc(100vh - var(--ci-bar-h)) !important; }
+
+.ci-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-16, 16px);
+  height: var(--ci-bar-h);
+  padding: 0 var(--spacing-16, 16px);
+  border-bottom: 1px solid var(--border-subtle, #dde2de);
+  background: var(--surface-neutral-01, #fff);
+}
+
+.ci-bar__brand {
+  flex: 0 0 auto;
+  color: var(--text-default, #172d2d);
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: var(--font-weight-semibold, 600);
+  line-height: var(--line-height-sm, 1.125rem);
+}
+
+.ci-bar__brand::after {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 16px;
+  margin-left: var(--spacing-16, 16px);
+  background: var(--border-subtle, #dde2de);
+  vertical-align: -3px;
+}
+
+.ci-bar__switch { flex: 0 0 auto; }
+
+/* One line, and the first thing to go when the window narrows — it is a
+   caption, not a control. */
+.ci-bar__hint {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-caption, #617269);
+  font-size: var(--font-size-xs, 0.75rem);
+  line-height: var(--line-height-xs, 1rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ci-bar__actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12, 12px);
+  margin-left: auto;
+}
+
+/* Edit mode's Cancel / Save live here rather than in a second floating
+   bar, with the dirty state Whop, Aboard and Xero all lack. */
+
+@media (max-width: 1180px) {
+  .ci-bar__hint { display: none; }
+}
+
+@media (max-width: 760px) {
+  .ci-bar__brand { display: none; }
+  .ci-bar { gap: var(--spacing-8, 8px); padding: 0 var(--spacing-8, 8px); }
+}
+
+/* ---- new card body types ------------------------------------- */
+
+/* digest, meter and the checklist pips are body types the portal has
+   not rendered before. They sit INSIDE the card and use the same type
+   ramp and tokens as the three that exist, so a new card is
+   indistinguishable in style from the ones already there. */
+
+.ci-digest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-12, 12px);
+  margin: 0;
+}
+
+.ci-digest > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-12, 12px);
+  padding-bottom: var(--spacing-12, 12px);
+  border-bottom: 1px solid var(--border-subtle, #dde2de);
+}
+
+.ci-digest > div:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.ci-digest dt {
+  min-width: 0;
+  color: var(--text-default, #172d2d);
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: var(--line-height-md, 1.25rem);
+}
+
+.ci-digest dt b { font-weight: var(--font-weight-semibold, 600); }
+
+.ci-digest dd {
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--text-caption, #617269);
+  font-size: var(--font-size-xs, 0.75rem);
+  line-height: var(--line-height-xs, 1rem);
+}
+
+.ci-meter { display: flex; flex-direction: column; gap: var(--spacing-8, 8px); }
+
+.ci-meter__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-8, 8px);
+}
+
+.ci-meter__pkg {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-description, #526660);
+  font-size: var(--font-size-xs, 0.75rem);
+  line-height: var(--line-height-xs, 1rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ci-meter__pct {
+  color: var(--text-default, #172d2d);
+  font-size: var(--font-size-2xl, 1.25rem);
+  font-weight: var(--font-weight-medium, 500);
+  line-height: var(--line-height-2xl, 1.625rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.ci-meter__track {
+  height: 8px;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--surface-neutral-03, #e8ede8);
+  overflow: hidden;
+}
+
+.ci-meter__fill {
+  height: 100%;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--interactive-default, #004c45);
+}
+
+.ci-meter__sub {
+  margin: 0;
+  color: var(--text-caption, #617269);
+  font-size: var(--font-size-xs, 0.75rem);
+  line-height: var(--line-height-xs, 1rem);
+}
+
+.ci-check {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-12, 12px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ci-check__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-12, 12px);
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: var(--line-height-md, 1.25rem);
+}
+
+.ci-check__row b { font-weight: var(--font-weight-semibold, 600); }
+
+.ci-check__row em {
+  flex: 0 0 auto;
+  color: var(--text-caption, #617269);
+  font-size: var(--font-size-xs, 0.75rem);
+  font-style: normal;
+}
+
+.ci-check__pips {
+  display: flex;
+  gap: 4px;
+  margin-top: var(--spacing-8, 8px);
+}
+
+.ci-check__pips i {
+  flex: 1 1 auto;
+  height: 4px;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--surface-neutral-03, #e8ede8);
+}
+
+.ci-check__pips i.is-on { background: var(--interactive-default, #004c45); }
+
+/* ---- reduced motion ------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .ci-cardmenu__btn,
+  .ci-size,
+  .ci-addtile { transition: none; }
+}

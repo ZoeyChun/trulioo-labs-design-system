@@ -1,0 +1,317 @@
+/* ============================================================
+   Demo 3 — KYB workspace canvas
+   ============================================================
+   Loaded last on kyb-workspace/index.html, after every demo-3
+   stylesheet and after the inline hero-critical block, so the few
+   rules here that have to beat an existing `!important` can do it
+   on document order rather than by escalating specificity.
+
+   The shape of the page:
+
+     .d1-shell
+       .d1-rail            72px, unchanged
+       .d3-canvas          flex row
+         .d3-chat-pane     TruAI — docked on the KYB screens
+         .kw-stage         NEW — the canvas
+           .kw-stage__dots   dot field, painted on neutral-02
+           .kw-stage__body   the white sheet; holds .d1-main untouched
+
+   SCOPE — every rule here is behind :not([data-d3-view="home"]).
+   The canvas is a KYB-screen treatment only: home renders exactly as
+   it does in ../index.html — full width, no dot ground, no sheet, and
+   no docked chat panel. .kw-stage is an inert pass-through there, and
+   §4 is what keeps it that way.
+
+   Nothing reaches inside .d1-main. Every KYB surface that already
+   lives there (slot, drawer, map, report) keeps the layout it has
+   in ../index.html — which is what lets the remaining screens move
+   over without being rebuilt.
+   ------------------------------------------------------------------ */
+
+/* ------------------------------------------------------------------
+   1 · Stage
+   ------------------------------------------------------------------ */
+
+.kw-stage {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+
+  /* One measure for every canvas screen — and it is the white sheet
+     itself that takes it, not just the content inside. The sheet sits
+     on the dot ground; it is not the ground's full width. */
+  --kw-content-max: 600px;
+}
+
+/* The canvas ground. Everything above it is either the dot field or
+   content that floats on top. */
+.kw-shell:not([data-d3-view="home"]) .kw-stage {
+  /* Centres the sheet vertically; the padding is the minimum inset it
+     keeps when the content is tall enough to use the whole stage. */
+  justify-content: center;
+  padding: 20px;
+  background: var(--surface-neutral-02, #f4f6f4);
+}
+
+.kw-stage__dots {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The foreground sheet: white, capped, centred on the dot ground. Every
+   KYB screen's content lives inside it, so the canvas edge is drawn
+   once here instead of by each surface. */
+.kw-shell:not([data-d3-view="home"]) .kw-stage__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 0;
+  /* Hug the content vertically — shrink past the stage when the content
+     is taller, never stretch to fill it. A short screen in a sheet the
+     full height of the window is mostly empty white. */
+  flex: 0 1 auto;
+  width: 100%;
+  max-width: var(--kw-content-max, 600px);
+  margin: 0 auto;
+  background: var(--surface-neutral-01, #fff);
+  border: 1px solid var(--border-subtle, #dde2de);
+  border-radius: 16px;
+  box-shadow:
+    0 1px 2px rgba(22, 33, 27, 0.05),
+    0 14px 36px rgba(22, 33, 27, 0.08);
+  overflow: hidden;
+}
+
+/* .d1-main no longer draws its own card — the sheet above is the card.
+   Without this it would be a white sheet with elevation inside a white
+   sheet with elevation. */
+.kw-shell:not([data-d3-view="home"]) .kw-stage__body .d1-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+/* ------------------------------------------------------------------
+   1b · Map keeps the full stage
+
+   The sheet's cap is right for every screen that is a document — a
+   question, a landing. The map is not a document; it is a canvas, and
+   a 600px letterbox of it is useless. It takes the stage width, and
+   its height.
+
+   This does mean the sheet widens on the way into the map. The jump is
+   the price of the cap; dropping this rule makes everything 600px if
+   that trade reads better.
+
+   The :not() matters. Waiting-for-country lives on the *map* surface —
+   .d3-kyb-map__await overlays the Leaflet pane rather than replacing
+   it — so keying on the surface alone would widen the one screen this
+   cap exists for. The await panel's own [hidden] is what separates
+   "the map" from "the question drawn over the map".
+   ------------------------------------------------------------------ */
+.kw-shell[data-d3-view="chat"] .kw-stage__body:has([data-d3-kyb-surface="map"]):not(:has([data-d3-kyb-map-await]:not([hidden]))) {
+  /* Full height as well as full width — hugging a Leaflet pane gives it
+     nothing to be as tall as. */
+  flex: 1 1 auto;
+  max-width: none;
+}
+
+/* ------------------------------------------------------------------
+   1c · Report — crumb on the ground, card carries the shadow
+
+   The sheet would be a second container around a report that already
+   is one. Drop it. The breadcrumb ("KYB Verification / Meridian
+   Analytics Inc.") stays in the detail header, which now paints
+   straight on the stage ground, and the live report card takes the
+   shadow the sheet used to own.
+
+   The dot field comes off on this step. It sits under that crumb, and
+   an 18px grid of dots through the type is the thing being avoided.
+
+   The stage's 20px padding existed to inset that sheet from the canvas
+   edge. With the sheet gone it is just an empty frame, so the report
+   step drops it. The detail keeps its own 20px, which is the gap the
+   breadcrumb and the card's shadow sit in.
+   ------------------------------------------------------------------ */
+.kw-shell[data-d3-view="chat"] .kw-stage:has([data-d3-kyb-surface="report"]) {
+  padding: 0;
+}
+
+.kw-shell[data-d3-view="chat"] .kw-stage:has([data-d3-kyb-surface="report"]) .kw-stage__dots {
+  display: none;
+}
+
+.kw-shell[data-d3-view="chat"] .kw-stage__body:has([data-d3-kyb-surface="report"]) {
+  flex: 1 1 auto;
+  max-width: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+/* The report body still scrolls inside the card. These ancestors were
+   clipping the card's shadow at the padding edge. */
+.kw-shell[data-d3-view="chat"] .kw-stage__body:has([data-d3-kyb-surface="report"]) .d1-main,
+.kw-shell[data-d3-view="chat"] .d3-workspace[data-d3-kyb-surface="report"],
+.kw-shell[data-d3-view="chat"] .d3-workspace[data-d3-kyb-surface="report"] .d3-workspace__detail {
+  overflow: visible;
+}
+
+/* Same shadow as the landing's recent-list container — one layer, no
+   negative spread. overflow stays on the body, not the card: clipping
+   the card itself masks the shadow into a tighter corner. */
+.kw-shell[data-d3-view="chat"] .d3-workspace[data-d3-kyb-surface="report"] .d3-kyb-resume.is-live {
+  overflow: visible;
+  border: 1px solid var(--border-subtle, #dde2de);
+  box-shadow: var(--kw-elevation-card, 0 12px 24px rgba(138, 154, 144, 0.22));
+}
+
+.kw-shell[data-d3-view="chat"] .d3-workspace[data-d3-kyb-surface="report"] .d3-kyb-resume.is-live .d3-kyb-resume__body {
+  border-radius: 15px;
+}
+
+/* Waiting-for-country sits on the map surface, so .d3-kyb-map is what
+   the sheet is hugging. Absolute positioning (inset: 0 over the Leaflet
+   pane) gives it no intrinsic height, so the sheet would collapse — the
+   panel goes in-flow and the map chrome underneath comes out.
+
+   Scoped to the map surface. is-awaiting-country outlives the step —
+   d3-kyb-map-search.js only clears it on the next search — and
+   d3-workspace.css hides .d3-kyb-map on the resume and report
+   surfaces. Without the surface in the selector, `display: block` here
+   beats that and the country step reappears above the KYB landing. */
+.kw-shell .d3-workspace[data-d3-kyb-surface="map"] .d3-kyb-map.is-awaiting-country {
+  position: static;
+  inset: auto;
+  display: block;
+  height: auto;
+  min-height: 0;
+}
+
+.kw-shell .d3-workspace[data-d3-kyb-surface="map"] .d3-kyb-map.is-awaiting-country .d3-kyb-map__leaflet,
+.kw-shell .d3-workspace[data-d3-kyb-surface="map"] .d3-kyb-map.is-awaiting-country .d3-kyb-map__overlay {
+  display: none;
+}
+
+.kw-shell .d3-workspace[data-d3-kyb-surface="map"] .d3-kyb-map.is-awaiting-country .d3-kyb-map__await {
+  position: static;
+}
+
+/* The landing hero sits clamp(56px, 14vh, 140px) from the top for a
+   full-bleed page. In a 600px sheet that reads as a hole. */
+.kw-shell:not([data-d3-view="home"]) .kw-stage__body .d3-workspace__landing {
+  gap: 36px;
+  /* Published so the Split scroller can bleed back out to the sheet
+     edge — see landing-layouts.css. Matches the padding-inline on
+     .d3-workspace__detail for the resume surface. */
+  --kw-landing-inset: 24px;
+}
+
+.kw-shell:not([data-d3-view="home"]) .kw-stage__body .d3-workspace__hero {
+  margin-top: clamp(24px, 6vh, 56px);
+}
+
+/* ------------------------------------------------------------------
+   2 · Docked TruAI column
+
+   On the KYB screens the panel is chrome, so the close control is
+   removed rather than left as a button whose effect
+   workspace-canvas.js undoes a frame later. Resize and full-canvas
+   stay — those are still useful.
+
+   Home keeps the parent behaviour: no panel until something opens one.
+   ------------------------------------------------------------------ */
+
+.kw-shell:not([data-d3-view="home"]) .d3-chat-pane__close,
+.kw-shell:not([data-d3-view="home"]) [data-d3-chat-close],
+.kw-shell:not([data-d3-view="home"]) [data-d3-askbar] {
+  display: none !important;
+}
+
+/* The pane keeps its 8px inset; drop the right margin so it reads as
+   one column butted against the canvas rather than floating in it. */
+.kw-shell:not([data-d3-view="home"])[data-d3-chat="open"] .d3-chat-pane {
+  margin-right: 0;
+}
+
+/* ------------------------------------------------------------------
+   3 · Full canvas
+   ------------------------------------------------------------------ */
+
+/* TruAI full-canvas hides .d1-main upstream; hide the whole stage so
+   the dot ground goes with it. */
+.kw-shell[data-d3-chat="open"][data-d3-chat-size="full"] .kw-stage {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------------
+   4 · Home is the parent page
+
+   .kw-stage has to exist on every view — it wraps .d1-main, and the
+   markup is one document. On home it is an inert pass-through: no
+   ground, no dots, no sheet, nothing between .d3-canvas and .d1-main
+   but two transparent boxes. Everything above is scoped away from
+   home; these rules neutralise the structure that is left.
+   ------------------------------------------------------------------ */
+
+.kw-shell[data-d3-view="home"] .kw-stage {
+  padding: 0;
+  background: transparent;
+}
+
+.kw-shell[data-d3-view="home"] .kw-stage__dots {
+  display: none;
+}
+
+.kw-shell[data-d3-view="home"] .kw-stage__body {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  /* .d1-main owns the scrollport on home (hero-critical block). */
+  overflow: visible;
+}
+
+/* ------------------------------------------------------------------
+   5 · Narrow viewports
+   ------------------------------------------------------------------ */
+
+@media (max-width: 720px) {
+  .kw-shell:not([data-d3-view="home"]) .kw-stage {
+    padding: 10px;
+  }
+
+  .kw-shell:not([data-d3-view="home"]) .kw-stage__body {
+    border-radius: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d3-canvas {
+    transition: none;
+  }
+}

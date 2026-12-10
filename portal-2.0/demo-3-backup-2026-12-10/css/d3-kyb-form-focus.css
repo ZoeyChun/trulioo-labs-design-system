@@ -1,0 +1,93 @@
+/* Demo 3 — the TruAI panel while the form is being filled in by hand.
+
+   Parked, the panel stops being a chat: the thread, prompts and composer go,
+   and a quieter surface says why it is waiting and how to get it back. */
+
+.d3-formfocus {
+  display: none;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: var(--spacing-24, 24px);
+  box-sizing: border-box;
+}
+
+.d1-shell[data-d3-form-focus="on"] .d3-formfocus {
+  display: flex;
+}
+
+/* The parked panel is not where the work is happening — it steps back, onto the
+   same neutral the canvas and the panel's own cards already use. */
+.d1-shell[data-d3-form-focus="on"] .d3-chat-pane {
+  background: var(--surface-neutral-02, #f4f6f4);
+}
+
+/* The header paints a white gradient so the thread can scroll away under it.
+   Parked there is no thread, and the white read as a band across the top. */
+.d1-shell[data-d3-form-focus="on"] .d3-chat-pane__head {
+  background: none;
+}
+
+.d1-shell[data-d3-form-focus="on"] .d3-chat-pane__head::after {
+  display: none;
+}
+
+/* Nothing to expand into while parked. */
+.d1-shell[data-d3-form-focus="on"] .d3-chat-pane__expand {
+  pointer-events: none;
+}
+
+.d1-shell[data-d3-form-focus="on"] .d3-chat-pane__empty,
+.d1-shell[data-d3-form-focus="on"] .d3-chat-pane__thread,
+.d1-shell[data-d3-form-focus="on"] .d3-chat-pane__composer {
+  display: none;
+}
+
+.d3-formfocus__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-12, 12px);
+  max-width: 320px;
+  text-align: center;
+}
+
+.d3-formfocus__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--spacing-4, 4px);
+  border-radius: 50%;
+  background: var(--surface-neutral-03, #e8ede8);
+  color: var(--text-description, #5c6b6b);
+}
+
+.d3-formfocus__title {
+  margin: 0;
+  font-family: var(--font-family-display, "Tobias", Georgia, serif);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 26px;
+  color: var(--text-default, #172d2d);
+}
+
+.d3-formfocus__note {
+  margin: 0;
+  font-size: var(--font-size-sm, 14px);
+  line-height: 20px;
+  color: var(--text-description, #5c6b6b);
+}
+
+/* "Changes will be lost" — small, centred, over the whole app. */
+.d3-formfocus-dialog .tds-dialog__footer-row {
+  justify-content: flex-end;
+}
+
+.d3-formfocus-dialog .tds-dialog__footer-actions {
+  display: flex;
+  gap: var(--spacing-8, 8px);
+  flex-wrap: wrap;
+}
