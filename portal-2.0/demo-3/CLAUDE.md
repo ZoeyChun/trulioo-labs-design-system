@@ -50,6 +50,18 @@ Every way of starting a verification must add one, including the manual form sub
 
 **Copy** — The AI disclaimer reads "AI can make mistakes", not "Tru AI". The side menu item is "KYB".
 
+## Single-panel options (`single-panel/`)
+
+Three pages, one codebase. A UI change that applies to every option goes in the shared files; only option-specific rules go in an option file.
+
+| Page | Report | Chat card | Option files |
+|---|---|---|---|
+| `index.html` (option 1) | right panel | full Overview + accordion | `css/single-panel-result-card.css`, `js/single-panel-panel.js`, `js/result-card.js` |
+| `index-in-chat.html` (option 2) | inside the chat first, View report sends it right | compact | `css/single-panel-in-chat.css`, `js/single-panel-in-chat.js` |
+| `index-card.html` (option 3) | right panel | compact arrow card | `css/single-panel-card.css`, `js/single-panel-panel.js`, `js/result-card-compact.js` |
+
+Shared by all three: `css/single-panel.css`, `js/single-panel.js` (exposes `window.SinglePanel`; each option file ends with `SinglePanel.start({ place, watch, onReportReady, init })`), `js/report-tabs.js`. Bump `?v=` in all three pages when a shared file changes.
+
 ## Where things live
 
 | Area | File |

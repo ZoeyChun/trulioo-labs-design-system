@@ -1,21 +1,21 @@
-/* Demo 3 — single panel variant.
+/* Demo 3 — single panel: the rules every option shares (loaded by all three pages).
 
-   KYB (home-started verification and the KYB menu) has one canvas instead of a
-   chat panel beside a workspace:
-     - the chat fills the canvas: no rounded card, no gap, no dotted ground, no
-       expand / minimize buttons, no progress tracker
-     - a finished run ends with the summary card and its View button; View opens the
-       report on the right, Demo 3's split (data-sp-split on the shell, set by
-       js/single-panel.js), and the rules below step aside
-     - the KYB menu landing is "Hi, I'm TruAI" + AI chat / Manual form tabs
+   KYB (home-started verification and the KYB menu) has one canvas instead of a chat panel
+   beside a workspace: the chat fills the canvas (no rounded card, no gap, no dotted ground,
+   no expand / minimize buttons, no progress tracker), and the KYB menu landing sits above
+   the floating composer. A report is opened on the right (Demo 3's split, data-sp-split on
+   the shell) or inside the chat, depending on the option (js/single-panel-*.js).
+
+   Option-only rules live next to this file, so a change here reaches every option:
+     single-panel-result-card.css   option 1: result card with the Overview and its accordion
+     single-panel-in-chat.css       option 2: report inside the chat, compact card
+     single-panel-card.css          option 3: compact card, report on the right
 
    Everything is scoped to the KYB chat view, so Transactions keeps its split view.
    Desktop only: below 721px the panel already collapses to the ask bar. */
 
 @media (min-width: 721px) {
-
   /* ---- 1. The chat is the canvas ---------------------------------------- */
-
   .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"])[data-d3-chat="open"] .d1-main {
     display: none !important;
   }
@@ -50,9 +50,7 @@
   }
 
   /* Expand stays while a report is open: expanding the chat there returns to the full chat. */
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:not([data-sp-split]) .d3-chat-pane__expand,
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__close,
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__resize {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:not([data-sp-split]) .d3-chat-pane__expand, .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__close, .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__resize {
     display: none !important;
   }
 
@@ -91,10 +89,7 @@
     background: var(--surface-neutral-02, #f4f6f4);
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane :is(
-    .d3-kyb-resume,
-    .d3-kyb-wizard
-  ) {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane :is( .d3-kyb-resume, .d3-kyb-wizard ) {
     background-color: var(--surface-neutral-01, #fff);
   }
 
@@ -118,8 +113,7 @@
   }
 
   /* No dotted ground, no map, no progress tracker. */
-  .d3-kyb-dots,
-  .d3-kyb-map {
+  .d3-kyb-dots, .d3-kyb-map {
     display: none !important;
   }
 
@@ -184,8 +178,7 @@
   }
 
   /* No extra gap between the end of a response and the composer. */
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > .d1-thread,
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > [data-d1-follow] {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > .d1-thread, .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > [data-d1-follow] {
     margin-bottom: 0;
   }
 
@@ -197,18 +190,21 @@
     flex: none;
   }
 
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > .d1-thread { order: 0; }
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > [data-d1-follow] { order: 1; }
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > .sp-spacer { order: 2; }
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > .d1-thread {
+ order: 0;
+  }
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > [data-d1-follow] {
+ order: 1;
+  }
+
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__thread > .sp-spacer {
+ order: 2;
+  }
 
   /* No suggestions while a verification is running; they come back with the finished response. */
   .d1-shell[data-d3-chat-mode="kyb"][data-d3-ai-step="investigating"] .d1-follow {
     display: none !important;
-  }
-
-  /* The chat's copy of the summary is the hero card only. */
-  .sp-ov .d3h-card--hero {
-    margin-bottom: 0;
   }
 
   /* js/d3-chat-follow.js adds a 28% tail under the thread so the latest message can sit
@@ -219,11 +215,8 @@
   }
 
   /* ---- 2. Report on the right ------------------------------------------ */
-
   /* The ground behind the two cards is the full chat's ground. */
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"][data-sp-split]:not([data-d3-chat-size="full"]),
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"][data-sp-split]:not([data-d3-chat-size="full"]) .d3-canvas,
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"][data-sp-split]:not([data-d3-chat-size="full"]) .d1-main {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"][data-sp-split]:not([data-d3-chat-size="full"]), .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"][data-sp-split]:not([data-d3-chat-size="full"]) .d3-canvas, .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"][data-sp-split]:not([data-d3-chat-size="full"]) .d1-main {
     background: var(--surface-neutral-02, #f4f6f4);
   }
 
@@ -233,7 +226,6 @@
   }
 
   /* ---- 3. KYB menu landing ---------------------------------------- */
-
   .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__empty {
     justify-content: flex-start;
     align-items: center;
@@ -299,12 +291,9 @@
   .d3-formfocus {
     display: none !important;
   }
-}
 
-@media (min-width: 721px) {
   /* The landing's own title replaces the TruAI orb and "Hi, I'm TruAI". */
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__empty > .d3-ai-hero,
-  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__empty > div:not(.sp-panel):not(.d3-chat-pane__composer) {
+  .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__empty > .d3-ai-hero, .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"]:is(:not([data-sp-split]), [data-d3-chat-size="full"]) .d3-chat-pane__empty > div:not(.sp-panel):not(.d3-chat-pane__composer) {
     display: none !important;
   }
 
@@ -323,252 +312,14 @@
     right: 60px; /* 20 edge + 28 New chat button + 12 gap */
   }
 
-  .d1-shell:not([data-d3-chat-mode="kyb"]) .d3-chat-pane > .d3-demo-prefill,
-  .d3-chat-pane.is-active > .d3-demo-prefill {
+  .d1-shell:not([data-d3-chat-mode="kyb"]) .d3-chat-pane > .d3-demo-prefill, .d3-chat-pane.is-active > .d3-demo-prefill {
     display: none; /* only the KYB landing / manual form needs it */
   }
 }
-
 /* The document never scrolls (body is overflow:hidden), so its reserved scrollbar gutter
    only showed as a blank strip down the right edge. */
 html {
   scrollbar-gutter: auto;
-}
-
-/* ---- Result card in the chat (js/result-card.js) -------------------------
-
-   The report's Overview card in the chat: name + verdict tag + View report, then the
-   Overview itself (risk score, key findings, entity facts). */
-.d1-report-ready.sp-rc-card .d1-report-ready__addr,
-.d1-report-ready.sp-rc-card .d1-report-ready__reg,
-.d1-report-ready.sp-rc-card .d3-rc__body {
-  display: none;
-}
-
-/* The card is one outlined box (border-strong) holding the header (name, verdict, View report)
-   and the Overview card; the Overview card keeps its tinted frame inside it. */
-.d1-report-ready[data-d3-rc].sp-rc-card .d1-report-ready__card {
-  padding: var(--spacing-24, 24px);
-  border: 1px solid var(--border-strong, #c5cec8);
-  background: var(--surface-neutral-01, #ffffff);
-  row-gap: var(--spacing-16, 16px);
-}
-
-.sp-rc__head {
-  display: flex;
-  flex: 1 0 100%;
-  flex-wrap: wrap;
-  align-items: flex-start; /* View report stays at the top right however the name wraps */
-  gap: var(--spacing-12, 12px);
-}
-
-.sp-rc__head .d1-report-ready__meta {
-  flex: 1 1 240px;
-  min-width: 0;
-}
-
-.sp-rc__head > .tds-btn {
-  flex: none;
-}
-
-.sp-rc__head > .tds-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-4, 4px);
-}
-
-.sp-rc__arrow {
-  flex: none;
-}
-
-.sp-rc__lbl {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-4, 4px);
-}
-
-.sp-rc__lbl--viewing,
-.sp-rc__head > .is-viewing .sp-rc__lbl--view {
-  display: none;
-}
-
-/* The report on screen: the design system's secondary (neutral outlined) button. */
-.sp-rc__head > .is-viewing {
-  cursor: default;
-  pointer-events: none; /* already open: no hover, no press */
-}
-
-.sp-rc__head > .is-viewing .sp-rc__lbl--viewing {
-  display: inline-flex;
-}
-
-.sp-rc__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-4, 4px) var(--spacing-12, 12px);
-}
-
-.sp-rc__title .d1-report-ready__name {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 32px;
-}
-
-/* Report open: the card's header is the Figma "Verification result card": name (16/22) with
-   the verdict, and a plain text "Viewing" button. The summary accordion
-   stays below it. */
-.d1-report-ready[data-d3-rc].sp-rc-card.sp-acc-on .d1-report-ready__card {
-  padding: 17px;
-  border-color: var(--border-subtle, #dde2de);
-  border-radius: 16px;
-  row-gap: 0;
-}
-
-.sp-rc-card.sp-acc-on .sp-rc__head {
-  align-items: center;
-  flex-wrap: nowrap;
-}
-
-.sp-rc-card.sp-acc-on .sp-acc {
-  margin-top: var(--spacing-16, 16px); /* air between the address and the divider */
-}
-
-/* Small tag (Figma Tag, size small): 12px label, 2px 8px padding. */
-.sp-rc-card.sp-acc-on .sp-rc__title .d1-tag {
-  font-size: 12px;
-  line-height: 16px;
-  padding: 2px 8px;
-}
-
-.sp-rc-card.sp-acc-on .sp-rc__title {
-  gap: 2px var(--spacing-8, 8px);
-}
-
-.sp-rc-card.sp-acc-on .sp-rc__title .d1-report-ready__name {
-  color: var(--text-body, #172d2d);
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 22px;
-}
-
-.sp-rc__head > .is-viewing {
-  padding: var(--spacing-8, 8px) var(--spacing-12, 12px);
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--interactive-default, #004c45);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 18px;
-  box-shadow: none !important; /* the secondary button's hairline shadow */
-}
-
-.sp-ov {
-  flex: 1 0 100%;
-  min-width: 0;
-  text-align: left;
-}
-
-
-/* ---- Summary accordion in the chat card (js/result-card.js) -------------
-
-   With a report open on the right, the summary folds under a "Verification summary" row so
-   the chat does not repeat the report's Overview. Height animates through grid rows
-   (0fr <-> 1fr); the row itself slides in the same way. */
-.sp-acc {
-  flex: 1 0 100%;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.sp-acc__bar,
-.sp-acc__panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 360ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.sp-acc__bar-in,
-.sp-acc__panel-in {
-  min-height: 0;
-  overflow: hidden;
-}
-
-.sp-acc__panel-in {
-  opacity: 0;
-  transition: opacity 220ms ease;
-}
-
-/* Summary open (not folded): panel shown. The row is always there. */
-.sp-rc-card:not(.sp-acc-folded) .sp-acc__panel {
-  grid-template-rows: 1fr;
-}
-
-.sp-rc-card:not(.sp-acc-folded) .sp-acc__panel-in {
-  opacity: 1;
-  transition-delay: 90ms;
-}
-
-.sp-acc__bar {
-  grid-template-rows: 1fr;
-}
-
-/* The row's own spacing lives inside the animated box, so closed it takes no room. */
-.sp-acc__btn {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-8, 8px);
-  width: 100%;
-  padding: var(--spacing-12, 12px) 0 var(--spacing-12, 12px);
-  border: 0;
-  border-top: 1px solid var(--border-subtle, #e4e8e6); /* divider above the row */
-  background: transparent;
-  color: var(--text-secondary, #5b6560);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 20px;
-  text-align: left;
-  cursor: pointer;
-  transition: color 160ms ease;
-}
-
-.sp-acc__btn:hover {
-  color: var(--text-primary, #1b2a24);
-}
-
-.sp-acc__btn:focus-visible {
-  outline: 2px solid var(--border-focus, #2d7a5a);
-  outline-offset: 2px;
-  border-radius: var(--radius-md, 8px);
-}
-
-.sp-acc__caret {
-  flex: none;
-  color: var(--text-tertiary, #8a948e);
-  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.sp-acc__btn[aria-expanded="true"] .sp-acc__caret {
-  transform: rotate(180deg);
-}
-
-.sp-rc-card.sp-acc-folded .sp-acc__btn {
-  padding-bottom: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sp-acc__bar,
-  .sp-acc__panel,
-  .sp-acc__panel-in,
-  .sp-acc__caret {
-    transition: none;
-  }
 }
 
 /* ---- Report tabs (js/report-tabs.js) ----------------------------------------
@@ -657,9 +408,7 @@ html {
   opacity: 0;
 }
 
-.sp-tab.is-active .sp-tab__close,
-.sp-tab:hover .sp-tab__close,
-.sp-tab__close:focus-visible {
+.sp-tab.is-active .sp-tab__close, .sp-tab:hover .sp-tab__close, .sp-tab__close:focus-visible {
   opacity: 1;
 }
 
@@ -667,15 +416,15 @@ html {
   background: var(--surface-neutral-02, #f4f6f4);
 }
 
-/* Home briefing: the three cards are the same width (the base layout makes the first wider,
-   which does not hold up as the cards change). */
 @media (min-width: 1181px) {
+  /* Home briefing: the three cards are the same width (the base layout makes the first wider,
+   which does not hold up as the cards change). */
   .d1-home[data-d1-stage="home"][data-d1-repeat="true"] .d1-brief {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-
 /* Verification Summary: the counts are plain text, not red / amber / green. */
 .d1-brief__card--summary .d1-brief__rows dd {
   color: var(--text-caption);
 }
+

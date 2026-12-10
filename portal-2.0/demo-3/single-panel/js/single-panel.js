@@ -1,15 +1,18 @@
-/* Demo 3 — single panel variant (loaded last, after every Demo 3 script).
+/* Demo 3 — single panel: the code every option shares (loaded by all three pages, after every
+   Demo 3 script, before the option's own file).
 
-   One canvas for KYB. This file does three things and changes nothing else:
+   One canvas for KYB. This file does two things and changes nothing else:
    1. KYB landing. The empty chat holds the KYB workspace landing (title, country +
       search field, recent transactions) above the floating composer.
-   2. Report on the right. A finished verification ends with the summary card and its
-      View button in the chat. View (or opening a report from Recent transactions / Chats)
-      switches to Demo 3's split: chat on the left, the report in the workspace on the
-      right (data-sp-split on the shell). The workspace node is moved between the landing
-      and its Demo 3 home, never cloned, so every Demo 3 listener keeps working.
-   3. Housekeeping: Escape no longer minimizes the chat, and the "manual form blocks the
-      chat" parking is dropped (the tabs replace it). */
+   2. Housekeeping: Escape no longer minimizes the chat, and the "manual form blocks the
+      chat" parking is dropped (the tabs replace it).
+   It also keeps the thread scrolled the way this variant reads (every response from its
+   top) and hosts the composer.
+
+   Where a finished report is shown is the option's decision. Each option file ends with
+   SinglePanel.start({ place, watch, onReportReady, init }):
+     js/single-panel-panel.js     options 1 and 3: the report opens on the right (split)
+     js/single-panel-in-chat.js   option 2: the report sits inside the chat first */
 (function () {
   "use strict";
 
@@ -20,11 +23,20 @@
   var empty = pane && pane.querySelector(".d3-chat-pane__empty");
   if (!shell || !ws || !thread || !pane || !empty) return;
 
-  var revealing = false; /* a verification is running: the report waits for report-ready */
-  var held = false; /* the run finished; the report waits for View on the summary card */
+  var option = null; /* set by start() */
+  var SP = {
+    shell: shell,
+    ws: ws,
+    thread: thread,
+    pane: pane,
+    revealing: false, /* a verification is running: the report waits for report-ready */
+    manualPanel: null, /* the landing panel the workspace waits in */
+    inKybChat: inKybChat,
+    anchorTo: function (el) { anchorTo(el); },
+    place: function () { if (option) option.place(); }
+  };
+  window.SinglePanel = SP;
   var manualPanel;
-  var wsHome = ws.parentNode; /* Demo 3's right-hand workspace slot */
-  var wsHomeNext = ws.nextSibling;
 
   /* The single canvas: the KYB chat without the right-hand report. With a report open it
      is back when the chat is expanded to full size. */
@@ -49,6 +61,7 @@
     manualPanel = document.createElement("div");
     manualPanel.className = "sp-panel";
     manualPanel.setAttribute("data-sp-panel", "landing");
+    SP.manualPanel = manualPanel;
     empty.appendChild(manualPanel);
     /* The demo-only Pre-fill switch lives at the panel's top right, above the header fade. */
     var prefill = ws.querySelector(".d3-demo-prefill");
@@ -114,44 +127,6 @@
     hostComposer();
     watchFloating();
   }
-
-  /* ---- 2. The workspace lives where the screen needs it -----------------
-
-     Report open (and not held back by a run that just finished): split view, the workspace
-     goes back to Demo 3's right-hand slot. Otherwise it waits inside the landing. */
-
-  function place() {
-    var surface = ws.getAttribute("data-d3-kyb-surface");
-    if (surface !== "report") held = false;
-    var split = surface === "report" && !revealing && !held;
-    if (split) {
-      if (ws.parentNode !== wsHome) wsHome.insertBefore(ws, wsHomeNext && wsHomeNext.parentNode === wsHome ? wsHomeNext : null);
-      shell.setAttribute("data-sp-split", "");
-      window.setTimeout(function () {
-        window.dispatchEvent(new Event("resize"));
-      }, 120);
-    } else {
-      shell.removeAttribute("data-sp-split");
-      if (ws.parentNode !== manualPanel) manualPanel.appendChild(ws);
-    }
-  }
-
-  /* View on the summary card opens the report on the right. Runs before Demo 3's own
-     handler, which does nothing when the report is already the active surface. */
-  document.addEventListener(
-    "click",
-    function (event) {
-      if (!event.target.closest || !event.target.closest(".d1-report-ready__card button")) return;
-      held = false;
-      place();
-      /* View from the full chat: back to the split, so the report is seen. */
-      if (shell.getAttribute("data-d3-chat-size") === "full") {
-        var expand = document.querySelector("[data-d3-chat-expand]");
-        if (expand) expand.click();
-      }
-    },
-    true
-  );
 
   /* ---- Scroll: every response opens at its top ---------------------------
 
@@ -279,30 +254,25 @@
     R.__spWrapped = true;
     var reveal = R.reveal;
     R.reveal = function () {
-      revealing = true;
-      place();
+      SP.revealing = true;
+      SP.place();
       return reveal.apply(this, arguments);
     };
     var abort = R.abort;
     if (abort) {
       R.abort = function () {
-        revealing = false;
+        SP.revealing = false;
         return abort.apply(this, arguments);
       };
     }
   }
 
   document.addEventListener("d3-kyb:report-ready", function () {
-    revealing = false;
-    held = true;
-    place();
+    SP.revealing = false;
+    if (option && option.onReportReady) option.onReportReady();
   });
 
-  function watch() {
-    new MutationObserver(place).observe(ws, { attributes: true, attributeFilter: ["data-d3-kyb-surface"] });
-  }
-
-  /* ---- 3. Housekeeping ------------------------------------------------- */
+  /* ---- Housekeeping ------------------------------------------------- */
 
   /* Escape minimizes the chat in Demo 3; this variant has no minimized state. */
   document.addEventListener(
@@ -406,11 +376,17 @@
     };
   });
 
-  buildLanding();
-  guardScroll();
-  watchComposer();
-  watchScroll();
-  wrapReveal();
-  watch();
-  place();
+  /* An option file calls this once, last: it brings the shared parts up around the option's
+     own placement of the report. */
+  SP.start = function (opt) {
+    option = opt;
+    buildLanding();
+    guardScroll();
+    watchComposer();
+    watchScroll();
+    if (opt.init) opt.init();
+    wrapReveal();
+    opt.watch();
+    opt.place();
+  };
 })();
