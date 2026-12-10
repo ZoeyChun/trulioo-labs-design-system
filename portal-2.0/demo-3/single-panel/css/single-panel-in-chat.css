@@ -260,3 +260,11 @@
 .d1-shell[data-d3-view="chat"][data-d3-chat-mode="kyb"] .d3-canvas::before {
   content: none !important; /* beats the :has() rules of d3-kyb-canvas.css */
 }
+
+/* Chats icon while it is the active page (a chat started from Home): after the Chats menu is
+   collapsed the icon keeps focus, and Demo 3's "no hover color" rule (css/d3-rail.css) clears
+   its dark fill, leaving a white icon on a white rail. Keep the active fill. */
+.d1-rail .d1-fly--chats:focus-within .d1-nav-btn.is-active:not([aria-expanded="true"]),
+.d1-rail .d1-fly--chats:hover .d1-nav-btn.is-active:not([aria-expanded="true"]) {
+  background: var(--surface-inverse);
+}
