@@ -25,10 +25,12 @@
     t.addEventListener('click', function () { activate(t.dataset.tab); });
     t.addEventListener('keydown', function (e) {
       var next = null;
-      if (e.key === 'ArrowRight') { next = tabs[(i + 1) % tabs.length]; }
-      else if (e.key === 'ArrowLeft') { next = tabs[(i - 1 + tabs.length) % tabs.length]; }
-      else if (e.key === 'Home') { next = tabs[0]; }
-      else if (e.key === 'End') { next = tabs[tabs.length - 1]; }
+      var vis = tabs.filter(function (x) { return !x.hidden; });
+      var vi = vis.indexOf(t);
+      if (e.key === 'ArrowRight') { next = vis[(vi + 1) % vis.length]; }
+      else if (e.key === 'ArrowLeft') { next = vis[(vi - 1 + vis.length) % vis.length]; }
+      else if (e.key === 'Home') { next = vis[0]; }
+      else if (e.key === 'End') { next = vis[vis.length - 1]; }
       if (next) { e.preventDefault(); activate(next.dataset.tab, true); }
     });
   });
@@ -616,6 +618,9 @@
     'verified': { label: 'Verified', state: 'ready', tag: ['tds-tag--positive', 'Verified'], title: 'Verified', reasons: reasons.innerHTML, hero: '', photo: 'assets/face-portrait.png', doc: false },
     'review': { label: 'Review', state: 'ready', tag: ['tds-tag--intermediate', 'Review'], title: 'Review', reasons: FAILED, hero: 'ukr-hero__verdict--review', photo: 'assets/license-front.png', doc: true },
     'not-verified': { label: 'Not Verified', state: 'ready', tag: ['tds-tag--negative', 'Not Verified'], title: 'Not Verified', reasons: FAILED, hero: 'ukr-hero__verdict--negative', photo: 'assets/face-portrait.png', doc: false },
+    // Scenarios: a service with no data (not used, or not completed) has its tab hidden, as in CPortal and Labs.
+    'only-docv': { label: 'Scenario 1: DocV only', state: 'ready', tag: ['tds-tag--positive', 'Verified'], title: 'Verified', reasons: reasons.innerHTML, hero: '', photo: 'assets/face-portrait.png', doc: false, hideTabs: ['eid', 'device'] },
+    'partial': { label: 'Scenario 2: DI incomplete', state: 'ready', tag: ['tds-tag--positive', 'Verified'], title: 'Verified', reasons: reasons.innerHTML, hero: '', photo: 'assets/face-portrait.png', doc: false, hideTabs: ['device'] },
     'no-data': { label: 'No data', state: 'empty', title: 'No verification data', note: 'Results appear here once this transaction has been run.' },
     'error': { label: 'Error', state: 'error', title: 'Something went wrong', note: 'We couldn’t load this report. Try again later.' }
   };
@@ -720,6 +725,21 @@
 
   var timer = null;
 
+  // Hide the tabs (and the Overview evidence cards that link to them) for services without data.
+  function applyTabs(hide) {
+    hide = hide || [];
+    Array.prototype.forEach.call(document.querySelectorAll('[role="tab"][data-tab]'), function (t) {
+      t.hidden = hide.indexOf(t.dataset.tab) !== -1;
+    });
+    Array.prototype.forEach.call(page.querySelectorAll('.ukr-ev'), function (ev) {
+      var go = ev.querySelector('[data-goto]');
+      ev.hidden = !!go && hide.indexOf(go.dataset.goto) !== -1;
+    });
+    // If the open tab just disappeared, fall back to Overview.
+    var active = document.querySelector('[role="tab"].tds-tab-item--active');
+    if (active && active.hidden) { active.click(); document.getElementById('tab-overview').click(); }
+  }
+
   function setState(state) {
     page.dataset.state = state;
     if (state === 'loading') { page.setAttribute('aria-busy', 'true'); } else { page.removeAttribute('aria-busy'); }
@@ -735,6 +755,7 @@
     clearTimeout(timer);
     page.dataset.variant = key;
     paintVariant(v);
+    applyTabs(v.hideTabs);
     if (tweaks) {
       tweaks.querySelector('[data-ukr-tweaks-label]').textContent = v.label;
       Array.prototype.forEach.call(tweaks.querySelectorAll('[data-ukr-variant]'), function (it) {

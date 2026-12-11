@@ -1269,3 +1269,6 @@ body { margin: 0; }
 
 /* Transactions table sits flush inside the accordion body */
 .ukr-ins__acc .tds-accordion__content { padding: 0 var(--spacing-16) var(--spacing-8); }
+
+/* Tabs / evidence cards hidden when a service has no data */
+.tds-tab-item[hidden], .ukr-ev[hidden] { display: none; }
