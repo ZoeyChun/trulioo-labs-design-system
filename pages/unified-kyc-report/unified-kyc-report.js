@@ -620,7 +620,13 @@
     'not-verified': { label: 'Not Verified', state: 'ready', tag: ['tds-tag--negative', 'Not Verified'], title: 'Not Verified', reasons: FAILED, hero: 'ukr-hero__verdict--negative', photo: 'assets/face-portrait.png', doc: false },
     // Scenarios: a service with no data (not used, or not completed) has its tab hidden, as in CPortal and Labs.
     'only-docv': { label: 'Scenario 1: DocV only', state: 'ready', tag: ['tds-tag--positive', 'Verified'], title: 'Verified', reasons: reasons.innerHTML, hero: '', photo: 'assets/face-portrait.png', doc: false, hideTabs: ['eid', 'device'] },
-    'partial': { label: 'Scenario 2: DI incomplete', state: 'ready', tag: ['tds-tag--positive', 'Verified'], title: 'Verified', reasons: reasons.innerHTML, hero: '', photo: 'assets/face-portrait.png', doc: false, hideTabs: ['device'] },
+    'partial': { label: 'Scenario 2: KYC Docs abandoned, DI error', state: 'ready', tag: ['tds-tag--positive', 'Verified'], title: 'Verified', reasons: reasons.innerHTML, hero: '', photo: 'assets/face-portrait.png', doc: false, hideTabs: ['document', 'biometrics', 'device', 'insights'],
+      // Overview evidence cards that show a status instead of a result (no "View" link), plus their order
+      evidence: {
+        document: { eyebrow: 'KYC Docs', icon: 'arrow-right-from-bracket', title: 'Abandoned', desc: 'Transaction was not competed', order: 2 },
+        device: { eyebrow: 'Device Intelligence', icon: 'circle-exclamation', title: 'Error', desc: 'Transaction was not competed', negative: true, order: 3 },
+        kyc: { order: 1 }
+      } },
     'no-data': { label: 'No data', state: 'empty', title: 'No verification data', note: 'Results appear here once this transaction has been run.' },
     'error': { label: 'Error', state: 'error', title: 'Something went wrong', note: 'We couldn’t load this report. Try again later.' }
   };
@@ -726,14 +732,29 @@
   var timer = null;
 
   // Hide the tabs (and the Overview evidence cards that link to them) for services without data.
-  function applyTabs(hide) {
+  function applyTabs(hide, evidence) {
     hide = hide || [];
+    evidence = evidence || {};
     Array.prototype.forEach.call(document.querySelectorAll('[role="tab"][data-tab]'), function (t) {
       t.hidden = hide.indexOf(t.dataset.tab) !== -1;
     });
     Array.prototype.forEach.call(page.querySelectorAll('.ukr-ev'), function (ev) {
-      var go = ev.querySelector('[data-goto]');
-      ev.hidden = !!go && hide.indexOf(go.dataset.goto) !== -1;
+      var goBtn = ev.querySelector('[data-goto]');
+      var key = ev.dataset.ukrEv || (goBtn && goBtn.dataset.goto);
+      if (key && !ev.dataset.ukrEv) { ev.dataset.ukrEv = key; ev.__orig = ev.innerHTML; }
+      var st = evidence[key];
+      ev.hidden = hide.indexOf(key) !== -1 && !(st && st.title);
+      ev.style.order = st && st.order ? st.order : '';
+      if (ev.__orig !== undefined) { ev.innerHTML = ev.__orig; }
+      if (st && st.title) {
+        ev.querySelector('.ukr-ev__eyebrow').textContent = st.eyebrow;
+        var h = ev.querySelector('.ukr-ev__title');
+        h.className = 'ukr-ev__title ukr-ev__title--status' + (st.negative ? ' ukr-ev__title--negative' : '');
+        h.innerHTML = '<i class="fa7 fa7-regular" aria-hidden="true">' + st.icon + '</i>' + st.title;
+        ev.querySelector('.ukr-ev__desc').textContent = st.desc;
+        var act = ev.querySelector('[data-goto]');
+        if (act) { act.parentNode.remove(); }
+      }
     });
     // If the open tab just disappeared, fall back to Overview.
     var active = document.querySelector('[role="tab"].tds-tab-item--active');
@@ -755,7 +776,7 @@
     clearTimeout(timer);
     page.dataset.variant = key;
     paintVariant(v);
-    applyTabs(v.hideTabs);
+    applyTabs(v.hideTabs, v.evidence);
     if (tweaks) {
       tweaks.querySelector('[data-ukr-tweaks-label]').textContent = v.label;
       Array.prototype.forEach.call(tweaks.querySelectorAll('[data-ukr-variant]'), function (it) {

@@ -1272,3 +1272,8 @@ body { margin: 0; }
 
 /* Tabs / evidence cards hidden when a service has no data */
 .tds-tab-item[hidden], .ukr-ev[hidden] { display: none; }
+
+/* Overview evidence card showing a status (abandoned / error) instead of a result */
+.ukr-ev__title--status { display: flex; align-items: center; gap: var(--spacing-8); }
+.ukr-ev__title--status i { font-size: 16px; line-height: 1; }
+.ukr-ev__title--negative { color: var(--text-negative); }
