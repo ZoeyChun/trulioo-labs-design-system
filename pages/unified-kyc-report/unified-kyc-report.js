@@ -619,8 +619,8 @@
     'review': { label: 'Review', state: 'ready', tag: ['tds-tag--intermediate', 'Review'], title: 'Review', reasons: FAILED, hero: 'ukr-hero__verdict--review', photo: 'assets/license-front.png', doc: true },
     'not-verified': { label: 'Not Verified', state: 'ready', tag: ['tds-tag--negative', 'Not Verified'], title: 'Not Verified', reasons: FAILED, hero: 'ukr-hero__verdict--negative', photo: 'assets/face-portrait.png', doc: false },
     // Scenarios: a service with no data (not used, or not completed) has its tab hidden, as in CPortal and Labs.
-    'only-docv': { label: 'Scenario 1: DocV only', state: 'ready', tag: ['tds-tag--positive', 'Verified'], title: 'Verified', reasons: reasons.innerHTML, hero: '', photo: 'assets/face-portrait.png', doc: false, hideTabs: ['eid', 'device'] },
-    'partial': { label: 'Scenario 2: KYC Docs abandoned, DI error', state: 'ready', tag: ['tds-tag--positive', 'Verified'], title: 'Verified', reasons: reasons.innerHTML, hero: '', photo: 'assets/face-portrait.png', doc: false, hideTabs: ['document', 'biometrics', 'device', 'insights'],
+    'only-docv': { label: 'Scenario 1: DocV only', state: 'ready', tag: ['tds-tag--positive', 'Verified'], title: 'Verified', reasons: reasons.innerHTML, hero: '', photo: 'assets/face-portrait.png', doc: false, hideTabs: ['eid', 'device', 'kyc'] },
+    'partial': { label: 'Scenario 2: KYC Docs abandoned, DI error', state: 'ready', tag: ['tds-tag--positive', 'Verified'], title: 'Verified', reasons: reasons.innerHTML, hero: '', photo: 'assets/face-portrait.png', doc: false, hideTabs: ['document', 'biometrics', 'device'],
       // Overview evidence cards that show a status instead of a result (no "View" link), plus their order
       evidence: {
         document: { eyebrow: 'KYC Docs', icon: 'arrow-right-from-bracket', title: 'Abandoned', desc: 'Transaction was not competed', order: 2 },
