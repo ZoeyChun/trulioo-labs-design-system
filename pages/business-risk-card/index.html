@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business Risk card — TDS</title>
+  <link rel="stylesheet" href="../../tokens/fonts.css">
+  <link rel="stylesheet" href="../../tokens/tokens.css">
+  <link rel="stylesheet" href="../shared/tds-shared-atoms.css">
+  <link rel="stylesheet" href="../../Components/tabs/tabs.css">
+  <link rel="stylesheet" href="../../Components/score-gauge/score-gauge.css">
+  <link rel="stylesheet" href="../../Components/button/button.css">
+  <link rel="stylesheet" href="../../Components/tooltip/tooltip.css">
+  <link rel="stylesheet" href="../../Components/button-menu/button-menu.css">
+  <link rel="stylesheet" href="../../Components/_shared/dropdown-panel/dropdown-panel.css">
+  <link rel="stylesheet" href="../../Components/action-list-item/action-list-item.css">
+  <link rel="stylesheet" href="../../Components/icon-button/icon-button.css">
+  <link rel="stylesheet" href="business-risk-card.css">
+  <style>*,*::before,*::after{box-sizing:border-box}body{margin:0;padding:32px;background:var(--surface-neutral-02);font-family:var(--font-family)}</style>
+</head>
+<body>
+<div class="brc-switch" id="switch">
+  <span class="brc-switch__label">Variant</span>
+  <button type="button" data-v="a" aria-pressed="true">Stacked</button>
+  <button type="button" data-v="r" aria-pressed="false">Split</button>
+  <button type="button" data-v="s" aria-pressed="false">Compact</button>
+</div>
+<article class="brc" data-variant="a" aria-label="Business Risk">
+  <header class="brc__header">
+    <div class="brc__titles">
+      <h3 class="brc__title">Business Risk</h3>
+      <p class="brc__sub">Example Business LLC</p>
+    </div>
+    <div class="brc__header-actions brc__actions--classic">
+      <button type="button" class="tds-btn tds-btn--secondary tds-btn--sm">Download PDF</button>
+      <div class="brc__menu-wrap">
+        <button type="button" class="tds-btn tds-btn--secondary tds-btn--sm brc__icon-only" id="menu-btn" aria-label="More actions" aria-haspopup="menu" aria-expanded="false">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><circle cx="3" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="13" cy="8" r="1.4"/></svg>
+        </button>
+        <div class="brc__menu" id="menu" role="menu" hidden>
+          <button type="button" role="menuitem">Copy summary</button>
+          <button type="button" role="menuitem">Copy report</button>
+          <button type="button" role="menuitem">Download .md</button>
+        </div>
+      </div>
+    </div>
+    <div class="brc__header-actions brc__actions--menus">
+      <div class="tds-button-menu" data-dropdown-align="end">
+        <button type="button" class="tds-btn tds-btn--secondary tds-btn--sm brc__menu-btn" aria-haspopup="menu" aria-expanded="false">Copy<span class="tds-btn__trailing-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span></button>
+        <div class="tds-dropdown-panel" role="menu" hidden>
+        <button type="button" role="menuitem" class="tds-action-list-item tds-action-list-item--sm"><span class="tds-action-list-item__label">Copy summary</span></button>
+        <button type="button" role="menuitem" class="tds-action-list-item tds-action-list-item--sm"><span class="tds-action-list-item__label">Copy report</span></button>
+        </div>
+      </div>
+      <div class="tds-button-menu" data-dropdown-align="end">
+        <button type="button" class="tds-btn tds-btn--secondary tds-btn--sm brc__menu-btn" aria-haspopup="menu" aria-expanded="false">Download<span class="tds-btn__trailing-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span></button>
+        <div class="tds-dropdown-panel" role="menu" hidden>
+        <button type="button" role="menuitem" class="tds-action-list-item tds-action-list-item--sm"><span class="tds-action-list-item__label">Download PDF</span></button>
+        <button type="button" role="menuitem" class="tds-action-list-item tds-action-list-item--sm"><span class="tds-action-list-item__label">Download .md</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="tds-button-menu brc__combo" data-dropdown-align="end">
+      <button type="button" class="tds-btn tds-btn--secondary tds-btn--sm" id="combo-btn" aria-haspopup="menu" aria-expanded="false">Download<span class="tds-btn__trailing-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span></button>
+      <div class="tds-dropdown-panel" id="combo-menu" role="menu" hidden>
+        <button type="button" role="menuitem" class="tds-action-list-item tds-action-list-item--sm"><span class="tds-action-list-item__label">Download PDF</span></button>
+        <button type="button" role="menuitem" class="tds-action-list-item tds-action-list-item--sm"><span class="tds-action-list-item__label">Download .md</span></button>
+        <button type="button" role="menuitem" class="tds-action-list-item tds-action-list-item--sm"><span class="tds-action-list-item__label">Copy summary</span></button>
+        <button type="button" role="menuitem" class="tds-action-list-item tds-action-list-item--sm"><span class="tds-action-list-item__label">Copy report</span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="brc__body">
+    <div class="brc__hero">
+      <div class="brc__inline">
+        <p class="brc__score-label">Business risk</p>
+        <p class="brc__inline-row"><span class="brc__inline-num">38</span><span class="brc__inline-label">Medium Risk</span></p>
+      </div>
+      <div class="brc__gauge">
+        <div class="score-gauge-host" data-score="38" data-risk="medium" data-show-percent="false"></div>
+        <div class="brc__help">
+          <span class="brc__help-caption" aria-hidden="true">Risk score<span class="brc__tag-help"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.3"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.7 1.7c-.5.3-.9.6-.9 1.2M8 11.4v.1"/></svg></span></span>
+          <span class="tds-tag tds-tag--md tds-tag--intermediate brc__risk-tag" tabindex="0" aria-describedby="score-tip">Medium Risk<span class="brc__tag-help" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.3"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.7 1.7c-.5.3-.9.6-.9 1.2M8 11.4v.1"/></svg></span></span>
+          <div class="tds-tooltip tds-tooltip--rich tds-tooltip--dark tds-tooltip--top brc__tip" role="tooltip" id="score-tip">
+            <div class="tds-tooltip__body">
+              <p class="tds-tooltip__text">How the score is read</p>
+              <p class="tds-tooltip__description">Higher scores indicate higher business risk. Suspicion and confidence are scored separately and combined with registry and web evidence.</p>
+            </div>
+            <div class="tds-tooltip__caret"></div>
+          </div>
+        </div>
+      </div>
+      <div class="brc__scores">
+        <div><p class="brc__score-label">Suspicion</p><p class="brc__score-value brc__score-value--positive">Low</p></div>
+        <div><p class="brc__score-label">Confidence</p><p class="brc__score-value">Medium</p></div>
+      </div>
+      <p class="brc__summary brc__summary--hero">Example Business LLC holds an active registration with consistent registry and web evidence. A short trading history and one unverified officer increase the risk score.</p>
+    </div>
+
+    <div class="brc__stats">
+      <div class="brc__stat"><p class="brc__stat-label">Red flags</p><p class="brc__stat-value brc__stat-value--positive">None significant</p></div>
+      <div class="brc__stat"><p class="brc__stat-label">Addresses</p><p class="brc__stat-value brc__stat-value--positive">1 · no flags</p></div>
+      <div class="brc__stat"><p class="brc__stat-label">People</p><p class="brc__stat-value">2 named</p></div>
+      <div class="brc__stat"><p class="brc__stat-label">Sources</p><p class="brc__stat-value">2 cited</p></div>
+    </div>
+
+    <div class="tds-tabs">
+      <div class="tds-tabs__row"><div class="tds-tabs__list" role="tablist" id="tabs"></div></div>
+      <div class="tds-tabs__divider"></div>
+    </div>
+
+    <div class="brc__panel" id="panel-0">
+      <p class="brc__summary">Example Business LLC holds an active registration with consistent registry and web evidence. A short trading history and one unverified officer increase the risk score.</p>
+      <p class="brc__group">Company</p>
+      <dl class="brc__rows">
+        <div class="brc__row"><dt>Registration Status</dt><dd>Active</dd></div>
+        <div class="brc__row"><dt>Registration Number</dt><dd>EX-0000001</dd></div>
+        <div class="brc__row"><dt>Registration Date</dt><dd>2019-04-02</dd></div>
+        <div class="brc__row"><dt>Industry</dt><dd>Holding company, financial services sector.</dd></div>
+      </dl>
+    </div>
+
+    <div class="brc__panel" id="panel-1" hidden>
+      <div class="brc__person"><p class="brc__item-title">Alex Example</p><p class="brc__item-text">Director, listed in current filings.</p></div>
+      <div class="brc__person"><p class="brc__item-title">Sam Example</p><p class="brc__item-text">Publicly reported as an officer; not listed in current filings.</p></div>
+    </div>
+
+    <div class="brc__panel" id="panel-2" hidden>
+      <div class="brc__address">
+        <p class="brc__item-title">Address 1: Registered Office</p>
+        <p class="brc__item-text">1 Example Street, Example City, DE 00000, US</p>
+        <p class="brc__address-flags"><strong>Risk flags:</strong> None noted</p>
+      </div>
+    </div>
+
+    <div class="brc__panel" id="panel-3" hidden>
+      <ul class="brc__bullets"><li>No lawsuits or regulatory actions were identified ([Example News, 2026]).</li></ul>
+    </div>
+
+    <div class="brc__panel" id="panel-4" hidden>
+      <ol class="brc__sources">
+        <li><span class="brc__num">1</span><div><p class="brc__item-text">Example registry record -</p><a class="brc__link" href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v4M13 3 7.5 8.5M11 9.5V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2.5"/></svg>example.invalid/registry/EX-0000001</a></div></li>
+        <li><span class="brc__num">2</span><div><p class="brc__item-text">Example News -</p><a class="brc__link" href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v4M13 3 7.5 8.5M11 9.5V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2.5"/></svg>example.invalid/news/example-business</a></div></li>
+      </ol>
+    </div>
+  </div>
+
+  <footer class="brc__footer">
+    <p class="brc__disclaimer">Research findings are evidence and investigation leads. They are not an automated adverse decision.</p>
+  </footer>
+</article>
+
+<script src="../../Components/score-gauge/score-gauge.js"></script>
+<script>
+  ScoreGauge.renderAll();
+  var names = ["Overview","People","Addresses","News","Sources"], list = document.getElementById("tabs");
+  names.forEach(function (n, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "tds-tab-item"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", i === 0);
+    b.innerHTML = '<span class="tds-tab-item__content">' + n + '</span><span class="tds-tab-item__indicator"></span>';
+    b.onclick = function () {
+      list.querySelectorAll("[role=tab]").forEach(function (t) { t.setAttribute("aria-selected", t === b); });
+      names.forEach(function (_, j) { document.getElementById("panel-" + j).hidden = j !== i; });
+    };
+    list.appendChild(b);
+  });
+  var mb = document.getElementById("menu-btn"), mn = document.getElementById("menu");
+  mb.onclick = function (e) { e.stopPropagation(); var o = mn.hidden; mn.hidden = !o; mb.setAttribute("aria-expanded", o); };
+  document.addEventListener("click", function () { mn.hidden = true; mb.setAttribute("aria-expanded", false); });
+  var menus = document.querySelectorAll(".brc__header-actions .tds-button-menu");
+  function closeMenus(except) { menus.forEach(function (m) { if (m === except) return; m.querySelector(".tds-dropdown-panel").hidden = true; m.querySelector(".brc__menu-btn").setAttribute("aria-expanded", false); }); }
+  menus.forEach(function (m) {
+    var btn = m.querySelector(".brc__menu-btn"), panel = m.querySelector(".tds-dropdown-panel");
+    btn.onclick = function (e) { e.stopPropagation(); closeMenus(m); var o = panel.hidden; panel.hidden = !o; btn.setAttribute("aria-expanded", o); };
+  });
+  document.addEventListener("click", function () { closeMenus(null); });
+  var cb = document.getElementById("combo-btn"), cm = document.getElementById("combo-menu");
+  cb.onclick = function (e) { e.stopPropagation(); var o = cm.hidden; cm.hidden = !o; cb.setAttribute("aria-expanded", o); };
+  document.addEventListener("click", function () { cm.hidden = true; cb.setAttribute("aria-expanded", false); });
+  var card = document.querySelector(".brc");
+  document.getElementById("switch").onclick = function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    card.dataset.variant = b.dataset.v;
+    this.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+    ScoreGauge.renderAll();
+  };
+</script>
+</body>
+</html>
