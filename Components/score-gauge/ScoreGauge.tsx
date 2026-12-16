@@ -27,16 +27,19 @@ const POINTER_R = 73;           // straddles the arc inner edge: tip half over t
 const START_DEG = 160;
 const SWEEP_DEG = 220;
 
-// ── DS color tokens (exact values from Trulioo-ADS---2026) ───────────────────
-const TRACK_COLOR   = '#f4f6f4'; // --surface-neutral-02
-const POINTER_COLOR = '#004c45'; // --interactive-default (constant across all tiers)
-const NUMBER_COLOR  = '#172d2d'; // --text-default
+// ── DS color tokens ──────────────────────────────────────────────────────────
+// Bound to CSS variables so the gauge follows the active theme (light/dark)
+// without the component needing to know about theme state.
+const TRACK_COLOR   = 'var(--surface-neutral-03)';     // subtly raised from card bg
+const POINTER_COLOR = 'var(--interactive-default)';    // teal, constant across tiers
+const HALO_COLOR    = 'var(--surface-neutral-01)';     // card bg — pointer halo
+const NUMBER_COLOR  = 'var(--text-default)';
 
 const PALETTE: Record<RiskLevel, { fill: string; border: string; tagText: string }> = {
   // fill = --surface-*, border = --border-*, tagText = --text-*
-  high:   { fill: '#fff1f1', border: '#db2b2b', tagText: '#ba151d' }, // negative
-  medium: { fill: '#fff4db', border: '#d8a13b', tagText: '#775516' }, // intermediate
-  low:    { fill: '#eaf7f0', border: '#6fb38a', tagText: '#166534' }, // positive
+  high:   { fill: 'var(--surface-negative)',     border: 'var(--border-negative)',     tagText: 'var(--text-negative)' },
+  medium: { fill: 'var(--surface-intermediate)', border: 'var(--border-intermediate)', tagText: 'var(--text-intermediate)' },
+  low:    { fill: 'var(--surface-positive)',     border: 'var(--border-positive)',     tagText: 'var(--text-positive)' },
 };
 
 // DS --font-family
@@ -108,25 +111,24 @@ export function ScoreGauge({ score, risk, label, animationKey = 0 }: ScoreGaugeP
         style={{ display: 'block', overflow: 'visible' }}
       >
         {/* Track */}
-        <path d={trackPath} fill={TRACK_COLOR} />
+        <path d={trackPath} style={{ fill: TRACK_COLOR }} />
 
         {showFill && <>
           {/* Light fill — full track width */}
-          <path d={fillLightPath} fill={pal.fill} />
+          <path d={fillLightPath} style={{ fill: pal.fill }} />
           {/* Accent ring — outer 5 px */}
-          <path d={fillDarkPath}  fill={pal.border} />
-          {/* Pointer — white backing (kept elongated as the outline) + equilateral dark-green core on top */}
+          <path d={fillDarkPath}  style={{ fill: pal.border }} />
+          {/* Pointer — card-bg halo (elongated outline) + teal core on top */}
           <polygon
             points="0,-12 8.5,6.5 -8.5,6.5"
-            fill="#ffffff"
-            stroke="#ffffff"
+            style={{ fill: HALO_COLOR, stroke: HALO_COLOR }}
             strokeWidth={4}
             strokeLinejoin="round"
             transform={`translate(${px},${py}) rotate(${ptrRot})`}
           />
           <polygon
             points="0,-7 7,5.5 -7,5.5"
-            fill={POINTER_COLOR}
+            style={{ fill: POINTER_COLOR }}
             strokeLinejoin="round"
             transform={`translate(${px},${py}) rotate(${ptrRot})`}
           />
@@ -161,13 +163,13 @@ export function ScoreGauge({ score, risk, label, animationKey = 0 }: ScoreGaugeP
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 const cardStyle: React.CSSProperties = {
-  background: '#FFFFFF',
-  borderRadius: 16, // --radius-section
+  background: 'var(--surface-neutral-01)',
+  borderRadius: 'var(--radius-section)',
   padding: '18px 18px 20px',
   display: 'inline-flex',
   flexDirection: 'column',
   alignItems: 'center',
-  boxShadow: '0 4px 20px rgba(36,48,47,0.10)',
+  boxShadow: 'var(--elevation-md)',
 };
 
 /** Tag pill — DS Tag component, medium size (Inter Medium 500, 12px / 16px). */

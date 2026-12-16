@@ -17,19 +17,57 @@
   var POINTER_R = 73;
   var START = 160;
   var SWEEP = 220;
-  var TRACK = "#f4f6f4";
-  var POINTER = "#004c45";
   var DURATION = 1400;
   // Size variants (Figma Risk Gauge). Large = default 227x180 canvas; the arc
   // scales by frame width: Medium 122/196, Small 80/196.
   var SCALE = { lg: 1, md: 122 / 196, sm: 80 / 196 };
 
-  var PAL = {
-    high: { fill: "#fff1f1", border: "#db2b2b", tag: "#ba151d" },
-    medium: { fill: "#fff4db", border: "#d8a13b", tag: "#775516" },
-    low: { fill: "#eaf7f0", border: "#6fb38a", tag: "#166534" },
-    basic: { fill: "#f4f6f4", border: "#dde2de", tag: "#617269" }
+  /* Token bindings — read from CSS at render time so the gauge follows the
+     active theme. Second arg is a fallback hex for environments without CSS. */
+  var TOKENS = {
+    track:   ["--surface-neutral-03", "#e8ede8"],
+    pointer: ["--interactive-default", "#004c45"],
+    halo:    ["--surface-neutral-01", "#ffffff"]
   };
+
+  var PAL_TOKENS = {
+    high:   { fill: "--surface-negative",     border: "--border-negative",     tag: "--text-negative"     },
+    medium: { fill: "--surface-intermediate", border: "--border-intermediate", tag: "--text-intermediate" },
+    low:    { fill: "--surface-positive",     border: "--border-positive",     tag: "--text-positive"     },
+    basic:  { fill: "--surface-neutral-02",   border: "--border-subtle",       tag: "--text-caption"      }
+  };
+
+  var PAL_FALLBACK = {
+    high:   { fill: "#fff1f1", border: "#db2b2b", tag: "#ba151d" },
+    medium: { fill: "#fff4db", border: "#d8a13b", tag: "#775516" },
+    low:    { fill: "#eaf7f0", border: "#6fb38a", tag: "#166534" },
+    basic:  { fill: "#f4f6f4", border: "#dde2de", tag: "#617269" }
+  };
+
+  function readVar(el, name, fallback) {
+    try {
+      var v = getComputedStyle(el).getPropertyValue(name).trim();
+      return v || fallback;
+    } catch (e) { return fallback; }
+  }
+
+  function resolveTokens(host) {
+    var out = {};
+    Object.keys(TOKENS).forEach(function (k) {
+      out[k] = readVar(host, TOKENS[k][0], TOKENS[k][1]);
+    });
+    return out;
+  }
+
+  function resolvePal(host, key) {
+    var t = PAL_TOKENS[key] || PAL_TOKENS.high;
+    var f = PAL_FALLBACK[key] || PAL_FALLBACK.high;
+    return {
+      fill:   readVar(host, t.fill,   f.fill),
+      border: readVar(host, t.border, f.border),
+      tag:    readVar(host, t.tag,    f.tag)
+    };
+  }
 
   function polar(deg, r) {
     var a = (deg * Math.PI) / 180;
@@ -64,7 +102,8 @@
   function render(container) {
     var score = parseFloat(container.getAttribute("data-score") || "") || 0;
     var max = parseFloat(container.getAttribute("data-max") || "") || 100;
-    var pal = PAL[container.getAttribute("data-risk") || ""] || PAL.high;
+    var pal = resolvePal(container, container.getAttribute("data-risk") || "");
+    var tokens = resolveTokens(container);
     var label = container.getAttribute("data-label") || "";
     var showPercent = container.getAttribute("data-show-percent") !== "false";
     var hideScore = container.getAttribute("data-hide-score") === "true";
@@ -94,15 +133,15 @@
     );
     root.appendChild(svg);
 
-    mk("path", { d: sector(START, START + SWEEP, R_OUTER, R_INNER), fill: TRACK }, svg);
+    mk("path", { d: sector(START, START + SWEEP, R_OUTER, R_INNER), fill: tokens.track }, svg);
     var fl = mk("path", { fill: pal.fill, d: "" }, svg);
     var fd = mk("path", { fill: pal.border, d: "" }, svg);
     var pw = mk(
       "polygon",
       {
         points: "0,-12 8.5,6.5 -8.5,6.5",
-        fill: "#fff",
-        stroke: "#fff",
+        fill: tokens.halo,
+        stroke: tokens.halo,
         "stroke-width": 4,
         "stroke-linejoin": "round"
       },
@@ -112,7 +151,7 @@
       "polygon",
       {
         points: "0,-7 7,5.5 -7,5.5",
-        fill: POINTER,
+        fill: tokens.pointer,
         "stroke-linejoin": "round"
       },
       svg
@@ -185,6 +224,26 @@
   function renderAll(root) {
     (root || document).querySelectorAll(".dv-di-gauge[data-score], .score-gauge-host[data-score]").forEach(render);
   }
+
+  /* Re-render all mounted gauges when the active theme flips, so hex paint
+     values resolved from CSS variables stay in sync. */
+  function watchTheme() {
+    if (typeof MutationObserver === "undefined" || typeof document === "undefined") return;
+    var obs = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        if (muts[i].attributeName === "data-theme" || muts[i].attributeName === "class") {
+          renderAll(document);
+          return;
+        }
+      }
+    });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
+    try {
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      (mq.addEventListener || mq.addListener).call(mq, "change", function () { renderAll(document); });
+    } catch (e) {}
+  }
+  if (typeof document !== "undefined") watchTheme();
 
   global.ScoreGauge = {
     render: render,
