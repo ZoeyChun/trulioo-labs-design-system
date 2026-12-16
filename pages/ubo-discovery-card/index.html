@@ -203,7 +203,7 @@
       '<td class="tds-data-table__text-cell">' + DEG[n.id] + "</td>" +
       '<td class="tds-data-table__text-cell">' + (isRoot ? "-" : n.direct) + "</td>" +
       '<td class="ubo-chev"><span class="ubo-chev__icon" aria-hidden="true">' + CHEV + "</span></td></tr>" +
-      '<tr class="ubo-detail" data-detail="' + i + '" hidden><td colspan="5"><div class="ubo-cols">' + dl(fields.slice(0, half)) + dl(fields.slice(half)) + "</div></td></tr>";
+      '<tr class="ubo-detail" data-detail="' + i + '" hidden><td colspan="5"><dl class="ubo-fields">' + fields.map(function (f) { return '<div class="ubo-fields__item"><dt>' + f[0] + "</dt><dd>" + f[1] + "</dd></div>"; }).join("") + "</dl></td></tr>";
   }).join("");
   document.getElementById("rows").onclick = function (e) {
     var r = e.target.closest(".ubo-row"); if (!r) return;

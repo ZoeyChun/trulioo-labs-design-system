@@ -124,3 +124,24 @@
 .ubo__table .ubo-chev { width: auto; }
 .ubo-cols { padding-left: var(--padding-xl); padding-right: var(--padding-xl); }
 .ubo-switch[hidden] { display: none; }
+
+/* Layout parity with the Business select card (the reference): same 49px header bar, same 24px outer text padding */
+.ubo__header .tds-segmented-control { padding: 2px; }
+.ubo__header .tds-segmented-control .tds-segmented-control__item { min-height: 24px; }
+.ubo__summary { padding: var(--padding-md) var(--padding-xl) var(--padding-lg); }
+
+/* Column widths: Degree of Separation only needs to fit its header + a number */
+.ubo__table .tds-data-table { table-layout: fixed; width: 100%; }
+.ubo__table .tds-data-table th:nth-child(1), .ubo__table .tds-data-table td:nth-child(1) { width: 30%; }
+.ubo__table .tds-data-table th:nth-child(2), .ubo__table .tds-data-table td:nth-child(2) { width: 14%; }
+.ubo__table .tds-data-table th:nth-child(3), .ubo__table .tds-data-table td:nth-child(3) { width: 23%; }
+.ubo__table .tds-data-table th:nth-child(4), .ubo__table .tds-data-table td:nth-child(4) { width: 26%; }
+.ubo__table .tds-data-table th:nth-child(5), .ubo__table .tds-data-table td:nth-child(5) { width: 7%; }
+
+/* Expanded row: grey panel, 3-column grid of fields — 12px uppercase label over 14px value */
+.ubo__table .tds-data-table tr.ubo-detail > td, .ubo__table .tds-data-table tr.ubo-detail > td:first-child, .ubo__table .tds-data-table tr.ubo-detail > td:last-child { padding: 0; background: var(--surface-neutral-02, #f4f6f4); border-bottom: 1px solid var(--border-divider); }
+.ubo-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-24, 24px); margin: 0; padding: var(--padding-xl); }
+.ubo-fields__item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ubo-fields__item dt { margin: 0; color: var(--text-caption, #617269); font-size: var(--font-size-xs, 12px); font-weight: var(--font-weight-medium, 500); line-height: 16px; letter-spacing: 0.5px; text-transform: uppercase; }
+.ubo-fields__item dd { margin: 0; color: var(--text-default, #172d2d); font-size: var(--font-size-sm, 14px); line-height: 20px; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .ubo-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
