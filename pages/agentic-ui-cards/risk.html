@@ -141,7 +141,6 @@
     .rh-top__find { display: flex; flex-direction: column; gap: var(--gap-md); padding: var(--padding-md); min-width: 0; }
     .rh-gauge { display: flex; flex-direction: column; align-items: center; }
     .rh-gauge .score-gauge-host { margin-top: -10px; }
-    .rh-gauge__tag { margin-top: -14px; display: flex; justify-content: center; }
     .rh tr.rh-last td { border-bottom: 0; }
     .rh-find__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
     .rh-find__item { display: flex; align-items: flex-start; gap: var(--gap-sm); padding: var(--padding-sm) 0; border-bottom: 1px solid var(--border-subtle); font-size: var(--font-size-sm); line-height: var(--line-height-lg); color: var(--text-default); }
@@ -175,6 +174,12 @@
     .ms-legend__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-lg); }
     .ms-legend__title { margin: 0 0 var(--gap-xs); font-size: var(--font-size-sm); line-height: var(--line-height-lg); font-weight: var(--font-weight-medium); color: var(--text-default); }
     .ms-legend__copy { margin: 0; font-size: var(--font-size-sm); line-height: var(--line-height-lg); color: var(--text-description); }
+    /* Same column grid in both Match Signals tables */
+    .ms .bd-sub .tds-data-table { table-layout: fixed; width: 100%; }
+    .ms .bd-sub .tds-data-table th:nth-child(1) { width: 34%; }
+    .ms .bd-sub .tds-data-table th:nth-child(2) { width: 32%; }
+    .ms .bd-sub .tds-data-table th:nth-child(3) { width: 26%; }
+    .ms .bd-sub .tds-data-table th:nth-child(4) { width: 8%; }
     .ms-field { font-weight: var(--font-weight-medium); }
     .ms-toggle i { transition: transform 0.15s ease; }
     .ms-toggle[aria-expanded="true"] i { transform: rotate(180deg); }
@@ -378,8 +383,7 @@
       <div class="rh">
         <section class="rh-top" aria-label="Business Risk Score and key findings">
           <div class="rh-top__score">
-            <div class="rh-gauge"><div class="score-gauge-host" data-score="38" data-risk="medium" data-size="md" data-show-percent="false"></div><div class="rh-gauge__tag"><span class="tds-tag tds-tag--sm tds-tag--intermediate">Medium Risk</span></div></div>
-            <button type="button" class="tds-btn tds-btn--md tds-btn--secondary" id="rh-breakdown"><span class="tds-btn__leading-icon" aria-hidden="true"><i class="fa7 fa7-regular">list</i></span>See score breakdown</button>
+            <div class="rh-gauge"><div class="score-gauge-host" data-score="38" data-risk="medium" data-size="md" data-show-percent="false"></div><div class="brc__help"><span class="tds-tag tds-tag--sm tds-tag--intermediate brc__risk-tag" tabindex="0" aria-describedby="score-tip-rh">Medium Risk<span class="brc__tag-help" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.3"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.7 1.7c-.5.3-.9.6-.9 1.2M8 11.4v.1"/></svg></span></span><div class="tds-tooltip tds-tooltip--rich tds-tooltip--dark tds-tooltip--top brc__tip" role="tooltip" id="score-tip-rh"><div class="tds-tooltip__body"><p class="tds-tooltip__text">How the score is read</p><p class="tds-tooltip__description">Higher scores indicate higher business risk. Suspicion and confidence are scored separately and combined with registry and web evidence.</p></div><div class="tds-tooltip__caret"></div></div></div></div>
           </div>
           <div class="rh-top__find">
             <h3 class="text-label-sm-uppercase brc__label">Key Findings</h3>
@@ -507,14 +511,6 @@
   rhLast();
   rhBtns.forEach(b => b.addEventListener('click', rhLast));
   document.querySelectorAll('.rh-toggle').forEach(t => t.addEventListener('click', rhLast));
-  document.getElementById('rh-breakdown').addEventListener('click', () => {
-    document.querySelectorAll('.rh-toggle').forEach(t => {
-      if (t.closest('tr').hidden) return;
-      t.setAttribute('aria-expanded', 'true');
-      document.getElementById(t.getAttribute('aria-controls')).hidden = false;
-    });
-    rhLast();
-  });
 
   // Match Signals: per-field source rows
   document.querySelectorAll('.ms-toggle').forEach(t => t.addEventListener('click', () => {
