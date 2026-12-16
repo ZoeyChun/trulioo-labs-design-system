@@ -134,6 +134,15 @@
     /* one match: skip the table and go straight to the verification card */
     api.article.hidden = true; api.choose(api.biz[0].id);
     api.chat.querySelector(".bsc-chat__said").hidden = true;
+    var b = api.biz[0], ul = api.chat.querySelector(".bsc-review"), CN = { US: "United States" };
+    function esc(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+    ul.innerHTML =
+      "<li><b>Entity</b><span>" + esc(b.name) + "</span></li>" +
+      "<li><b>Registration no.</b><span>" + esc(b.id) + "</span></li>" +
+      "<li><b>Country</b><span>" + esc(CN[b.cc] || b.cc) + "</span></li>" +
+      "<li><b>City</b><span>" + esc(b.city) + "</span></li>" +
+      '<li><b>Status</b><span><span class="tds-tag tds-tag--sm tds-tag--' + b.kind + '">' + b.status + "</span></span></li>" +
+      "<li><b>Default configuration</b><span>Business Risk Horizon + UBO Discovery</span></li>";
     api.R("chatmsg").textContent = "I found one match for your search. Click below to start the verification.";
     api.R("c-cancel").onclick = function () {
       api.R("c-verify").disabled = true; api.R("c-cancel").disabled = true;
