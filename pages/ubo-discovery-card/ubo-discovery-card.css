@@ -15,7 +15,7 @@
 
 /* graph */
 .ubo__stage { position: relative; height: 440px; border-top: 1px solid var(--border-divider); border-bottom: 1px solid var(--border-divider); background-color: #fbfbfb; background-image: radial-gradient(circle, color-mix(in srgb, var(--border-subtle) 65%, transparent) 1px, transparent 1px); background-size: 16px 16px; overflow: hidden; }
-.ubo__canvas { position: absolute; left: calc((100% - var(--drawer, 0px)) / 2); top: 32px; width: 680px; height: 346px; transform-origin: top center; transform: translateX(-50%) scale(var(--z, 1)); transition: transform 0.15s ease; }
+.ubo__canvas { position: absolute; left: calc((100% - var(--drawer, 0px)) / 2); top: 32px; width: 680px; height: 346px; transform-origin: top center; transform: translate(calc(-50% + var(--px, 0px)), var(--py, 0px)) scale(var(--z, 1)); transition: transform 0.15s ease; }
 .ubo__wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .ubo__wires path { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
 .ubo-node { position: absolute; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--spacing-8, 8px); width: 180px; height: 94px; padding: var(--spacing-12, 12px); margin: 0; text-align: left; font: inherit; color: inherit; background-color: var(--surface-neutral-01); border: 1px solid var(--border-subtle); border-radius: 12px; box-shadow: none; box-sizing: border-box; overflow: hidden; cursor: pointer; transition: opacity .3s ease, border-color .15s ease, background-color .15s ease; }
@@ -126,17 +126,16 @@
 .ubo-switch[hidden] { display: none; }
 
 /* Layout parity with the Business select card (the reference): same 49px header bar, same 24px outer text padding */
-.ubo__header .tds-segmented-control { padding: 2px; }
-.ubo__header .tds-segmented-control .tds-segmented-control__item { min-height: 24px; }
 .ubo__summary { padding: var(--padding-md) var(--padding-xl) var(--padding-lg); }
 
 /* Column widths: Degree of Separation only needs to fit its header + a number */
 .ubo__table .tds-data-table { table-layout: fixed; width: 100%; }
-.ubo__table .tds-data-table th:nth-child(1), .ubo__table .tds-data-table td:nth-child(1) { width: 30%; }
-.ubo__table .tds-data-table th:nth-child(2), .ubo__table .tds-data-table td:nth-child(2) { width: 14%; }
-.ubo__table .tds-data-table th:nth-child(3), .ubo__table .tds-data-table td:nth-child(3) { width: 23%; }
-.ubo__table .tds-data-table th:nth-child(4), .ubo__table .tds-data-table td:nth-child(4) { width: 26%; }
-.ubo__table .tds-data-table th:nth-child(5), .ubo__table .tds-data-table td:nth-child(5) { width: 7%; }
+.ubo__table .tds-data-table th:nth-child(1), .ubo__table .tds-data-table td:nth-child(1) { width: 26%; }
+.ubo__table .tds-data-table th:nth-child(2), .ubo__table .tds-data-table td:nth-child(2) { width: 13%; }
+.ubo__table .tds-data-table th:nth-child(3), .ubo__table .tds-data-table td:nth-child(3) { width: 16%; }
+.ubo__table .tds-data-table th:nth-child(4), .ubo__table .tds-data-table td:nth-child(4) { width: 19%; }
+.ubo__table .tds-data-table th:nth-child(5), .ubo__table .tds-data-table td:nth-child(5) { width: 20%; }
+.ubo__table .tds-data-table th:nth-child(6), .ubo__table .tds-data-table td:nth-child(6) { width: 6%; }
 
 /* Expanded row: grey panel, 3-column grid of fields — 12px uppercase label over 14px value */
 .ubo__table .tds-data-table tr.ubo-detail > td, .ubo__table .tds-data-table tr.ubo-detail > td:first-child, .ubo__table .tds-data-table tr.ubo-detail > td:last-child { padding: 0; background: var(--surface-neutral-02, #f4f6f4); border-bottom: 1px solid var(--border-divider); }
@@ -145,3 +144,65 @@
 .ubo-fields__item dt { margin: 0; color: var(--text-caption, #617269); font-size: var(--font-size-xs, 12px); font-weight: var(--font-weight-medium, 500); line-height: 16px; letter-spacing: 0.5px; text-transform: uppercase; }
 .ubo-fields__item dd { margin: 0; color: var(--text-default, #172d2d); font-size: var(--font-size-sm, 14px); line-height: 20px; overflow-wrap: anywhere; }
 @media (max-width: 700px) { .ubo-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Inset the table from the card edges (same as the Business select card) */
+.ubo__table { padding: var(--padding-md) var(--padding-lg) var(--padding-sm); box-sizing: border-box; }
+.ubo__table .tds-data-table th:first-child, .ubo__table .tds-data-table td:first-child { padding-left: var(--padding-lg); }
+.ubo__table .tds-data-table th:last-child, .ubo__table .tds-data-table td:last-child { padding-right: var(--padding-lg); }
+.ubo__table + .ubo__summary, .ubo__summary { padding-left: var(--padding-xl); padding-right: var(--padding-xl); }
+/* align text edges: table text, expanded fields and summary all start 32px from the card edge */
+.ubo-fields { padding-left: var(--padding-lg); padding-right: var(--padding-lg); }
+.ubo__table + .ubo__summary, .ubo__summary { padding-left: calc(var(--padding-lg) * 2); padding-right: calc(var(--padding-lg) * 2); }
+.ubo__table .tds-data-table thead th { white-space: normal; vertical-align: middle; }
+.ubo-fields__item dt { overflow-wrap: anywhere; }
+
+/* Header (matches the Business select card): larger title, taller bar */
+.ubo__header { padding: var(--padding-md) var(--padding-lg); }
+.ubo__title { font-size: var(--font-size-md); line-height: var(--line-height-md); }
+.ubo__header { min-height: 64px; box-sizing: border-box; }
+
+/* Name above the subtext: regular weight */
+.ubo__table .tds-data-table__cell-text-stack > span:first-child { font-weight: var(--font-weight-regular); }
+
+/* pan by dragging */
+.ubo__stage { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ubo__stage.is-panning { cursor: grabbing; }
+.ubo__stage.is-panning .ubo__canvas { transition: none; }
+.ubo-node { cursor: pointer; }
+
+/* Light neutral header; icon chip turns white with a border so it stays visible */
+.ubo__header { background: var(--surface-neutral-02); }
+.ubo__icon { background: var(--surface-neutral-01); border: 1px solid var(--border-divider); box-sizing: border-box; }
+
+/* no shadow on the card/header */
+.ubo { box-shadow: none; }
+
+/* header back to neutral-01 */
+.ubo__header { background: var(--surface-neutral-01); }
+
+/* Polished header: tinted brand icon, title + subtitle stack, airy padding */
+.ubo__header { background: var(--surface-neutral-01); padding: var(--padding-lg) var(--padding-xl) !important; min-height: 72px; gap: var(--gap-lg); border-bottom: 1px solid var(--border-divider); }
+.ubo__icon { width: 40px; height: 40px; border-radius: var(--radius-xl); background: var(--color-teal-10); border: 1px solid var(--color-teal-20); color: var(--color-teal-70); }
+.ubo__icon svg { width: 20px; height: 20px; }
+.ubo__titles { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ubo__title { margin: 0; font-size: var(--font-size-md); line-height: var(--line-height-md); font-weight: var(--font-weight-semibold, 600); letter-spacing: -0.005em; color: var(--text-default); }
+.ubo__sub { margin: 0; font-size: var(--font-size-xs, 12px); line-height: 16px; color: var(--text-caption); }
+.ubo__titles { flex: 1; }
+
+/* Icon back to the DS chip style (32px, radius-lg, neutral-02, default icon colour) */
+.ubo__icon { width: 32px; height: 32px; border-radius: var(--radius-lg); background: var(--surface-neutral-02); border: 0; color: var(--icon-default, var(--text-default)); }
+.ubo__icon svg { width: 18px; height: 18px; }
+
+/* bigger icon chip with breathing room before the title */
+.bsc__header, .ubo__header { gap: var(--gap-lg); }
+.bsc__icon, .ubo__icon { width: 48px; height: 48px; border-radius: var(--radius-xl); }
+.bsc__icon svg, .ubo__icon svg { width: 24px; height: 24px; }
+
+/* 42px icon chip, tighter title/subtitle, DS medium weight title */
+.bsc__header, .ubo__header { gap: var(--gap-md); }
+.bsc__icon, .ubo__icon { width: 42px; height: 42px; }
+.bsc__titles, .ubo__titles { gap: 0; }
+.bsc__title, .ubo__title { font-weight: var(--font-weight-medium); letter-spacing: 0; }
+
+/* more compact header */
+.bsc__header, .ubo__header { padding: var(--padding-md) var(--padding-lg) !important; min-height: 0; }

@@ -24,7 +24,7 @@
 <article class="ubo" data-mode="hover" aria-label="UBO Discovery">
   <header class="ubo__header">
     <span class="ubo__icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="3.2" r="1.7"/><circle cx="3.2" cy="12.8" r="1.7"/><circle cx="12.8" cy="12.8" r="1.7"/><path d="M8 4.9v2.6M8 7.5H3.2v3.6M8 7.5h4.8v3.6"/></svg></span>
-    <h3 class="ubo__title">UBO Discovery</h3>
+    <div class="ubo__titles"><h3 class="ubo__title">UBO Discovery</h3><p class="ubo__sub">Ownership structure · 4 holders · 2 layers</p></div>
     <div class="tds-segmented-control tds-segmented-control--sm" role="group" aria-label="Ownership view" id="view">
       <button type="button" class="tds-segmented-control__item tds-segmented-control__item--selected" data-view="graph" aria-pressed="true">Graph</button>
       <button type="button" class="tds-segmented-control__item" data-view="table" aria-pressed="false">Table</button>
@@ -59,7 +59,8 @@
           <th aria-sort="none">Name</th>
           <th aria-sort="none">Entity Type</th>
           <th aria-sort="none">Degree of Separation</th>
-          <th aria-sort="none">Direct Ownership % <span class="ubo-info" title="Share of the entity held directly, not through another entity" aria-label="Share of the entity held directly, not through another entity"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.25"/><path d="M8 7.25v3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><circle cx="8" cy="5.25" r=".6" fill="currentColor"/></svg></span></th>
+          <th aria-sort="none">Direct Ownership&nbsp;%&nbsp;<span class="ubo-info" title="Share of the entity held directly, not through another entity" aria-label="Share of the entity held directly, not through another entity"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.25"/><path d="M8 7.25v3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><circle cx="8" cy="5.25" r=".6" fill="currentColor"/></svg></span></th>
+          <th aria-sort="none">Indirect Ownership&nbsp;%&nbsp;<span class="ubo-info" title="Share of the root business held through intermediate entities (not directly)" aria-label="Share of the root business held through intermediate entities (not directly)"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.25"/><path d="M8 7.25v3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><circle cx="8" cy="5.25" r=".6" fill="currentColor"/></svg></span></th>
           <th class="ubo-chev"><span class="sr-only">Details</span></th>
         </tr></thead>
         <tbody id="rows"></tbody>
@@ -84,6 +85,17 @@
     { id: "jane",   type: "person",   name: "Jane Example",         meta: ["51.5% (20.6% effective)", ""],        x: 270, y: 252, parent: "hold", layer: "2", direct: "51.5%", eff: "20.6%", status: "Below 25% threshold", sub: "Individual", d: ["51.5% of Example Holdings Ltd", "20.6%", "United States", "2", "Shareholder", "Not screened", "Resolved"] },
     { id: "owner4", type: "unknown",  name: "Owner 4",              meta: ["48.5% (19.4% effective)", ""],        x: 490, y: 252, parent: "hold", layer: "2", direct: "48.5%", eff: "19.4%", status: "Needs review", sub: "Unnamed holder", d: ["48.5% of Example Holdings Ltd", "19.4%", "Unknown", "2", "Shareholder", "Not screened", "Unresolved, no published name"] }
   ];
+  /* Full record shown in the expanded table rows — same fields as the TDS ownership report (individual / business). */
+  var P_LABELS = ["Unique ID", "Vendor ID", "DUNS Number", "National ID Number", "Full Name", "Given Name", "Surname", "Beneficiary Type", "Business Entity Type", "Full Address", "City", "State Province Code", "Postal Code", "Country Code", "Nationality", "Date of Birth", "Residence Country", "Legal Authority", "Legal Form", "Is Out of Business", "Control Ownership Type", "Control Ownership Confidence Level", "Degree of Separation", "Shares", "Beneficial Ownership %", "Inferred Direct Ownership %", "Inferred Indirect Ownership %", "Inferred Beneficial Ownership %", "Ownership Notes", "Ownership Unavailable Reasons"];
+  var B_LABELS = ["Business Name", "Tradestyle Name", "Business Registration Number", "DUNS Number", "Tax ID Number", "Business Status", "Jurisdiction of Incorporation", "Year of Incorporation", "Month of Incorporation", "Day of Incorporation", "Business Legal Form", "Original Business Legal Form", "Address1", "City", "State Province", "Postal Code", "Country", "Watchlist State"];
+  var D = "\u2014";
+  var RICH = {
+    root: ["Example Business LLC", "Example Business", "DE 5489231", "081726354", "47-2918364", "Active", "DE", "2016", "03", "09", "LLC", "Limited liability company", "200 Example Avenue", "Wilmington", "DE", "19801", "United States", "Clear"],
+    hold: ["Example Holdings Ltd", "Example Holdings", "DE 6120487", "094417203", "83-1675204", "Active", "DE", "2014", "11", "17", "LTD", "Limited company", "1209 Orange Street", "Wilmington", "DE", "19801", "United States", "Clear"],
+    alex: ["11", "crAlexExample01", "072918445", "22718441990301", "ALEX EXAMPLE", "ALEX", "EXAMPLE", "Common Stock", "person", "9 Asylum Street, Hartford, CT 06103", "Hartford", "CT", "06103", "US", "American", "1972-02-28", "US", "Connecticut Secretary of the State", "INC", "FALSE", "Direct", "High", "1", "6000.0", "60.0", D, D, D, "Owns 60% of voting rights; has right to appoint and remove directors", D],
+    jane: ["21", "crJaneExample01", "063381920", "31905528870412", "JANE EXAMPLE", "JANE", "EXAMPLE", "Common Stock", "person", "455 Market Street, San Francisco, CA 94105", "San Francisco", "CA", "94105", "US", "American", "1981-06-14", "US", "California Secretary of State", "INC", "FALSE", "Indirect", "Medium", "2", "5150.0", "20.6", D, D, D, "Holds 51.5% of Example Holdings Ltd, which holds 40% of the root business", D],
+    owner4: ["31", D, D, D, D, D, D, "Common Stock", "unknown", D, D, D, D, D, D, D, D, D, D, D, "Indirect", "Low", "2", "4850.0", "19.4", D, D, D, "Holder of 48.5% of Example Holdings Ltd; no name published on the register", "Name not published"]
+  };
   var byId = {}; N.forEach(function (n) { byId[n.id] = n; });
   var canvas = document.getElementById("canvas"), wires = document.getElementById("wires"), stage = document.getElementById("stage");
   var picked = "";
@@ -110,8 +122,10 @@
 
   /* zoom */
   var zoom = 1, zp = document.getElementById("zpct");
+  var px = 0, py = 0;
   function setZoom(z) { zoom = Math.min(1.5, Math.max(0.5, z)); canvas.style.setProperty("--z", zoom); zp.textContent = Math.round(zoom * 100) + "%"; }
-  function fit() { var dw = (typeof drawerOpen === "function" && drawerOpen()) ? DRAWER : 0; setZoom(Math.min(1, (stage.clientWidth - dw - 48) / 680, (stage.clientHeight - 48) / 346)); }
+  function setPan(x, y) { px = x; py = y; canvas.style.setProperty("--px", x + "px"); canvas.style.setProperty("--py", y + "px"); }
+  function fit() { setPan(0, 0); var dw = (typeof drawerOpen === "function" && drawerOpen()) ? DRAWER : 0; setZoom(Math.min(1, (stage.clientWidth - dw - 48) / 680, (stage.clientHeight - 48) / 346)); }
   document.querySelector(".ubo__zoom").onclick = function (e) {
     var b = e.target.closest("[data-z]"); if (!b) return;
     if (typeof pop !== "undefined" && !pop.hidden && mode === "hover") closePop();
@@ -175,6 +189,26 @@
   function select(id) { if (picked === id) { closePop(); return; } if (picked) pick(picked); pick(id); openPop(id); }
   canvas.onclick = function (e) { var b = e.target.closest(".ubo-node"); if (b) select(b.dataset.id); };
   stage.addEventListener("click", function (e) { if (!e.target.closest(".ubo-node, .ubo-pop, .ubo__zoom") && !pop.hidden) closePop(); });
+
+  /* drag the graph to pan it (a click that moves < 4px is still a click) */
+  (function () {
+    var start = null, moved = false;
+    stage.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0 || e.target.closest(".ubo-pop, .ubo__zoom")) return;
+      start = { x: e.clientX, y: e.clientY, px: px, py: py, id: e.pointerId }; moved = false;
+    });
+    stage.addEventListener("pointermove", function (e) {
+      if (!start || e.pointerId !== start.id) return;
+      var dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (!moved && Math.hypot(dx, dy) < 4) return;
+      if (!moved) { moved = true; try { stage.setPointerCapture(e.pointerId); } catch (_) {} stage.classList.add("is-panning"); if (!pop.hidden && mode === "hover") closePop(); }
+      var maxX = stage.clientWidth * 0.8, maxY = stage.clientHeight * 0.8;
+      setPan(Math.max(-maxX, Math.min(maxX, start.px + dx)), Math.max(-maxY, Math.min(maxY, start.py + dy)));
+    });
+    function end(e) { if (!start || (e && e.pointerId !== start.id)) return; start = null; stage.classList.remove("is-panning"); }
+    stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
+    stage.addEventListener("click", function (e) { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  })();
   document.getElementById("pop-close").onclick = closePop;
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pop.hidden) closePop(); });
   document.getElementById("mode").onclick = function (e) {
@@ -196,14 +230,15 @@
   var DEG = { root: "0", alex: "1", hold: "1", jane: "2", owner4: "2" };
   function dl(items) { return '<dl class="ubo-list">' + items.map(function (f) { return '<div class="ubo-list__item"><dt>' + f[0] + "</dt><dd>" + f[1] + "</dd></div>"; }).join("") + "</dl>"; }
   document.getElementById("rows").innerHTML = N.map(function (n, i) {
-    var isRoot = n.id === "root", fields = LABELS.map(function (l, k) { return [l, n.d[k]]; }), half = Math.ceil(fields.length / 2);
+    var isRoot = n.id === "root", lab = n.type === "business" ? B_LABELS : P_LABELS, fields = lab.map(function (l, k) { return [l, RICH[n.id][k]]; });
     return '<tr class="ubo-row" tabindex="0" aria-expanded="false" data-row="' + i + '" data-id="' + n.id + '">' +
-      '<td class="tds-data-table__text-cell tds-data-table__text-cell--subtext"><span class="tds-data-table__cell-inner"><span class="tds-data-table__cell-text-stack"><span>' + n.name + "</span>" + (isRoot ? "" : '<span class="tds-data-table__cell-subtext">' + n.d[4] + "</span>") + "</span></span></td>" +
+      '<td class="tds-data-table__text-cell tds-data-table__text-cell--subtext"><span class="tds-data-table__cell-inner"><span class="tds-data-table__cell-text-stack"><span>' + n.name + "</span>" + ('<span class="tds-data-table__cell-subtext">' + (isRoot ? "Root business" : n.d[4]) + "</span>") + "</span></span></td>" +
       '<td class="tds-data-table__text-cell">' + (n.type === "business" ? "Business" : "Individual") + "</td>" +
       '<td class="tds-data-table__text-cell">' + DEG[n.id] + "</td>" +
       '<td class="tds-data-table__text-cell">' + (isRoot ? "-" : n.direct) + "</td>" +
+      '<td class="tds-data-table__text-cell">' + (isRoot || n.type === "business" ? "\u2014" : n.eff) + "</td>" +
       '<td class="ubo-chev"><span class="ubo-chev__icon" aria-hidden="true">' + CHEV + "</span></td></tr>" +
-      '<tr class="ubo-detail" data-detail="' + i + '" hidden><td colspan="5"><dl class="ubo-fields">' + fields.map(function (f) { return '<div class="ubo-fields__item"><dt>' + f[0] + "</dt><dd>" + f[1] + "</dd></div>"; }).join("") + "</dl></td></tr>";
+      '<tr class="ubo-detail" data-detail="' + i + '" hidden><td colspan="6"><dl class="ubo-fields">' + fields.map(function (f) { return '<div class="ubo-fields__item"><dt>' + f[0] + "</dt><dd>" + f[1] + "</dd></div>"; }).join("") + "</dl></td></tr>";
   }).join("");
   document.getElementById("rows").onclick = function (e) {
     var r = e.target.closest(".ubo-row"); if (!r) return;

@@ -106,7 +106,7 @@
 .bsc[data-variant="d"] .bsc__link:hover { text-decoration-color: currentColor; }
 .bsc[data-variant="d"] .bsc__link:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--border-focus); border-radius: var(--radius-sm, 4px); }
 
-#result[hidden], #prompt[hidden] { display: none; }
+[data-ref="result"][hidden], [data-ref="prompt"][hidden] { display: none; }
 
 /* header: status tag sits next to the title */
 .bsc__titles { flex: 0 1 auto; }
@@ -127,4 +127,69 @@
 .bsc-review li { display: flex; flex-direction: column; gap: 2px; }
 .bsc-review b { color: var(--text-caption, #617269); font-size: var(--font-size-xs, 12px); font-weight: 500; line-height: 16px; letter-spacing: 0.5px; text-transform: uppercase; }
 
-#result[hidden], #prompt[hidden] { display: none; }
+[data-ref="result"][hidden], [data-ref="prompt"][hidden] { display: none; }
+
+/* Inset the table from the card edges (header band, dividers and hover fills no longer touch the border) */
+.bsc .tds-data-table-container { padding: var(--padding-md) var(--padding-lg) var(--padding-sm); box-sizing: border-box; }
+.bsc .tds-data-table th:first-child, .bsc .tds-data-table td:first-child { padding-left: var(--padding-lg); }
+.bsc .tds-data-table th:last-child, .bsc .tds-data-table td:last-child { padding-right: var(--padding-lg); }
+
+/* Header (matches the UBO Discovery card): larger title, taller bar */
+.bsc__header { padding: var(--padding-md) var(--padding-lg); }
+.bsc__title { font-size: var(--font-size-md); line-height: var(--line-height-md); }
+.bsc__header { min-height: 64px; box-sizing: border-box; }
+
+/* Entity name above the subtext: regular weight */
+.bsc .bsc__name, .bsc .bsc__link { font-weight: var(--font-weight-regular); }
+
+/* Light neutral header; icon chip turns white with a border so it stays visible */
+.bsc__header { background: var(--surface-neutral-02); }
+.bsc__icon { background: var(--surface-neutral-01); border: 1px solid var(--border-divider); box-sizing: border-box; }
+
+/* no shadow on the card/header */
+.bsc { box-shadow: none; }
+
+/* header back to neutral-01 */
+.bsc__header { background: var(--surface-neutral-01); }
+
+/* Polished header: tinted brand icon, title + subtitle stack, airy padding */
+.bsc__header { background: var(--surface-neutral-01); padding: var(--padding-lg) var(--padding-xl) !important; min-height: 72px; gap: var(--gap-lg); border-bottom: 1px solid var(--border-divider); }
+.bsc__icon { width: 40px; height: 40px; border-radius: var(--radius-xl); background: var(--color-teal-10); border: 1px solid var(--color-teal-20); color: var(--color-teal-70); }
+.bsc__icon svg { width: 20px; height: 20px; }
+.bsc__titles { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bsc__title { margin: 0; font-size: var(--font-size-md); line-height: var(--line-height-md); font-weight: var(--font-weight-semibold, 600); letter-spacing: -0.005em; color: var(--text-default); }
+.bsc__sub { margin: 0; font-size: var(--font-size-xs, 12px); line-height: 16px; color: var(--text-caption); }
+
+/* Icon back to the DS chip style (32px, radius-lg, neutral-02, default icon colour) */
+.bsc__icon { width: 32px; height: 32px; border-radius: var(--radius-lg); background: var(--surface-neutral-02); border: 0; color: var(--icon-default, var(--text-default)); }
+.bsc__icon svg { width: 18px; height: 18px; }
+.bsc__titlerow { display: flex; align-items: center; gap: var(--gap-sm); flex-wrap: wrap; }
+.bsc__titles { flex: 1; }
+
+/* bigger icon chip with breathing room before the title */
+.bsc__header, .ubo__header { gap: var(--gap-lg); }
+.bsc__icon, .ubo__icon { width: 48px; height: 48px; border-radius: var(--radius-xl); }
+.bsc__icon svg, .ubo__icon svg { width: 24px; height: 24px; }
+
+/* 42px icon chip, tighter title/subtitle, DS medium weight title */
+.bsc__header, .ubo__header { gap: var(--gap-md); }
+.bsc__icon, .ubo__icon { width: 42px; height: 42px; }
+.bsc__titles, .ubo__titles { gap: 0; }
+.bsc__title, .ubo__title { font-weight: var(--font-weight-medium); letter-spacing: 0; }
+
+/* more compact header */
+.bsc__header, .ubo__header { padding: var(--padding-md) var(--padding-lg) !important; min-height: 0; }
+
+/* space between a chat message and the table that follows it */
+.bsc-chat + .bsc { margin-top: var(--margin-md, 24px); }
+
+/* same 24px between the message and the confirmation card */
+.bsc-chat__reply + .bsc-chat__confirm { margin-top: calc(var(--margin-md, 24px) - 12px); }
+
+/* tighter: 16px message-to-table and message-to-confirmation gaps */
+.bsc-chat + .bsc { margin-top: var(--margin-sm, 16px); }
+.bsc-chat__reply + .bsc-chat__confirm { margin-top: calc(var(--margin-sm, 16px) - 12px); }
+
+/* scenario switcher (demo only) */
+.bsc-scenario { width: 760px; max-width: 100%; margin: 0 auto var(--margin-md, 24px); display: flex; justify-content: flex-end; }
+.bsc[hidden] { display: none; }

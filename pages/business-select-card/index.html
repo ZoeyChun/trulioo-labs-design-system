@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../../tokens/tokens.css">
   <link rel="stylesheet" href="../shared/tds-shared-atoms.css">
   <link rel="stylesheet" href="../../Components/button/button.css">
+  <link rel="stylesheet" href="../../Components/segmented-control/segmented-control.css">
   <link rel="stylesheet" href="../../Components/data-table/data-table.css">
   <link rel="stylesheet" href="../../Components/_shared/radio/radio.css">
   <link rel="stylesheet" href="../../Components/filter-tab/filter-tab.css">
@@ -20,43 +21,52 @@
   <style>*,*::before,*::after{box-sizing:border-box}body{margin:0;padding:32px;background:var(--surface-neutral-02);font-family:var(--font-family)}</style>
 </head>
 <body>
+<div class="bsc-scenario">
+  <div class="tds-segmented-control tds-segmented-control--sm" role="group" aria-label="Scenario" id="scenario">
+    <button type="button" class="tds-segmented-control__item" data-s="multi" aria-pressed="false">Multiple matches</button>
+    <button type="button" class="tds-segmented-control__item" data-s="single" aria-pressed="false">Single match</button>
+  </div>
+</div>
 <article class="bsc" data-variant="b" aria-label="Choose the business you mean">
   <header class="bsc__header">
     <span class="bsc__icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14V2.5h6V14M9 6h4v8M1.5 14h13M5 5h2M5 8h2M5 11h2M11 9h.01M11 12h.01"/></svg></span>
     <div class="bsc__titles">
-      <h3 class="bsc__title">Choose the business you mean</h3>
+      <div class="bsc__titlerow">
+        <h3 class="bsc__title">Choose the business you mean</h3>
+        <span class="tds-tag tds-tag--md tds-tag--intermediate" data-ref="prompt">Selection required</span>
+        <span class="tds-tag tds-tag--md tds-tag--positive" data-ref="result" hidden></span>
+      </div>
+      <p class="bsc__sub">5 matches found</p>
     </div>
-  <span class="tds-tag tds-tag--md tds-tag--intermediate" id="prompt">Selection required</span>
-  <span class="tds-tag tds-tag--md tds-tag--positive" id="result" hidden></span>
   </header>
   <div class="tds-data-table-container">
     <div class="tds-data-table__wrapper">
       <table class="tds-data-table tds-data-table--comfort">
         <thead><tr><th>Entity</th><th>Country</th><th>City</th><th>Status</th><th data-align="right" aria-label="Action"></th></tr></thead>
-        <tbody id="rows"></tbody>
+        <tbody data-ref="rows"></tbody>
       </table>
     </div>
   </div>
 </article>
-<section class="bsc-chat" id="chat" aria-live="polite" hidden>
-  <p class="bsc-chat__said" id="bubble"></p>
-  <div class="bsc-chat__reply"><p class="bsc-chat__lead" id="chatmsg">Everything is ready. Click below to start the verification.</p></div>
+<section class="bsc-chat" data-ref="chat" aria-live="polite" hidden>
+  <p class="bsc-chat__said" data-ref="bubble"></p>
+  <div class="bsc-chat__reply"><p class="bsc-chat__lead" data-ref="chatmsg">Everything is ready. Click below to start the verification.</p></div>
   <div class="tds-announcement tds-announcement--info bsc-chat__confirm">
     <div class="tds-announcement__content">
       <ul class="bsc-review">
-        <li><b>Entity</b><span id="c-entity"></span></li>
+        <li><b>Entity</b><span data-ref="c-entity"></span></li>
         <li><b>Default configuration</b><span>Business Risk Horizon + UBO Discovery</span></li>
       </ul>
       <div class="tds-announcement__actions">
-        <button type="button" class="tds-btn tds-btn--md tds-btn--primary" id="c-verify">Verify</button>
-        <button type="button" class="tds-btn tds-btn--md tds-btn--secondary" id="c-edit">Edit</button>
-        <button type="button" class="tds-btn tds-btn--md tds-btn--invisible" id="c-cancel">Cancel</button>
+        <button type="button" class="tds-btn tds-btn--md tds-btn--primary" data-ref="c-verify">Verify</button>
+        <button type="button" class="tds-btn tds-btn--md tds-btn--invisible" data-ref="c-cancel">Cancel</button>
       </div>
     </div>
   </div>
 </section>
 <script>
 (function () {
+  var TEMPLATE = document.querySelector(".bsc").outerHTML + document.querySelector(".bsc-chat").outerHTML;
   var BIZ = [
     { id: "5489231", name: "Meridian Logistics LLC", cc: "US", city: "Wilmington", status: "Active", kind: "positive" },
     { id: "C3817402", name: "Meridian Logistics Group Inc.", cc: "US", city: "San Francisco", status: "Active", kind: "positive" },
@@ -66,8 +76,10 @@
   ];
   var COUNTRY = { US: "United States", GB: "United Kingdom", CA: "Canada", DE: "Germany" };
   var ARROW = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M3 8h10M9 4l4 4-4 4"/></svg>';
-  var card = document.querySelector(".bsc");
-  var picked = "", city = "", rEl = document.getElementById("rows");
+  function mount(article, chatEl) {
+  var card = article, chat = chatEl;
+  function R(n) { return (n === "chat" ? chatEl : (article.querySelector('[data-ref="' + n + '"]') || chatEl.querySelector('[data-ref="' + n + '"]'))); }
+  var picked = "", city = "", rEl = R("rows");
   function esc(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
   function render() {
     var list = BIZ.slice();
@@ -80,19 +92,25 @@
         '<td data-align="right"><button type="button" class="tds-btn ' + (card.dataset.variant === "b" ? "tds-btn--invisible" : "tds-btn--secondary") + ' tds-btn--sm bsc__pick">Select' + (card.dataset.variant === "b" ? ARROW : "") + '</button><span class="bsc__go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="m6 3 5 5-5 5"/></svg></span></td></tr>';
     }).join("");
   }
-  var res = document.getElementById("result"), prm = document.getElementById("prompt");
-  var chat = document.getElementById("chat");
-  function showChat(b) {
-    document.getElementById("bubble").textContent = b.name;
-    document.getElementById("c-entity").textContent = b.name + " (" + b.status + ")";
-    document.getElementById("chatmsg").textContent = "Everything is ready. Click below to start the verification.";
-    document.getElementById("c-verify").disabled = false; document.getElementById("c-verify").textContent = "Verify";
+  var res = R("result"), prm = R("prompt");
+    function showChat(b) {
+    R("bubble").textContent = b.name;
+    R("c-entity").textContent = b.name + " (" + b.status + ")";
+    R("chatmsg").textContent = "Everything is ready. Click below to start the verification.";
+    R("c-verify").disabled = false; R("c-verify").textContent = "Verify";
     chat.hidden = false; chat.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
   function resetSel() { picked = ""; card.classList.remove("is-locked"); res.hidden = true; prm.hidden = false; chat.hidden = true; render(); card.scrollIntoView({ block: "nearest" }); }
-  document.getElementById("c-edit").onclick = resetSel;
-  document.getElementById("c-cancel").onclick = resetSel;
-  document.getElementById("c-verify").onclick = function () { this.disabled = true; this.textContent = "Verification started"; document.getElementById("chatmsg").textContent = "Verification started. I\u2019ll share the results here as soon as they\u2019re ready."; };
+  R("c-cancel").onclick = function () {
+    ["c-verify", "c-cancel"].forEach(function (n) { R(n).disabled = true; });
+    var said = document.createElement("section"); said.className = "bsc-chat"; said.setAttribute("aria-live", "polite");
+    said.innerHTML = '<p class="bsc-chat__said">Cancel</p><div class="bsc-chat__reply"><p class="bsc-chat__lead">No problem \u2014 choose again.</p></div>';
+    document.body.appendChild(said);
+    var wrap = document.createElement("div"); wrap.innerHTML = TEMPLATE; var na = wrap.firstElementChild, nc = wrap.lastElementChild;
+    document.body.appendChild(na); document.body.appendChild(nc);
+    mount(na, nc); na.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+  R("c-verify").onclick = function () { this.disabled = true; this.textContent = "Verification started"; R("chatmsg").textContent = "Verification started. I\u2019ll share the results here as soon as they\u2019re ready."; };
   function choose(id) {
     var b = BIZ.filter(function (x) { return x.id === id; })[0]; if (!b || picked) return;
     picked = id; card.classList.add("is-locked"); res.hidden = false; prm.hidden = true; res.textContent = "Selected · " + b.name; render(); showChat(b);
@@ -102,6 +120,26 @@
     if (!el) return; choose((el.closest("tr") || el).dataset.id);
   };
   render();
+    return { choose: choose, article: article, chat: chatEl, R: R, biz: BIZ };
+  }
+  var api = mount(document.querySelector(".bsc"), document.querySelector(".bsc-chat"));
+  var single = new URLSearchParams(location.search).get("scenario") === "single";
+  var sc = document.getElementById("scenario");
+  [].forEach.call(sc.querySelectorAll("button"), function (b) {
+    var on = (b.dataset.s === "single") === single;
+    b.setAttribute("aria-pressed", on); b.classList.toggle("tds-segmented-control__item--selected", on);
+    b.onclick = function () { location.search = b.dataset.s === "single" ? "?scenario=single" : ""; };
+  });
+  if (single) {
+    /* one match: skip the table and go straight to the verification card */
+    api.article.hidden = true; api.choose(api.biz[0].id);
+    api.chat.querySelector(".bsc-chat__said").hidden = true;
+    api.R("chatmsg").textContent = "I found one match for your search. Click below to start the verification.";
+    api.R("c-cancel").onclick = function () {
+      api.R("c-verify").disabled = true; api.R("c-cancel").disabled = true;
+      api.R("chatmsg").textContent = "Okay \u2014 I\u2019ve cancelled this verification.";
+    };
+  }
 })();
 </script>
 </body>
