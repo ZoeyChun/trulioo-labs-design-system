@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="../../Components/_shared/tag/tag.css">
   <link rel="stylesheet" href="../../Components/icon-button/icon-button.css">
   <link rel="stylesheet" href="../../Components/tooltip/tooltip.css">
+  <link rel="stylesheet" href="../../Components/announcement/announcement.css">
   <link rel="stylesheet" href="business-select-card.css">
   <style>*,*::before,*::after{box-sizing:border-box}body{margin:0;padding:32px;background:var(--surface-neutral-02);font-family:var(--font-family)}</style>
 </head>
@@ -37,6 +38,23 @@
     </div>
   </div>
 </article>
+<section class="bsc-chat" id="chat" aria-live="polite" hidden>
+  <p class="bsc-chat__said" id="bubble"></p>
+  <div class="bsc-chat__reply"><p class="bsc-chat__lead" id="chatmsg">Everything is ready. Click below to start the verification.</p></div>
+  <div class="tds-announcement tds-announcement--info bsc-chat__confirm">
+    <div class="tds-announcement__content">
+      <ul class="bsc-review">
+        <li><b>Entity</b><span id="c-entity"></span></li>
+        <li><b>Default configuration</b><span>Business Risk Horizon + UBO Discovery</span></li>
+      </ul>
+      <div class="tds-announcement__actions">
+        <button type="button" class="tds-btn tds-btn--md tds-btn--primary" id="c-verify">Verify</button>
+        <button type="button" class="tds-btn tds-btn--md tds-btn--secondary" id="c-edit">Edit</button>
+        <button type="button" class="tds-btn tds-btn--md tds-btn--invisible" id="c-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+</section>
 <script>
 (function () {
   var BIZ = [
@@ -63,9 +81,21 @@
     }).join("");
   }
   var res = document.getElementById("result"), prm = document.getElementById("prompt");
+  var chat = document.getElementById("chat");
+  function showChat(b) {
+    document.getElementById("bubble").textContent = b.name;
+    document.getElementById("c-entity").textContent = b.name + " (" + b.status + ")";
+    document.getElementById("chatmsg").textContent = "Everything is ready. Click below to start the verification.";
+    document.getElementById("c-verify").disabled = false; document.getElementById("c-verify").textContent = "Verify";
+    chat.hidden = false; chat.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  function resetSel() { picked = ""; card.classList.remove("is-locked"); res.hidden = true; prm.hidden = false; chat.hidden = true; render(); card.scrollIntoView({ block: "nearest" }); }
+  document.getElementById("c-edit").onclick = resetSel;
+  document.getElementById("c-cancel").onclick = resetSel;
+  document.getElementById("c-verify").onclick = function () { this.disabled = true; this.textContent = "Verification started"; document.getElementById("chatmsg").textContent = "Verification started. I\u2019ll share the results here as soon as they\u2019re ready."; };
   function choose(id) {
     var b = BIZ.filter(function (x) { return x.id === id; })[0]; if (!b || picked) return;
-    picked = id; card.classList.add("is-locked"); res.hidden = false; prm.hidden = true; res.textContent = "Selected · " + b.name; render();
+    picked = id; card.classList.add("is-locked"); res.hidden = false; prm.hidden = true; res.textContent = "Selected · " + b.name; render(); showChat(b);
   }
   rEl.onclick = function (e) {
     var v = card.dataset.variant, el = v === "c" ? e.target.closest("tr[data-id]") : e.target.closest(v === "d" ? ".bsc__link" : ".bsc__pick");

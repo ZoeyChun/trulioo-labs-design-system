@@ -111,3 +111,20 @@
 /* header: status tag sits next to the title */
 .bsc__titles { flex: 0 1 auto; }
 .bsc__header { justify-content: flex-start; }
+
+/* ---------- chat continuation after a business is chosen — same styles as demo-3 (messages.css, d3-kyb-agent.css, treatments.css) ---------- */
+.bsc-chat { font-size: var(--font-size-sm, 14px); line-height: var(--line-height-sm, 18px); width: 760px; max-width: 100%; margin: var(--margin-md, 24px) auto 0; display: flex; flex-direction: column; gap: var(--spacing-12, 12px); box-sizing: border-box; font-family: var(--font-family); }
+.bsc-chat[hidden] { display: none; }
+.bsc-chat__said { align-self: flex-end; max-width: max-content; margin: 0; padding: var(--spacing-16, 16px); border: 0; border-radius: var(--radius-3xl, 24px); background: var(--color-teal-20, #c2ede4); box-shadow: none; color: var(--text-default, #172d2d); font-size: var(--font-size-sm, 0.875rem); font-weight: var(--font-weight-regular, 400); line-height: var(--line-height-sm, 1.125rem); }
+.bsc-chat__reply { display: flex; flex-direction: column; gap: var(--spacing-8, 8px); }
+.bsc-chat__lead { margin: 0; font-size: var(--font-size-sm, 0.875rem); font-weight: 600; line-height: var(--line-height-sm, 1.125rem); color: var(--text-default); }
+.bsc-chat__confirm.tds-announcement { overflow: visible; background-color: var(--surface-neutral-01, #ffffff); border: 1px solid var(--border-strong, #c5cec8); }
+.bsc-chat__confirm .tds-announcement__content { min-width: 0; }
+.bsc-chat__confirm .tds-announcement__actions { display: flex; flex-wrap: wrap; }
+.bsc-chat__confirm .tds-btn--invisible { background-color: transparent; }
+.bsc-chat__confirm .tds-btn--invisible:hover { background-color: var(--surface-hover); }
+.bsc-review { display: flex; flex-direction: column; gap: var(--spacing-8, 8px); margin: 0 0 var(--spacing-8, 8px); padding: 0; list-style: none; font-size: var(--font-size-sm, 14px); line-height: 20px; color: var(--text-default); }
+.bsc-review li { display: flex; flex-direction: column; gap: 2px; }
+.bsc-review b { color: var(--text-caption, #617269); font-size: var(--font-size-xs, 12px); font-weight: 500; line-height: 16px; letter-spacing: 0.5px; text-transform: uppercase; }
+
+#result[hidden], #prompt[hidden] { display: none; }
