@@ -42,47 +42,45 @@
     .brc__footer { border-radius: 0 0 var(--radius-2xl) var(--radius-2xl); padding: var(--padding-md) var(--padding-xl); background: var(--surface-neutral-02); display: flex; flex-direction: column; gap: var(--gap-md); }
     .brc__disclaimer { font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-description); }
 
-    .brc__tabs { border-bottom: 1px solid var(--border-strong); }
-    .brc__tabs .tds-tabs__list { gap: var(--gap-lg); }
+    .brc__tabs { border-bottom: 1px solid var(--border-strong); width: calc(100% + 2 * var(--padding-xl)); margin-inline: calc(-1 * var(--padding-xl)); }
+    .brc__tabs .tds-tabs__list { gap: var(--gap-lg); flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+    .brc__tabs .tds-tabs__list::-webkit-scrollbar { display: none; }
+    .brc__tabs .tds-tabs__list::before, .brc__tabs .tds-tabs__list::after { content: ""; flex: 0 0 calc(var(--padding-xl) - var(--gap-lg)); }
+    .brc__tabs .tds-tab-item { flex-shrink: 0; white-space: nowrap; }
     .brc__tabs .tds-tab-item { padding-top: 0; }
     .brc__panel { display: flex; flex-direction: column; gap: var(--gap-xl); }
     .brc__panel[hidden] { display: none; }
     .brc__section { display: flex; flex-direction: column; gap: var(--gap-xl); }
-    .brc__section--tight { gap: var(--gap-md); }
+    .brc__section.brc__section--tight { gap: var(--gap-md); }
     .brc__muted { color: var(--text-description); }
     .brc__label { color: var(--text-caption); }
     /* DS data-table has min-width 720px; this card's content column is 710px */
-    .brc .tds-data-table { min-width: 0; }
+    .brc .tds-data-table { min-width: 0; table-layout: fixed; width: 100%; } /* equal column grid across tables */
     .brc .tds-data-table__text-cell { overflow-wrap: anywhere; }
     .brc .tds-data-table__signals { width: auto; min-width: 0; max-width: none; }
     .brc .tds-data-table th:has(.tds-data-table__signals), .brc .tds-data-table td:has(.tds-data-table__signals) { width: auto; min-width: 0; max-width: none; }
-    .bv-field { font-weight: var(--font-weight-medium); }
+    /* Same column grid in every field group */
+    .bv-group .tds-data-table { table-layout: fixed; width: 100%; }
+    .bv-group .tds-data-table th:nth-child(1) { width: 30%; }
+    .bv-group .tds-data-table th:nth-child(2), .bv-group .tds-data-table th:nth-child(3) { width: 25%; }
+    .bv-group .tds-data-table th:nth-child(4) { width: 20%; }
 
-    /* Summary hero — same pattern as the Business Risk Overview: tinted frame, verdict | divider | summary */
-    .brc__hero { background: var(--surface-neutral-01); border: var(--spacing-8) solid var(--surface-positive); border-radius: var(--radius-2xl); }
-    .brc__hero-inner { display: flex; align-items: center; gap: var(--gap-lg); padding: var(--padding-lg); }
-    .bv-verdict { flex: 0 0 var(--spacing-160); display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap-sm); }
-    .bv-verdict__meta { font-size: var(--font-size-sm); line-height: var(--line-height-lg); color: var(--text-description); }
-    .s-divider-v { align-self: stretch; width: 1px; background: var(--border-divider); }
-    .s-col { flex: 1 1 0; min-width: 0; }
-    .s-stack { display: flex; flex-direction: column; gap: var(--gap-xl); min-width: 0; }
+    /* Verdict box: same as the report's Match Signals tab */
+    .ms-verdict { display: flex; flex-direction: column; gap: var(--gap-lg); padding: var(--padding-md); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); background: var(--surface-positive); }
+    .ms-verdict__head { display: flex; align-items: center; gap: var(--gap-md); flex-wrap: wrap; }
+    .ms-verdict__rule { margin: 0; font-size: var(--font-size-sm); line-height: var(--line-height-lg); color: var(--text-default); }
+    .ms-verdict__fields { margin: 0; display: flex; gap: var(--gap-xl); }
+    .ms-verdict__fields > div { display: flex; flex-direction: column; gap: var(--gap-xs); }
+    .ms-verdict__fields dd { margin: 0; }
+    .brc__value { font-size: var(--font-size-sm); line-height: var(--line-height-lg); color: var(--text-default); }
     .s-text { font-size: var(--font-size-sm); line-height: var(--line-height-lg); color: var(--text-default); }
     .s-bullets { list-style: disc; padding-inline-start: var(--spacing-16); display: flex; flex-direction: column; gap: var(--gap-xs); }
-    .s-hls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-md); }
-    .s-hl__body { display: flex; flex-direction: column; gap: var(--gap-xs); min-width: 0; }
-    .s-hl__value { font-size: var(--font-size-sm); line-height: var(--line-height-lg); font-weight: var(--font-weight-medium); color: var(--text-default); }
-
     /* Verification tab: split bar, filters, grouped field tables */
     .bv-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gap-md); }
     .bv-sec-head__count { font-size: var(--font-size-sm); line-height: var(--line-height-lg); color: var(--text-description); }
-    .bv-bar { display: flex; gap: var(--spacing-2); height: var(--spacing-8); border-radius: var(--radius-full); overflow: hidden; }
-    .bv-bar span { display: block; min-width: var(--spacing-8); }
-    .bv-bar__m { background: var(--icon-positive); }
-    .bv-bar__n { background: var(--icon-negative); }
-    .bv-bar__x { background: var(--icon-intermediate); }
-    .bv-groups { display: flex; flex-direction: column; gap: var(--gap-md); }
-    .bv-acc__count { font-size: var(--font-size-xs); line-height: var(--line-height-xs); font-weight: var(--font-weight-regular); color: var(--text-description); margin-left: var(--gap-sm); }
-    .bv-acc[hidden], tr[hidden] { display: none; }
+    .bv-groups { display: flex; flex-direction: column; gap: var(--gap-xl); }
+    .bv-group { display: flex; flex-direction: column; gap: var(--gap-md); }
+    .bv-group[hidden], tr[hidden] { display: none; }
     .bv-receipt { display: flex; align-items: center; gap: var(--gap-md); flex-wrap: wrap; font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-description); }
     .bv-receipt code { font-family: var(--font-family-mono, ui-monospace, monospace); font-size: var(--font-size-xs); color: var(--text-default); }
     .bv-note { font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-description); }
@@ -112,37 +110,29 @@
       <div class="tds-tabs__row">
         <div class="tds-tabs__list" role="tablist" aria-label="Report sections">
           <button class="tds-tab-item tds-tab-item--active" type="button" role="tab" aria-selected="true" id="t-verification" aria-controls="p-verification"><span class="tds-tab-item__content">Verification</span><span class="tds-tab-item__indicator"></span></button>
-          <button class="tds-tab-item" type="button" role="tab" aria-selected="false" id="t-people" aria-controls="p-people"><span class="tds-tab-item__content">People &amp; ownership</span><span class="tds-tab-item__indicator"></span></button>
+          <button class="tds-tab-item" type="button" role="tab" aria-selected="false" id="t-people" aria-controls="p-people"><span class="tds-tab-item__content">Owners &amp; UBOs</span><span class="tds-tab-item__indicator"></span></button>
         </div>
       </div>
     </div>
 
     <!-- ===================== VERIFICATION ===================== -->
     <div class="brc__panel" role="tabpanel" id="p-verification" aria-labelledby="t-verification">
-      <section class="brc__hero" aria-label="Verification result"><div class="brc__hero-inner">
-        <div class="bv-verdict">
-          <p class="text-label-sm-uppercase brc__label">Result</p>
-          <span class="tds-tag tds-tag--lg tds-tag--positive">Match</span>
-          <p class="bv-verdict__meta">Completed · US</p>
-        </div>
-        <div class="s-divider-v"></div>
-        <div class="s-col s-stack">
-          <ul class="s-bullets">
-            <li class="s-text">6 of 8 supplied fields matched the source; 1 did not match, 1 was not found in the source.</li>
-            <li class="s-text">Each row compares one supplied field with the source; together they are not the overall outcome.</li>
-          </ul>
-          <div class="s-hls">
-            <div class="s-hl__body"><p class="text-label-sm-uppercase brc__label">Fields compared</p><p class="s-hl__value">8</p></div>
-            <div class="s-hl__body"><p class="text-label-sm-uppercase brc__label">Fields to review</p><p class="s-hl__value">2</p></div>
-            <div class="s-hl__body"><p class="text-label-sm-uppercase brc__label">Checks reported</p><p class="s-hl__value">Comprehensive View</p></div>
-          </div>
-        </div>
-      </div></section>
+      <section class="ms-verdict" aria-label="Verification result">
+        <div class="ms-verdict__head"><span class="tds-tag tds-tag--lg tds-tag--positive">Match</span><p class="ms-verdict__rule">Completed · US</p></div>
+        <ul class="s-bullets">
+          <li class="s-text">6 of 8 supplied fields matched the source; 1 did not match, 1 was not found in the source.</li>
+          <li class="s-text">Each row compares one supplied field with the source; together they are not the overall outcome.</li>
+        </ul>
+        <dl class="ms-verdict__fields">
+          <div><dt class="text-label-sm-uppercase brc__label">Fields compared</dt><dd class="brc__value">8</dd></div>
+          <div><dt class="text-label-sm-uppercase brc__label">Fields to review</dt><dd class="brc__value">2</dd></div>
+          <div><dt class="text-label-sm-uppercase brc__label">Checks reported</dt><dd class="brc__value">Comprehensive View</dd></div>
+        </dl>
+      </section>
 
       <div class="tds-announcement tds-announcement--info tds-announcement--inline" role="status"><span class="tds-announcement__icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-info</i></span><div class="tds-announcement__content"><p class="tds-announcement__message">Business details are unavailable in this receipt.</p></div></div>
 
       <section class="brc__section brc__section--tight" aria-label="Fields compared">
-        <div class="bv-bar" role="img" aria-label="6 matched, 1 no match, 1 missing"><span class="bv-bar__m" style="flex: 6"></span><span class="bv-bar__n" style="flex: 1"></span><span class="bv-bar__x" style="flex: 1"></span></div>
         <div class="tds-filter-tabs" role="tablist" aria-label="Result filters">
           <button type="button" class="tds-filter-tab tds-filter-tab--selected" role="tab" aria-selected="true" data-filter="all">All <span class="tds-counter tds-counter--secondary tds-counter--sm">8</span></button>
           <button type="button" class="tds-filter-tab" role="tab" aria-selected="false" data-filter="n">No match <span class="tds-counter tds-counter--secondary tds-counter--sm">1</span></button>
@@ -150,9 +140,9 @@
           <button type="button" class="tds-filter-tab" role="tab" aria-selected="false" data-filter="m">Match <span class="tds-counter tds-counter--secondary tds-counter--sm">6</span></button>
         </div>
         <div class="bv-groups">
-        <div class="tds-accordion tds-accordion--md bv-acc tds-accordion--expanded" data-group><button type="button" class="tds-accordion__header" aria-expanded="true"><span class="tds-accordion__leading"><span class="tds-accordion__title">Identity</span><span class="bv-acc__count">4 fields</span></span><span class="tds-accordion__trailing"><span class="tds-tag tds-tag--sm tds-tag--negative">1 no match</span><span class="tds-accordion__chevron" aria-hidden="true"><i class="fa7 fa7-regular">chevron-down</i></span></span></button><div class="tds-accordion__content"><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Field</th><th>Submitted</th><th>Returned</th><th>Result</th></tr></thead><tbody><tr data-result="m"><td class="tds-data-table__text-cell bv-field">Business name</td><td class="tds-data-table__text-cell">Example Business LLC</td><td class="tds-data-table__text-cell">EXAMPLE BUSINESS LLC</td><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Matched</span></td></tr><tr data-result="m"><td class="tds-data-table__text-cell bv-field">Business registration number</td><td class="tds-data-table__text-cell">EX-0000001</td><td class="tds-data-table__text-cell">EX-0000001</td><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Matched</span></td></tr><tr data-result="m"><td class="tds-data-table__text-cell bv-field">Company type</td><td class="tds-data-table__text-cell">-</td><td class="tds-data-table__text-cell">-</td><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Matched</span></td></tr><tr data-result="n"><td class="tds-data-table__text-cell bv-field">Street name</td><td class="tds-data-table__text-cell">Example Street</td><td class="tds-data-table__text-cell">Sample Street</td><td><span class="tds-data-table__signals tds-data-table__signals--negative"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-xmark</i></span>No match</span></td></tr></tbody></table></div></div></div></div>
-        <div class="tds-accordion tds-accordion--md bv-acc tds-accordion--expanded" data-group><button type="button" class="tds-accordion__header" aria-expanded="true"><span class="tds-accordion__leading"><span class="tds-accordion__title">Address</span><span class="bv-acc__count">3 fields</span></span><span class="tds-accordion__trailing"><span class="tds-tag tds-tag--sm tds-tag--intermediate">1 missing</span><span class="tds-accordion__chevron" aria-hidden="true"><i class="fa7 fa7-regular">chevron-down</i></span></span></button><div class="tds-accordion__content"><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Field</th><th>Submitted</th><th>Returned</th><th>Result</th></tr></thead><tbody><tr data-result="m"><td class="tds-data-table__text-cell bv-field">Building number</td><td class="tds-data-table__text-cell">1</td><td class="tds-data-table__text-cell">1</td><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Matched</span></td></tr><tr data-result="m"><td class="tds-data-table__text-cell bv-field">City</td><td class="tds-data-table__text-cell">Example City</td><td class="tds-data-table__text-cell">Example City</td><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Matched</span></td></tr><tr data-result="x"><td class="tds-data-table__text-cell bv-field">Postal code</td><td class="tds-data-table__text-cell">00000</td><td class="tds-data-table__text-cell">-</td><td><span class="tds-data-table__signals tds-data-table__signals--intermediate"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-minus</i></span>Missing</span></td></tr></tbody></table></div></div></div></div>
-        <div class="tds-accordion tds-accordion--md bv-acc tds-accordion--expanded" data-group><button type="button" class="tds-accordion__header" aria-expanded="true"><span class="tds-accordion__leading"><span class="tds-accordion__title">Filings &amp; status</span><span class="bv-acc__count">1 field</span></span><span class="tds-accordion__trailing"><span class="tds-tag tds-tag--sm tds-tag--positive">All matched</span><span class="tds-accordion__chevron" aria-hidden="true"><i class="fa7 fa7-regular">chevron-down</i></span></span></button><div class="tds-accordion__content"><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Field</th><th>Submitted</th><th>Returned</th><th>Result</th></tr></thead><tbody><tr data-result="m"><td class="tds-data-table__text-cell bv-field">Jurisdiction of incorporation</td><td class="tds-data-table__text-cell">DE</td><td class="tds-data-table__text-cell">DE</td><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Matched</span></td></tr></tbody></table></div></div></div></div>
+        <section class="bv-group" data-group aria-label="Identity"><div class="bv-sec-head"><h3 class="text-heading-sm">Identity</h3><span class="bv-sec-head__count">4 fields</span></div><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Field</th><th>Submitted</th><th>Returned</th><th>Result</th></tr></thead><tbody><tr data-result="m"><td class="tds-data-table__text-cell">Business name</td><td class="tds-data-table__text-cell">Example Business LLC</td><td class="tds-data-table__text-cell">EXAMPLE BUSINESS LLC</td><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Matched</span></td></tr><tr data-result="m"><td class="tds-data-table__text-cell">Business registration number</td><td class="tds-data-table__text-cell">EX-0000001</td><td class="tds-data-table__text-cell">EX-0000001</td><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Matched</span></td></tr><tr data-result="m"><td class="tds-data-table__text-cell">Company type</td><td class="tds-data-table__text-cell">-</td><td class="tds-data-table__text-cell">-</td><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Matched</span></td></tr><tr data-result="n"><td class="tds-data-table__text-cell">Street name</td><td class="tds-data-table__text-cell">Example Street</td><td class="tds-data-table__text-cell">Sample Street</td><td><span class="tds-data-table__signals tds-data-table__signals--negative"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-xmark</i></span>No match</span></td></tr></tbody></table></div></div></section>
+        <section class="bv-group" data-group aria-label="Address"><div class="bv-sec-head"><h3 class="text-heading-sm">Address</h3><span class="bv-sec-head__count">3 fields</span></div><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Field</th><th>Submitted</th><th>Returned</th><th>Result</th></tr></thead><tbody><tr data-result="m"><td class="tds-data-table__text-cell">Building number</td><td class="tds-data-table__text-cell">1</td><td class="tds-data-table__text-cell">1</td><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Matched</span></td></tr><tr data-result="m"><td class="tds-data-table__text-cell">City</td><td class="tds-data-table__text-cell">Example City</td><td class="tds-data-table__text-cell">Example City</td><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Matched</span></td></tr><tr data-result="x"><td class="tds-data-table__text-cell">Postal code</td><td class="tds-data-table__text-cell">00000</td><td class="tds-data-table__text-cell">-</td><td><span class="tds-data-table__signals tds-data-table__signals--intermediate"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-minus</i></span>Missing</span></td></tr></tbody></table></div></div></section>
+        <section class="bv-group" data-group aria-label="Filings &amp; status"><div class="bv-sec-head"><h3 class="text-heading-sm">Filings &amp; status</h3><span class="bv-sec-head__count">1 field</span></div><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Field</th><th>Submitted</th><th>Returned</th><th>Result</th></tr></thead><tbody><tr data-result="m"><td class="tds-data-table__text-cell">Jurisdiction of incorporation</td><td class="tds-data-table__text-cell">DE</td><td class="tds-data-table__text-cell">DE</td><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Matched</span></td></tr></tbody></table></div></div></section>
         </div>
       </section>
     </div>
@@ -163,27 +153,27 @@
       <h3 class="text-heading-sm">People and roles from verification</h3>
         <section class="brc__section brc__section--tight" aria-label="Directors">
           <div class="bv-sec-head"><h3 class="text-heading-sm">Directors</h3><span class="bv-sec-head__count">2 returned</span></div>
-          <div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Name</th><th>Entity type</th><th>Position</th><th>Designation</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell bv-field">Alex Example</td><td class="tds-data-table__text-cell">Individual</td><td class="tds-data-table__text-cell">Director</td><td class="tds-data-table__text-cell">Not returned</td></tr><tr><td class="tds-data-table__text-cell bv-field">Example Corporate Director Inc</td><td class="tds-data-table__text-cell">Business</td><td class="tds-data-table__text-cell">Director</td><td class="tds-data-table__text-cell">Not returned</td></tr></tbody></table></div></div>
+          <div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Name</th><th>Entity type</th><th>Position</th><th>Designation</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Alex Example</td><td class="tds-data-table__text-cell">Individual</td><td class="tds-data-table__text-cell">Director</td><td class="tds-data-table__text-cell">Not returned</td></tr><tr><td class="tds-data-table__text-cell">Example Corporate Director Inc</td><td class="tds-data-table__text-cell">Business</td><td class="tds-data-table__text-cell">Director</td><td class="tds-data-table__text-cell">Not returned</td></tr></tbody></table></div></div>
         </section>
         <section class="brc__section brc__section--tight" aria-label="Officers">
           <div class="bv-sec-head"><h3 class="text-heading-sm">Officers</h3><span class="bv-sec-head__count">1 returned</span></div>
-          <div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Name</th><th>Entity type</th><th>Position</th><th>Designation</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell bv-field">Jordan Example</td><td class="tds-data-table__text-cell">Individual</td><td class="tds-data-table__text-cell">Officer</td><td class="tds-data-table__text-cell">Not returned</td></tr></tbody></table></div></div>
+          <div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Name</th><th>Entity type</th><th>Position</th><th>Designation</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Jordan Example</td><td class="tds-data-table__text-cell">Individual</td><td class="tds-data-table__text-cell">Officer</td><td class="tds-data-table__text-cell">Not returned</td></tr></tbody></table></div></div>
         </section>
         <section class="brc__section brc__section--tight" aria-label="Owners">
           <div class="bv-sec-head"><h3 class="text-heading-sm">Owners</h3><span class="bv-sec-head__count">2 returned - partial</span></div><p class="text-body-sm brc__muted">Ownership direction needs review</p>
-          <div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Name</th><th>Entity type</th><th>Position</th><th>Designation</th><th>Source ownership type</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell bv-field">Casey Example</td><td class="tds-data-table__text-cell">Individual</td><td class="tds-data-table__text-cell">Not returned</td><td class="tds-data-table__text-cell">Not returned</td><td class="tds-data-table__text-cell">Shareholder</td></tr><tr><td class="tds-data-table__text-cell bv-field">Example Ventures Inc</td><td class="tds-data-table__text-cell">Business</td><td class="tds-data-table__text-cell">Not returned</td><td class="tds-data-table__text-cell">Not returned</td><td class="tds-data-table__text-cell">Shareholder</td></tr></tbody></table></div></div>
+          <div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Name</th><th>Entity type</th><th>Position</th><th>Designation</th><th>Source ownership type</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Casey Example</td><td class="tds-data-table__text-cell">Individual</td><td class="tds-data-table__text-cell">Not returned</td><td class="tds-data-table__text-cell">Not returned</td><td class="tds-data-table__text-cell">Shareholder</td></tr><tr><td class="tds-data-table__text-cell">Example Ventures Inc</td><td class="tds-data-table__text-cell">Business</td><td class="tds-data-table__text-cell">Not returned</td><td class="tds-data-table__text-cell">Not returned</td><td class="tds-data-table__text-cell">Shareholder</td></tr></tbody></table></div></div>
         </section>
         <section class="brc__section brc__section--tight" aria-label="PSCs">
           <div class="bv-sec-head"><h3 class="text-heading-sm">PSCs</h3><span class="bv-sec-head__count">1 returned - partial</span></div><p class="text-body-sm brc__muted">Ownership direction needs review</p>
-          <div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Name</th><th>Entity type</th><th>Position</th><th>Designation</th><th>Source ownership type</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell bv-field">Taylor Example</td><td class="tds-data-table__text-cell">Individual</td><td class="tds-data-table__text-cell">Not returned</td><td class="tds-data-table__text-cell">Not returned</td><td class="tds-data-table__text-cell">PSC</td></tr></tbody></table></div></div>
+          <div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Name</th><th>Entity type</th><th>Position</th><th>Designation</th><th>Source ownership type</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Taylor Example</td><td class="tds-data-table__text-cell">Individual</td><td class="tds-data-table__text-cell">Not returned</td><td class="tds-data-table__text-cell">Not returned</td><td class="tds-data-table__text-cell">PSC</td></tr></tbody></table></div></div>
         </section>
         <section class="brc__section brc__section--tight" aria-label="Reported relationships">
           <h3 class="text-heading-sm">Reported relationships</h3>
           <p class="text-body-sm brc__muted">Each claim is a supplier assertion; unqualified direction is not an ownership determination.</p>
           <div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Business</th><th>Related party</th><th>Claim</th></tr></thead><tbody>
-            <tr><td class="tds-data-table__text-cell bv-field">Example Business LLC</td><td class="tds-data-table__text-cell">Casey Example</td><td class="tds-data-table__text-cell">40% - shareholding, relationship, reported</td></tr>
-            <tr><td class="tds-data-table__text-cell bv-field">Example Business LLC</td><td class="tds-data-table__text-cell">Example Ventures Inc</td><td class="tds-data-table__text-cell">60% - shareholding, relationship, reported</td></tr>
-            <tr><td class="tds-data-table__text-cell bv-field">Example Business LLC</td><td class="tds-data-table__text-cell">Taylor Example</td><td class="tds-data-table__text-cell">No claim reported.</td></tr>
+            <tr><td class="tds-data-table__text-cell">Example Business LLC</td><td class="tds-data-table__text-cell">Casey Example</td><td class="tds-data-table__text-cell">40% - shareholding, relationship, reported</td></tr>
+            <tr><td class="tds-data-table__text-cell">Example Business LLC</td><td class="tds-data-table__text-cell">Example Ventures Inc</td><td class="tds-data-table__text-cell">60% - shareholding, relationship, reported</td></tr>
+            <tr><td class="tds-data-table__text-cell">Example Business LLC</td><td class="tds-data-table__text-cell">Taylor Example</td><td class="tds-data-table__text-cell">No claim reported.</td></tr>
           </tbody></table></div></div>
         </section>
       <p class="bv-note">Some supplier details may not be shown; review the original result.</p>
@@ -206,12 +196,6 @@
       x.setAttribute('aria-selected', String(on));
       document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
     });
-  }));
-
-  // Field groups (DS accordion: toggle --expanded + aria-expanded)
-  document.querySelectorAll('.bv-acc .tds-accordion__header').forEach(h => h.addEventListener('click', () => {
-    const open = h.closest('.tds-accordion').classList.toggle('tds-accordion--expanded');
-    h.setAttribute('aria-expanded', String(open));
   }));
 
   // Result filter: hides rows that do not match, and groups left empty
