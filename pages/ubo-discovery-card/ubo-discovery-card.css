@@ -112,3 +112,15 @@
 .ubo[data-mode="hover"] .ubo-pop__divider { margin: var(--gap-sm) 0; }
 .ubo[data-mode="hover"] .ubo-pop__titles { margin-bottom: var(--gap-lg); }
 .ubo[data-mode="hover"] .ubo-pop__rows { margin-bottom: var(--gap-lg); }
+
+/* Table cells match the Business select card: 24px outer padding, same header + body text styles */
+.ubo__table .tds-data-table th:first-child, .ubo__table .tds-data-table td:first-child { padding-left: var(--padding-xl); }
+.ubo__table .tds-data-table th:last-child, .ubo__table .tds-data-table td:last-child { padding-right: var(--padding-xl); }
+.ubo__table .tds-data-table thead th { color: var(--text-caption); }
+.ubo__table .tds-data-table td { vertical-align: middle; font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+.ubo__table .tds-data-table__cell-text-stack { gap: 2px; }
+.ubo__table .tds-data-table__cell-text-stack > span:first-child { font-weight: var(--font-weight-medium); color: var(--text-default); }
+.ubo__table .tds-data-table__cell-subtext { font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-caption); }
+.ubo__table .ubo-chev { width: auto; }
+.ubo-cols { padding-left: var(--padding-xl); padding-right: var(--padding-xl); }
+.ubo-switch[hidden] { display: none; }
