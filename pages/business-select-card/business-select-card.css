@@ -193,3 +193,9 @@
 /* scenario switcher (demo only) */
 .bsc-scenario { width: 760px; max-width: 100%; margin: 0 auto var(--margin-md, 24px); display: flex; justify-content: flex-end; }
 .bsc[hidden] { display: none; }
+
+
+/* single match: embed the same table (identical padding/styles as the multiple-match card) at the top of the confirmation card */
+.bsc.bsc--embed { width: auto; max-width: none; margin: -12px -12px 8px -16px; border: 0; border-radius: 0; box-shadow: none; background: transparent; overflow: visible; }
+.bsc--embed .tds-data-table-container { padding-bottom: 0; }
+.bsc--embed + .bsc-review { }
