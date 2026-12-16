@@ -66,6 +66,8 @@
 </section>
 <script>
 (function () {
+  var single = new URLSearchParams(location.search).get("scenario") === "single";
+  if (single) document.querySelector(".bsc__sub").textContent = "1 match found";
   var TEMPLATE = document.querySelector(".bsc").outerHTML + document.querySelector(".bsc-chat").outerHTML;
   var BIZ = [
     { id: "5489231", name: "Meridian Logistics LLC", cc: "US", city: "Wilmington", status: "Active", kind: "positive" },
@@ -74,6 +76,7 @@
     { id: "4172086", name: "Meridian Logistics Services Inc.", cc: "US", city: "Austin", status: "Active", kind: "positive" },
     { id: "0627315", name: "Meridian Logistics Partners LP", cc: "US", city: "Chicago", status: "Active", kind: "positive" }
   ];
+  if (single) BIZ = BIZ.slice(0, 1);
   var COUNTRY = { US: "United States", GB: "United Kingdom", CA: "Canada", DE: "Germany" };
   var ARROW = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M3 8h10M9 4l4 4-4 4"/></svg>';
   function mount(article, chatEl) {
@@ -123,35 +126,12 @@
     return { choose: choose, article: article, chat: chatEl, R: R, biz: BIZ };
   }
   var api = mount(document.querySelector(".bsc"), document.querySelector(".bsc-chat"));
-  var single = new URLSearchParams(location.search).get("scenario") === "single";
   var sc = document.getElementById("scenario");
   [].forEach.call(sc.querySelectorAll("button"), function (b) {
     var on = (b.dataset.s === "single") === single;
     b.setAttribute("aria-pressed", on); b.classList.toggle("tds-segmented-control__item--selected", on);
     b.onclick = function () { location.search = b.dataset.s === "single" ? "?scenario=single" : ""; };
   });
-  if (single) {
-    /* one match: skip the table and go straight to the verification card */
-    api.article.hidden = true; api.choose(api.biz[0].id);
-    api.chat.querySelector(".bsc-chat__said").hidden = true;
-    var b = api.biz[0], ul = api.chat.querySelector(".bsc-review");
-    function esc(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
-    ul.innerHTML = "<li><b>Default configuration</b><span>Business Risk Horizon + UBO Discovery</span></li>";
-    var fl = '<img class="bsc__flag" src="../../assets/flag-icons/flags/4x3/' + b.cc.toLowerCase() + '.svg" alt="" width="16" height="12">';
-    var row = document.createElement("div"); row.className = "bsc bsc--embed"; row.dataset.variant = "b";
-    row.innerHTML = '<div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort">' +
-      '<thead><tr><th>Entity</th><th>Country</th><th>City</th><th>Status</th><th data-align="right" aria-label="Action"></th></tr></thead><tbody><tr class="bsc__row">' +
-      '<td><div class="bsc__entity"><span class="bsc__name">' + esc(b.name) + '</span><span class="bsc__brn">' + esc(b.id) + "</span></div></td>" +
-      '<td><span class="bsc__country">' + fl + b.cc + "</span></td>" +
-      '<td class="bsc__city">' + esc(b.city) + "</td>" +
-      '<td><span class="tds-tag tds-tag--sm tds-tag--' + b.kind + '">' + b.status + "</span></td><td></td></tr></tbody></table></div></div>";
-    ul.parentNode.insertBefore(row, ul);
-    api.R("chatmsg").textContent = "I found one match for your search. Click below to start the verification.";
-    api.R("c-cancel").onclick = function () {
-      api.R("c-verify").disabled = true; api.R("c-cancel").disabled = true;
-      api.R("chatmsg").textContent = "Okay \u2014 I\u2019ve cancelled this verification.";
-    };
-  }
 })();
 </script>
 </body>
