@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Business select card — TDS</title>
+  <link rel="stylesheet" href="../../tokens/fonts.css">
+  <link rel="stylesheet" href="../../tokens/tokens.css">
+  <link rel="stylesheet" href="../shared/tds-shared-atoms.css">
+  <link rel="stylesheet" href="../../Components/button/button.css">
+  <link rel="stylesheet" href="../../Components/data-table/data-table.css">
+  <link rel="stylesheet" href="../../Components/_shared/radio/radio.css">
+  <link rel="stylesheet" href="../../Components/filter-tab/filter-tab.css">
+  <link rel="stylesheet" href="../../Components/counter-label/counter-label.css">
+  <link rel="stylesheet" href="../../Components/_shared/tag/tag.css">
+  <link rel="stylesheet" href="../../Components/icon-button/icon-button.css">
+  <link rel="stylesheet" href="../../Components/tooltip/tooltip.css">
+  <link rel="stylesheet" href="business-select-card.css">
+  <style>*,*::before,*::after{box-sizing:border-box}body{margin:0;padding:32px;background:var(--surface-neutral-02);font-family:var(--font-family)}</style>
+</head>
+<body>
+<div class="bsc-switch" id="switch" role="group" aria-label="Select interaction">
+  <span class="bsc-switch__label">Select interaction</span>
+  <button type="button" data-v="a" aria-pressed="true">1 · Select button</button>
+  <button type="button" data-v="b" aria-pressed="false">2 · Button with arrow</button>
+  <button type="button" data-v="c" aria-pressed="false">3 · Whole row</button>
+  <button type="button" data-v="d" aria-pressed="false">4 · Name as link</button>
+  <button type="button" id="reset" class="bsc-switch__reset">Reset</button>
+</div>
+<article class="bsc" data-variant="a" aria-label="Choose the business you mean">
+  <header class="bsc__header">
+    <span class="bsc__icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14V2.5h6V14M9 6h4v8M1.5 14h13M5 5h2M5 8h2M5 11h2M11 9h.01M11 12h.01"/></svg></span>
+    <div class="bsc__titles">
+      <h3 class="bsc__title">Choose the business you mean</h3>
+    </div>
+  <span class="tds-tag tds-tag--md tds-tag--intermediate" id="prompt">Selection required</span>
+  <span class="tds-tag tds-tag--md tds-tag--positive" id="result" hidden></span>
+  </header>
+  <div class="bsc__filters" id="filters" role="group" aria-label="Filter by city"></div>
+  <div class="tds-data-table-container">
+    <div class="tds-data-table__wrapper">
+      <table class="tds-data-table tds-data-table--comfort">
+        <thead><tr><th>Entity</th><th>Country</th><th>City</th><th>Status</th><th data-align="right" aria-label="Action"></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</article>
+<script>
+(function () {
+  /* Filter by city (chips with counts, click again to clear) — same pattern as the demo-3 AI-panel selector. */
+  var BIZ = [
+    { id: "5489231", name: "Meridian Logistics LLC", cc: "US", city: "Wilmington", status: "Active", kind: "positive" },
+    { id: "C3817402", name: "Meridian Logistics Group Inc.", cc: "US", city: "San Francisco", status: "Active", kind: "positive" },
+    { id: "0954127", name: "Meridian Logistics Holdings Inc.", cc: "US", city: "Wilmington", status: "Dissolved", kind: "negative" },
+    { id: "13026558", name: "Meridian Logistics Ltd", cc: "GB", city: "London", status: "Active", kind: "positive" },
+    { id: "09417263", name: "Meridian Logistics Services Ltd", cc: "GB", city: "London", status: "Active", kind: "positive" }
+  ];
+  var COUNTRY = { US: "United States", GB: "United Kingdom", CA: "Canada", DE: "Germany" };
+  var ARROW = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M3 8h10M9 4l4 4-4 4"/></svg>';
+  var card = document.querySelector(".bsc");
+  var picked = "", city = "", fEl = document.getElementById("filters"), rEl = document.getElementById("rows");
+  function esc(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+  function render() {
+    var counts = {}; BIZ.forEach(function (b) { counts[b.city] = (counts[b.city] || 0) + 1; });
+    var chips = Object.keys(counts).sort(function (x, y) { return counts[y] - counts[x] || x.localeCompare(y); });
+    fEl.innerHTML = '' + chips.map(function (c) {
+      var on = c === city;
+      return '<button type="button" class="tds-tag tds-tag--xl tds-tag--default bsc__filter' + (on ? " is-on" : "") + '" data-city="' + esc(c) + '" aria-pressed="' + on + '">' + esc(c) + ' <span class="bsc__filter-count">' + counts[c] + "</span></button>";
+    }).join("");
+    var list = BIZ.filter(function (b) { return !city || b.city === city; });
+    rEl.innerHTML = list.map(function (b) {
+      return '<tr class="bsc__row' + (picked === b.id ? " is-picked" : "") + (b.kind === "negative" ? " bsc__row--inactive" : "") + '" data-id="' + b.id + '">' +
+        '<td><div class="bsc__entity"><button type="button" class="bsc__name bsc__link" tabindex="-1">' + esc(b.name) + '</button><span class="bsc__brn">' + b.id + "</span></div></td>" +
+        '<td><span class="bsc__country" tabindex="0"><img class="bsc__flag" src="../../assets/flag-icons/flags/4x3/' + b.cc.toLowerCase() + '.svg" alt="" width="16" height="12">' + b.cc + '<span class="tds-tooltip tds-tooltip--dark tds-tooltip--bottom bsc__tip" role="tooltip"><span class="tds-tooltip__body"><span class="tds-tooltip__text">' + (COUNTRY[b.cc] || b.cc) + '</span></span><span class="tds-tooltip__caret"></span></span></span></td>' +
+        '<td class="bsc__city">' + esc(b.city) + "</td>" +
+        '<td><span class="tds-tag tds-tag--sm tds-tag--' + b.kind + '">' + b.status + "</span></td>" +
+        '<td data-align="right"><button type="button" class="tds-btn ' + (card.dataset.variant === "b" ? "tds-btn--invisible" : "tds-btn--secondary") + ' tds-btn--sm bsc__pick">Select' + (card.dataset.variant === "b" ? ARROW : "") + '</button><span class="bsc__go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="m6 3 5 5-5 5"/></svg></span></td></tr>';
+    }).join("");
+  }
+  var res = document.getElementById("result"), prm = document.getElementById("prompt");
+  function choose(id) {
+    var b = BIZ.filter(function (x) { return x.id === id; })[0]; if (!b || picked) return;
+    picked = id; card.classList.add("is-locked"); res.hidden = false; prm.hidden = true; res.textContent = "Selected · " + b.name; render();
+  }
+  rEl.onclick = function (e) {
+    var v = card.dataset.variant, el = v === "c" ? e.target.closest("tr[data-id]") : e.target.closest(v === "d" ? ".bsc__link" : ".bsc__pick");
+    if (!el) return; choose((el.closest("tr") || el).dataset.id);
+  };
+  document.getElementById("switch").onclick = function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.id === "reset") { picked = ""; card.classList.remove("is-locked"); res.hidden = true; prm.hidden = false; render(); return; }
+    this.querySelectorAll("button[data-v]").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+    card.dataset.variant = b.dataset.v; document.getElementById("reset").click();
+  };
+  fEl.onclick = function (e) { var b = e.target.closest("[data-city]"); if (!b) return; city = city === b.dataset.city ? "" : b.dataset.city; render(); };
+  render();
+})();
+</script>
+</body>
+</html>

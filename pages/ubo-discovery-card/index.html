@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UBO Discovery card — TDS</title>
+  <link rel="stylesheet" href="../../tokens/fonts.css">
+  <link rel="stylesheet" href="../../tokens/tokens.css">
+  <link rel="stylesheet" href="../shared/tds-shared-atoms.css">
+  <link rel="stylesheet" href="../../Components/segmented-control/segmented-control.css">
+  <link rel="stylesheet" href="../../Components/data-table/data-table.css">
+  <link rel="stylesheet" href="../../Components/_shared/tag/tag.css">
+  <link rel="stylesheet" href="../../Components/icon-button/icon-button.css">
+  <link rel="stylesheet" href="../../Components/button/button.css">
+  <link rel="stylesheet" href="ubo-discovery-card.css">
+  <style>*,*::before,*::after{box-sizing:border-box}body{margin:0;padding:32px;background:var(--surface-neutral-02);font-family:var(--font-family)}</style>
+</head>
+<body>
+<div class="ubo-switch" id="mode" role="group" aria-label="Details variant">
+  <span class="ubo-switch__label">Details</span>
+  <button type="button" data-mode="hover" aria-pressed="true">Popover card</button>
+  <button type="button" data-mode="panel" aria-pressed="false">Side panel</button>
+</div>
+<article class="ubo" data-mode="hover" aria-label="UBO Discovery">
+  <header class="ubo__header">
+    <span class="ubo__icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="3.2" r="1.7"/><circle cx="3.2" cy="12.8" r="1.7"/><circle cx="12.8" cy="12.8" r="1.7"/><path d="M8 4.9v2.6M8 7.5H3.2v3.6M8 7.5h4.8v3.6"/></svg></span>
+    <h3 class="ubo__title">UBO Discovery</h3>
+    <div class="tds-segmented-control tds-segmented-control--sm" role="group" aria-label="Ownership view" id="view">
+      <button type="button" class="tds-segmented-control__item tds-segmented-control__item--selected" data-view="graph" aria-pressed="true">Graph</button>
+      <button type="button" class="tds-segmented-control__item" data-view="table" aria-pressed="false">Table</button>
+    </div>
+  </header>
+
+
+  <div class="ubo__stage" id="stage">
+    <div class="ubo__canvas" id="canvas"><svg class="ubo__wires" id="wires" aria-hidden="true"></svg></div>
+    <aside class="ubo-pop" id="pop" role="dialog" aria-label="Holder details" hidden>
+      <div class="ubo-pop__head">
+        <span class="ubo-node__icon" id="pop-icon" aria-hidden="true"></span>
+        <button type="button" class="ubo-pop__close" id="pop-close" aria-label="Close details"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+      </div>
+      <div class="ubo-pop__titles"><h4 class="ubo-pop__name" id="pop-name"></h4><p class="ubo-pop__sub" id="pop-sub"></p></div>
+      <div class="ubo-pop__rows" id="pop-rows"></div>
+      <div class="ubo-pop__foot"><button type="button" class="tds-btn tds-btn--secondary tds-btn--sm ubo-pop__copy" id="pop-copy"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg><span id="pop-copy-label">Copy details</span></button></div>
+    </aside>
+    <div class="ubo__zoom" role="group" aria-label="Graph zoom">
+      <button type="button" class="ubo__zbtn" data-z="out" aria-label="Zoom out"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M3.5 8h9"/></svg></button>
+      <span class="ubo__zpct" id="zpct">100%</span>
+      <button type="button" class="ubo__zbtn" data-z="in" aria-label="Zoom in"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M8 3.5v9M3.5 8h9"/></svg></button>
+      <span class="ubo__zsep" aria-hidden="true"></span>
+      <button type="button" class="ubo__zbtn" data-z="fit" aria-label="Fit to page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3"/></svg></button>
+    </div>
+  </div>
+
+  <div class="tds-data-table-container ubo__table" id="table" hidden>
+    <div class="tds-data-table__wrapper">
+      <table class="tds-data-table tds-data-table--comfort">
+        <thead><tr>
+          <th aria-sort="none">Name</th>
+          <th aria-sort="none">Entity Type</th>
+          <th aria-sort="none">Degree of Separation</th>
+          <th aria-sort="none">Direct Ownership % <span class="ubo-info" title="Share of the entity held directly, not through another entity" aria-label="Share of the entity held directly, not through another entity"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.25"/><path d="M8 7.25v3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><circle cx="8" cy="5.25" r=".6" fill="currentColor"/></svg></span></th>
+          <th class="ubo-chev"><span class="sr-only">Details</span></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="ubo__summary">Ownership resolves to 4 holders across 2 layers. 1 individual holder clears the 25% threshold on effective ownership: <button type="button" class="ubo__link" data-pick="alex">Alex Example</button> at 60%. Needs a second look: <button type="button" class="ubo__link" data-pick="owner4">Owner 4</button> exists on the register with no published name.</p>
+</article>
+<script>
+(function () {
+  var W = 180, H = 94;
+  /* icons lifted from the demo-3 UBO graph bundle (business / person / UBO) */
+  var ICON = {"business": "<svg viewBox=\"0 0 11 15\" fill=\"none\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M1.86794 1.41349C1.61256 1.41349 1.41393 1.64049 1.41393 1.8675V12.7637C1.41393 13.0191 1.61256 13.2177 1.86794 13.2177H4.13798V11.4016C4.13798 10.6639 4.73386 10.0396 5.5 10.0396C6.23776 10.0396 6.86202 10.6639 6.86202 11.4016V13.2177H9.13206C9.35906 13.2177 9.58607 13.0191 9.58607 12.7637V1.8675C9.58607 1.64049 9.35906 1.41349 9.13206 1.41349H1.86794ZM0.0519123 1.8675C0.0519123 0.874356 0.846425 0.0514675 1.86794 0.0514675H9.13206C10.1252 0.0514675 10.9481 0.874356 10.9481 1.8675V12.7637C10.9481 13.7852 10.1252 14.5797 9.13206 14.5797H1.86794C0.846425 14.5797 0.0519123 13.7852 0.0519123 12.7637V1.8675ZM2.54895 3.00251C2.54895 2.77551 2.74758 2.54851 3.00296 2.54851H4.36498C4.59199 2.54851 4.81899 2.77551 4.81899 3.00251V4.36454C4.81899 4.61992 4.59199 4.81854 4.36498 4.81854H3.00296C2.74758 4.81854 2.54895 4.61992 2.54895 4.36454V3.00251ZM6.63502 2.54851H7.99704C8.22404 2.54851 8.45105 2.77551 8.45105 3.00251V4.36454C8.45105 4.61992 8.22404 4.81854 7.99704 4.81854H6.63502C6.37964 4.81854 6.18101 4.61992 6.18101 4.36454V3.00251C6.18101 2.77551 6.37964 2.54851 6.63502 2.54851ZM2.54895 6.63457C2.54895 6.40757 2.74758 6.18057 3.00296 6.18057H4.36498C4.59199 6.18057 4.81899 6.40757 4.81899 6.63457V7.9966C4.81899 8.25197 4.59199 8.4506 4.36498 8.4506H3.00296C2.74758 8.4506 2.54895 8.25197 2.54895 7.9966V6.63457ZM6.63502 6.18057H7.99704C8.22404 6.18057 8.45105 6.40757 8.45105 6.63457V7.9966C8.45105 8.25197 8.22404 8.4506 7.99704 8.4506H6.63502C6.37964 8.4506 6.18101 8.25197 6.18101 7.9966V6.63457C6.18101 6.40757 6.37964 6.18057 6.63502 6.18057Z\"/></svg>", "person": "<svg viewBox=\"0 0 13 15\" fill=\"none\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M8.77004 3.77435C8.77004 2.97983 8.31603 2.24207 7.63502 1.81644C6.92563 1.41918 6.04599 1.41918 5.36498 1.81644C4.6556 2.24207 4.22996 2.97983 4.22996 3.77435C4.22996 4.59723 4.6556 5.335 5.36498 5.76063C6.04599 6.15788 6.92563 6.15788 7.63502 5.76063C8.31603 5.335 8.77004 4.59723 8.77004 3.77435ZM2.86794 3.77435C2.86794 2.49745 3.54895 1.30568 4.68397 0.653046C5.79061 0.00041057 7.18101 0.00041057 8.31603 0.653046C9.42267 1.30568 10.1321 2.49745 10.1321 3.77435C10.1321 5.07962 9.42267 6.27139 8.31603 6.92402C7.18101 7.57666 5.79061 7.57666 4.68397 6.92402C3.54895 6.27139 2.86794 5.07962 2.86794 3.77435ZM1.5343 13.3085H11.4373C11.182 11.5208 9.64968 10.1304 7.7769 10.1304H5.19473C3.32195 10.1304 1.78967 11.5208 1.5343 13.3085ZM0.143898 13.8476C0.143898 11.0385 2.38556 8.76843 5.19473 8.76843H7.7769C10.5861 8.76843 12.8561 11.0385 12.8561 13.8476C12.8561 14.3016 12.4588 14.6705 12.0048 14.6705H0.966786C0.512779 14.6705 0.143898 14.3016 0.143898 13.8476Z\"/></svg>", "ubo": "<svg viewBox=\"0 0 19 15\" fill=\"none\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M0.44823 13.1666C0.618482 11.8897 1.27112 10.7547 2.23588 9.9602C3.11552 9.22243 4.25054 8.76843 5.47069 8.76843H6.77596H8.05285C9.30137 8.76843 10.408 9.22243 11.2877 9.9602C12.2524 10.7547 12.9051 11.8897 13.0753 13.1666C13.1037 13.3936 13.1037 13.6206 13.1037 13.8476C13.1037 14.3016 12.7348 14.6705 12.2808 14.6705H11.7133H1.81025H1.24274C0.788735 14.6705 0.419854 14.3016 0.419854 13.8476C0.419854 13.6206 0.419854 13.3936 0.44823 13.1666ZM3.1439 3.77435C3.1439 2.49745 3.82491 1.30568 4.95993 0.653046C6.06657 0.00041057 7.45697 0.00041057 8.59199 0.653046C9.69863 1.30568 10.408 2.49745 10.408 3.77435C10.408 5.07962 9.69863 6.27139 8.59199 6.92402C7.45697 7.57666 6.06657 7.57666 4.95993 6.92402C3.82491 6.27139 3.1439 5.07962 3.1439 3.77435ZM9.04599 3.77435C9.04599 2.97983 8.59199 2.24207 7.91097 1.81644C7.20159 1.41918 6.32195 1.41918 5.64094 1.81644C4.93155 2.24207 4.50592 2.97983 4.50592 3.77435C4.50592 4.59723 4.93155 5.335 5.64094 5.76063C6.32195 6.15788 7.20159 6.15788 7.91097 5.76063C8.59199 5.335 9.04599 4.59723 9.04599 3.77435ZM5.47069 10.1304C4.10866 10.1304 2.91689 10.8682 2.29263 11.9465C2.03726 12.3721 1.867 12.8261 1.81025 13.3085H3.20065H10.3513H11.7133C11.7133 13.2517 11.7133 13.1666 11.6849 13.0815C11.5998 12.6842 11.4579 12.3154 11.2309 11.9465C10.6066 10.8682 9.41487 10.1304 8.05285 10.1304H5.47069ZM17.7005 14.6705H13.8131C13.9549 14.4435 14.0401 14.1598 14.0401 13.8476C14.0401 12.0032 13.1888 10.3575 11.8835 9.25081C11.997 9.25081 12.1105 9.22243 12.2524 9.22243H13.9833C16.5087 9.22243 18.5801 11.2938 18.5801 13.8193C18.5801 14.3016 18.1829 14.6705 17.7005 14.6705ZM12.6781 7.4064C11.7984 7.4064 11.0039 7.0659 10.408 6.49839C10.9755 5.73225 11.316 4.79586 11.316 3.77435C11.316 3.03658 11.1174 2.29882 10.7769 1.67456C11.316 1.30568 11.9687 1.0503 12.6781 1.0503C14.409 1.0503 15.8561 2.49745 15.8561 4.22835C15.8561 5.98763 14.409 7.4064 12.6781 7.4064Z\"/></svg>"};
+  function iconFor(n) { return n.ubo ? ICON.ubo : n.type === "business" ? ICON.business : ICON.person; }
+
+  /* x / y are the node's top-left in a 680 x 300 canvas */
+  var N = [
+    { id: "root",   type: "business", name: "Example Business LLC", meta: ["Root business", ""], x: 210, y: 0,   layer: "Subject", direct: "—", eff: "100%", status: "Subject", sub: "Subject", d: ["Root business", "100%", "Not on register", "0", "Subject", "Not screened", "Resolved"] },
+    { id: "alex",   type: "person",   name: "Alex Example",         meta: ["60%", ""],                         x: 40,  y: 126, parent: "root", ubo: true, layer: "1", direct: "60%", eff: "60%", status: "UBO", sub: "Individual · UBO", d: ["60% direct", "60%", "United States", "1", "Beneficial owner", "Not screened", "Resolved"] },
+    { id: "hold",   type: "business", name: "Example Holdings Ltd", meta: ["40%", ""],                         x: 380, y: 126, parent: "root", layer: "1", direct: "40%", eff: "40%", status: "Holding company", sub: "Business", d: ["40% direct", "40%", "United States", "1", "Holding company", "Not screened", "Resolved"] },
+    { id: "jane",   type: "person",   name: "Jane Example",         meta: ["51.5% (20.6% effective)", ""],        x: 270, y: 252, parent: "hold", layer: "2", direct: "51.5%", eff: "20.6%", status: "Below 25% threshold", sub: "Individual", d: ["51.5% of Example Holdings Ltd", "20.6%", "United States", "2", "Shareholder", "Not screened", "Resolved"] },
+    { id: "owner4", type: "unknown",  name: "Owner 4",              meta: ["48.5% (19.4% effective)", ""],        x: 490, y: 252, parent: "hold", layer: "2", direct: "48.5%", eff: "19.4%", status: "Needs review", sub: "Unnamed holder", d: ["48.5% of Example Holdings Ltd", "19.4%", "Unknown", "2", "Shareholder", "Not screened", "Unresolved, no published name"] }
+  ];
+  var byId = {}; N.forEach(function (n) { byId[n.id] = n; });
+  var canvas = document.getElementById("canvas"), wires = document.getElementById("wires"), stage = document.getElementById("stage");
+  var picked = "";
+
+  /* nodes */
+  N.forEach(function (n) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "ubo-node"; b.dataset.id = n.id; b.setAttribute("aria-pressed", "false");
+    b.style.left = n.x + "px"; b.style.top = n.y + "px";
+    b.innerHTML = '<span class="ubo-node__head"><span class="ubo-node__icon" aria-hidden="true">' + iconFor(n) + '</span>' +
+      (n.ubo ? '<span class="tds-tag tds-tag--sm tds-tag--intermediate">UBO</span>' : "") + '</span>' +
+      '<span class="ubo-node__copy"><span class="ubo-node__name">' + n.name + '</span><span class="ubo-node__meta"><span>' + n.meta.filter(Boolean).join(" ") + '</span></span></span>';
+    canvas.appendChild(b);
+  });
+
+  /* wires: parent bottom-centre → elbow → child top-centre */
+  N.forEach(function (n) {
+    if (!n.parent) return;
+    var p = byId[n.parent], x1 = p.x + W / 2, y1 = p.y + H, x2 = n.x + W / 2, y2 = n.y, my = (y1 + y2) / 2, r = 10, d;
+    if (Math.abs(x2 - x1) < 1) d = "M" + x1 + " " + y1 + "V" + y2;
+    else { var s = x2 > x1 ? 1 : -1; d = "M" + x1 + " " + y1 + "V" + (my - r) + "q0 " + r + " " + (s * r) + " " + r + "H" + (x2 - s * r) + "q" + (s * r) + " 0 " + (s * r) + " " + r + "V" + y2; }
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path"); path.setAttribute("d", d); path.dataset.child = n.id; wires.appendChild(path);
+  });
+
+  /* zoom */
+  var zoom = 1, zp = document.getElementById("zpct");
+  function setZoom(z) { zoom = Math.min(1.5, Math.max(0.5, z)); canvas.style.setProperty("--z", zoom); zp.textContent = Math.round(zoom * 100) + "%"; }
+  function fit() { var dw = (typeof drawerOpen === "function" && drawerOpen()) ? DRAWER : 0; setZoom(Math.min(1, (stage.clientWidth - dw - 48) / 680, (stage.clientHeight - 48) / 346)); }
+  document.querySelector(".ubo__zoom").onclick = function (e) {
+    var b = e.target.closest("[data-z]"); if (!b) return;
+    if (typeof pop !== "undefined" && !pop.hidden && mode === "hover") closePop();
+    if (b.dataset.z === "fit") fit(); else setZoom(zoom + (b.dataset.z === "in" ? 0.1 : -0.1));
+  };
+  window.addEventListener("resize", fit);
+
+  /* selection (graph node ↔ summary links ↔ table rows) */
+  function pick(id) {
+    picked = picked === id ? "" : id;
+    if (!picked) pop.hidden = true;
+    canvas.querySelectorAll(".ubo-node").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.id === picked); });
+    if (typeof applyDim === "function") applyDim();
+  }
+  /* hover / selection focus — same rules as the demo-3 graph: hovering a node keeps it, its parent and its children at full
+     opacity and dims the rest; with a node selected (and no hover) only it and its descendants stay. */
+  var hovered = "";
+  function kin(a, b) { return a === b || (byId[b] && byId[b].parent === a) || (byId[a] && byId[a].parent === b); }
+  function descendants(id) { var out = [id]; N.forEach(function (n) { if (n.parent === id) out = out.concat(descendants(n.id)); }); return out; }
+  function dimmed(id) {
+    if (picked === id) return false;
+    if (hovered) return !kin(id, hovered);
+    if (picked) return descendants(picked).indexOf(id) < 0;
+    return false;
+  }
+  function applyDim() {
+    canvas.querySelectorAll(".ubo-node").forEach(function (b) { b.classList.toggle("ubo-node--dimmed", dimmed(b.dataset.id)); });
+    wires.querySelectorAll("path").forEach(function (p) { p.setAttribute("opacity", dimmed(p.dataset.child) ? 0.35 : 1); });
+  }
+  canvas.addEventListener("mouseover", function (e) { var b = e.target.closest(".ubo-node"); var id = b ? b.dataset.id : ""; if (id !== hovered) { hovered = id; applyDim(); } });
+  canvas.addEventListener("mouseleave", function () { hovered = ""; applyDim(); });
+  canvas.addEventListener("focusin", function (e) { var b = e.target.closest(".ubo-node"); if (b) { hovered = b.dataset.id; applyDim(); } });
+  canvas.addEventListener("focusout", function () { hovered = ""; applyDim(); });
+
+  var pop = document.getElementById("pop"), LABELS = ["Ownership", "Effective ownership", "Country", "Degree of separation", "Role", "Screening", "Resolution"];
+  var mode = "hover", current = "", leaveTimer = 0, DRAWER = 400;
+  var article = document.querySelector(".ubo");
+  function drawerOpen() { return mode === "panel" && !pop.hidden; }
+  function closePop() {
+    pop.hidden = true; current = ""; clearTimeout(leaveTimer);
+    if (picked) pick(picked);
+    stage.style.setProperty("--drawer", "0px"); fit();
+  }
+  function fill(id) {
+    var n = byId[id]; current = id;
+    document.getElementById("pop-icon").innerHTML = iconFor(n);
+    document.getElementById("pop-name").textContent = n.name;
+    document.getElementById("pop-sub").textContent = n.sub;
+    document.getElementById("pop-rows").innerHTML = LABELS.map(function (l, i) { return (i ? '<hr class="ubo-pop__divider">' : "") + '<dl class="ubo-pop__field"><dt>' + l + "</dt><dd>" + n.d[i] + "</dd></dl>"; }).join("");
+  }
+  function openPop(id) {
+    fill(id); pop.hidden = false;
+    if (mode === "panel") { stage.style.setProperty("--drawer", DRAWER + "px"); fit(); return; }
+    var sr = stage.getBoundingClientRect(), nr = canvas.querySelector('[data-id="' + id + '"]').getBoundingClientRect();
+    var pw = pop.offsetWidth, ph = pop.offsetHeight, gap = 12;
+    var left = nr.right - sr.left + gap; if (left + pw > sr.width - 8) left = nr.left - sr.left - gap - pw;
+    left = Math.max(8, left);
+    var top = Math.min(Math.max(8, nr.top - sr.top - 4), Math.max(8, sr.height - ph - 8));
+    pop.style.left = left + "px"; pop.style.top = top + "px";
+  }
+  function select(id) { if (picked === id) { closePop(); return; } if (picked) pick(picked); pick(id); openPop(id); }
+  canvas.onclick = function (e) { var b = e.target.closest(".ubo-node"); if (b) select(b.dataset.id); };
+  stage.addEventListener("click", function (e) { if (!e.target.closest(".ubo-node, .ubo-pop, .ubo__zoom") && !pop.hidden) closePop(); });
+  document.getElementById("pop-close").onclick = closePop;
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pop.hidden) closePop(); });
+  document.getElementById("mode").onclick = function (e) {
+    var b = e.target.closest("[data-mode]"); if (!b) return;
+    this.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+    if (!pop.hidden || picked) closePop(); mode = b.dataset.mode; article.dataset.mode = mode;
+    pop.removeAttribute("style"); fit();
+  };
+  document.getElementById("pop-copy").onclick = function () {
+    var n = byId[current || picked]; if (!n) return;
+    var txt = n.name + " (" + n.sub + ")\n" + LABELS.map(function (l, i) { return l + ": " + n.d[i]; }).join("\n");
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function () {});
+    var b = this, l = document.getElementById("pop-copy-label"); b.classList.add("is-done"); l.textContent = "Copied"; setTimeout(function () { b.classList.remove("is-done"); l.textContent = "Copy details"; }, 1500);
+  };
+  document.querySelector(".ubo__summary").onclick = function (e) { var b = e.target.closest("[data-pick]"); if (!b) return; show("graph"); if (picked) { pick(picked); } select(b.dataset.pick); };
+
+  /* table — same columns and row-expand behaviour as the demo-3 ownership table */
+  var CHEV = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="m4 6 4 4 4-4"/></svg>';
+  var DEG = { root: "0", alex: "1", hold: "1", jane: "2", owner4: "2" };
+  function dl(items) { return '<dl class="ubo-list">' + items.map(function (f) { return '<div class="ubo-list__item"><dt>' + f[0] + "</dt><dd>" + f[1] + "</dd></div>"; }).join("") + "</dl>"; }
+  document.getElementById("rows").innerHTML = N.map(function (n, i) {
+    var isRoot = n.id === "root", fields = LABELS.map(function (l, k) { return [l, n.d[k]]; }), half = Math.ceil(fields.length / 2);
+    return '<tr class="ubo-row" tabindex="0" aria-expanded="false" data-row="' + i + '" data-id="' + n.id + '">' +
+      '<td class="tds-data-table__text-cell tds-data-table__text-cell--subtext"><span class="tds-data-table__cell-inner"><span class="tds-data-table__cell-text-stack"><span>' + n.name + "</span>" + (isRoot ? "" : '<span class="tds-data-table__cell-subtext">' + n.d[4] + "</span>") + "</span></span></td>" +
+      '<td class="tds-data-table__text-cell">' + (n.type === "business" ? "Business" : "Individual") + "</td>" +
+      '<td class="tds-data-table__text-cell">' + DEG[n.id] + "</td>" +
+      '<td class="tds-data-table__text-cell">' + (isRoot ? "-" : n.direct) + "</td>" +
+      '<td class="ubo-chev"><span class="ubo-chev__icon" aria-hidden="true">' + CHEV + "</span></td></tr>" +
+      '<tr class="ubo-detail" data-detail="' + i + '" hidden><td colspan="5"><div class="ubo-cols">' + dl(fields.slice(0, half)) + dl(fields.slice(half)) + "</div></td></tr>";
+  }).join("");
+  document.getElementById("rows").onclick = function (e) {
+    var r = e.target.closest(".ubo-row"); if (!r) return;
+    var d = document.querySelector('[data-detail="' + r.dataset.row + '"]'), open = d.hidden;
+    d.hidden = !open; r.setAttribute("aria-expanded", open);
+  };
+  document.getElementById("rows").onkeydown = function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".ubo-row")) { e.preventDefault(); e.target.closest(".ubo-row").click(); } };
+
+  /* view toggle */
+  var view = document.getElementById("view");
+  function show(v) {
+    view.querySelectorAll("button").forEach(function (b) { var on = b.dataset.view === v; b.classList.toggle("tds-segmented-control__item--selected", on); b.setAttribute("aria-pressed", on); });
+    stage.hidden = v !== "graph"; document.getElementById("table").hidden = v !== "table";
+    if (v === "graph") fit();
+  }
+  view.onclick = function (e) { var b = e.target.closest("[data-view]"); if (b) show(b.dataset.view); };
+  fit();
+})();
+</script>
+</body>
+</html>

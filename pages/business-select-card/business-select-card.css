@@ -1,0 +1,109 @@
+/* Business select card — module for when a search returns several businesses and the user must choose one.
+   Built from TDS tokens + components (data-table, tag, button, radio). */
+.bsc { width: 760px; max-width: 100%; margin: 0 auto; background: var(--surface-neutral-01); border: 1px solid var(--border-divider); border-radius: var(--radius-2xl); box-shadow: var(--elevation-sm); font-family: var(--font-family); color: var(--text-default); overflow: hidden; }
+
+.bsc__header { display: flex; align-items: center; gap: var(--gap-md); padding: var(--padding-md) var(--padding-xl); border-bottom: 1px solid var(--border-divider); }
+.bsc__icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-lg); background: var(--surface-neutral-02); color: var(--icon-default, var(--text-default)); flex-shrink: 0; }
+.bsc__icon svg { width: 18px; height: 18px; }
+.bsc__titles { flex: 1; min-width: 0; }
+.bsc__title { margin: 0; font-size: var(--font-size-sm); line-height: var(--line-height-sm); font-weight: var(--font-weight-medium); }
+.bsc__sub { margin: 0; font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-caption); }
+
+.bsc__intro { padding: var(--padding-lg) var(--padding-xl) var(--padding-md); }
+.bsc__intro p { margin: 0; font-size: var(--font-size-sm); line-height: var(--line-height-sm); color: var(--text-default); }
+.bsc__intro p + p { margin-top: var(--gap-xs); color: var(--text-caption); font-size: var(--font-size-xs); line-height: var(--line-height-xs); }
+
+/* table */
+.bsc .tds-data-table { min-width: 0; table-layout: auto; }
+.bsc .tds-data-table th:first-child, .bsc .tds-data-table td:first-child { padding-left: var(--padding-xl); }
+.bsc .tds-data-table th:last-child, .bsc .tds-data-table td:last-child { padding-right: var(--padding-xl); }
+.bsc__entity { display: flex; flex-direction: column; gap: var(--gap-xs); align-items: flex-start; }
+.bsc__name { font-size: var(--font-size-sm); line-height: var(--line-height-sm); font-weight: var(--font-weight-medium); }
+.bsc__loc { display: flex; flex-direction: column; font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-description); }
+.bsc__loc span { color: var(--text-caption); }
+.bsc__brn { font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+.bsc__pick { gap: var(--gap-sm); min-width: 92px; justify-content: flex-start; }
+
+/* footer bar */
+.bsc__footer { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-lg); padding: var(--padding-md) var(--padding-xl); background: var(--surface-neutral-02); border-top: 1px solid var(--border-divider); }
+.bsc__hint { margin: 0; font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-caption); }
+
+/* ---------- filter bar: DS filter-tab + counter ---------- */
+.bsc__filters { display: flex; flex-wrap: wrap; gap: var(--gap-sm); padding: var(--padding-md) var(--padding-lg); border-bottom: 1px solid var(--border-divider); }
+.bsc .bsc__filter.tds-tag.tds-tag--xl { gap: var(--gap-xs); margin: 0; background: var(--surface-neutral-01); border-color: var(--border-subtle); color: var(--text-description); cursor: pointer; }
+.bsc .bsc__filter.tds-tag.tds-tag--xl:hover { background: var(--surface-neutral-02); }
+.bsc .bsc__filter.tds-tag.tds-tag--xl:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--border-focus); }
+.bsc .bsc__filter.tds-tag.tds-tag--xl.is-on { border-color: var(--interactive-default); background: var(--surface-interactive-subtle, var(--surface-selected)); color: var(--interactive-default); }
+.bsc__filter-count { color: var(--text-caption); }
+.bsc__filter.is-on .bsc__filter-count { color: inherit; }
+.bsc[hidden] { display: none; }
+/* Header matches the Business Risk card: slim bar, 14px medium title, divider below */
+.bsc__header { padding: var(--padding-sm) var(--padding-lg); border-bottom: 1px solid var(--border-divider); }
+.bsc__title { font-size: var(--font-size-sm); line-height: var(--line-height-sm); font-weight: var(--font-weight-medium); }
+/* Select button only appears on row hover / keyboard focus (always visible once picked) */
+.bsc__pick { min-width: 88px; justify-content: center; }
+/* Column widths: balanced across the card */
+.bsc .tds-data-table { table-layout: fixed; width: 100%; }
+.bsc .tds-data-table th:nth-child(1), .bsc .tds-data-table td:nth-child(1) { width: 36%; }
+.bsc .tds-data-table th:nth-child(2), .bsc .tds-data-table td:nth-child(2) { width: 14%; }
+.bsc .tds-data-table th:nth-child(3), .bsc .tds-data-table td:nth-child(3) { width: 20%; }
+.bsc .tds-data-table th:nth-child(4), .bsc .tds-data-table td:nth-child(4) { width: 14%; }
+.bsc .tds-data-table th:nth-child(5), .bsc .tds-data-table td:nth-child(5) { width: 16%; }
+
+/* Text hierarchy: name leads, everything else steps back */
+.bsc .tds-data-table th { color: var(--text-caption); font-weight: var(--font-weight-medium); }
+.bsc__name { color: var(--text-default); font-weight: var(--font-weight-medium); }
+.bsc__loc { gap: 2px; color: var(--text-description); }
+.bsc__loc span { color: inherit; }
+.bsc__brn { font-size: var(--font-size-xs); line-height: var(--line-height-sm); color: var(--text-description); letter-spacing: .2px; }
+.bsc .tds-data-table td { vertical-align: middle; }
+
+/* entity subtext, country flag, city */
+.bsc__entity { gap: 2px; }
+.bsc__brn { font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-caption); letter-spacing: 0; }
+.bsc__country { display: inline-flex; align-items: center; gap: var(--gap-sm); font-size: var(--font-size-sm); line-height: var(--line-height-sm); color: var(--text-description); }
+.bsc__flag { display: block; width: 16px; height: 12px; border-radius: 2px; box-shadow: 0 0 0 1px var(--border-subtle); object-fit: cover; }
+.bsc__city { font-size: var(--font-size-sm); line-height: var(--line-height-sm); color: var(--text-description); }
+
+
+/* country tooltip (DS tooltip, shown on hover / focus) */
+.bsc__country { position: relative; }
+.bsc__tip { position: absolute; left: 50%; bottom: calc(100% + 2px); transform: translateX(-50%); z-index: 5; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .12s ease; }
+.bsc__country:hover .bsc__tip, .bsc__country:focus-visible .bsc__tip { opacity: 1; visibility: visible; }
+.bsc__country:focus-visible { outline: none; }
+.bsc .tds-data-table__wrapper, .bsc .tds-data-table-container { overflow: visible; }
+
+/* ---------- page chrome: variant switcher ---------- */
+.bsc-switch { display: flex; flex-wrap: wrap; gap: var(--gap-sm); align-items: center; justify-content: center; margin-bottom: var(--margin-sm); font-family: var(--font-family); }
+.bsc-switch__label { font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); text-transform: uppercase; letter-spacing: .5px; color: var(--text-caption); margin-right: var(--gap-sm); }
+.bsc-switch button { font: inherit; font-size: var(--font-size-sm); padding: 6px 12px; border-radius: var(--radius-badge); border: 1px solid var(--border-strong); background: var(--surface-neutral-01); color: var(--text-default); cursor: pointer; }
+.bsc-switch button[aria-pressed="true"] { background: var(--interactive-default); border-color: var(--interactive-default); color: var(--text-inverse); }
+.bsc-switch .bsc-switch__reset { border-style: dashed; color: var(--text-description); }
+
+/* ---------- one-click select: four interaction variants ---------- */
+.bsc__link { margin: 0; padding: 0; border: 0; background: none; font: inherit; font-size: var(--font-size-sm); line-height: var(--line-height-sm); font-weight: var(--font-weight-medium); color: var(--text-default); text-align: left; pointer-events: none; }
+.bsc__go { display: none; color: var(--icon-default, var(--text-description)); }
+.bsc .tds-data-table td[data-align="right"] { text-align: right; }
+.bsc__row.is-picked td { background: var(--surface-selected); }
+.bsc.is-locked .bsc__row { pointer-events: none; }
+.bsc.is-locked .bsc__row:not(.is-picked) { opacity: .55; }
+.bsc.is-locked .bsc__pick, .bsc.is-locked .bsc__go { visibility: hidden; }
+
+/* 1 · secondary "Select" button in every row */
+
+/* 2 · ghost button with arrow */
+.bsc[data-variant="b"] .bsc__pick { min-width: 0; gap: var(--gap-xs); color: var(--interactive-default); }
+
+/* 3 · whole row is the target: chevron always visible, hover only adds a tint */
+.bsc[data-variant="c"] .bsc__pick { display: none; }
+.bsc[data-variant="c"] .bsc__go { display: inline-flex; }
+.bsc[data-variant="c"] .bsc__row { cursor: pointer; }
+.bsc[data-variant="c"] .bsc__row:hover td { background: var(--surface-neutral-02); }
+
+/* 4 · business name is a link (always styled as one) */
+.bsc[data-variant="d"] .bsc__pick { display: none; }
+.bsc[data-variant="d"] .bsc__link { pointer-events: auto; cursor: pointer; color: var(--interactive-default); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, var(--interactive-default) 40%, transparent); }
+.bsc[data-variant="d"] .bsc__link:hover { text-decoration-color: currentColor; }
+.bsc[data-variant="d"] .bsc__link:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--border-focus); border-radius: var(--radius-sm, 4px); }
+
+#result[hidden], #prompt[hidden] { display: none; }

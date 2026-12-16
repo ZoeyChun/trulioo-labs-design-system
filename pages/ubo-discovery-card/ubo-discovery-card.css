@@ -1,0 +1,114 @@
+/* UBO Discovery card — ownership graph / table, built from TDS tokens + components
+   (segmented-control, tag, data-table, button) with node styling taken from the demo-3 UBO graph. */
+.ubo { width: 760px; max-width: 100%; margin: 0 auto; background: var(--surface-neutral-01); border: 1px solid var(--border-divider); border-radius: var(--radius-2xl); box-shadow: var(--elevation-sm); font-family: var(--font-family); color: var(--text-default); overflow: hidden; }
+
+.ubo__header { display: flex; align-items: center; gap: var(--gap-md); padding: var(--padding-sm) var(--padding-lg); border-bottom: 1px solid var(--border-divider); }
+.ubo__icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-lg); background: var(--surface-neutral-02); flex-shrink: 0; }
+.ubo__icon svg { width: 18px; height: 18px; }
+.ubo__title { margin: 0; flex: 1; font-size: var(--font-size-sm); line-height: var(--line-height-sm); font-weight: var(--font-weight-medium); }
+
+.ubo__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm); padding: var(--padding-md) var(--padding-lg); }
+.ubo__caption { margin: 0 var(--gap-sm) 0 0; flex-basis: 100%; font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-caption); }
+.ubo__chip { display: inline-flex; align-items: center; gap: var(--gap-xs); padding: var(--padding-xs) var(--padding-md); border: 1px solid var(--border-subtle); border-radius: var(--radius-full); background: var(--surface-neutral-01); font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-description); }
+.ubo__chip b { font-weight: var(--font-weight-medium); color: var(--text-default); }
+.ubo__chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--icon-intermediate, var(--interactive-default)); }
+
+/* graph */
+.ubo__stage { position: relative; height: 440px; border-top: 1px solid var(--border-divider); border-bottom: 1px solid var(--border-divider); background-color: #fbfbfb; background-image: radial-gradient(circle, color-mix(in srgb, var(--border-subtle) 65%, transparent) 1px, transparent 1px); background-size: 16px 16px; overflow: hidden; }
+.ubo__canvas { position: absolute; left: calc((100% - var(--drawer, 0px)) / 2); top: 32px; width: 680px; height: 346px; transform-origin: top center; transform: translateX(-50%) scale(var(--z, 1)); transition: transform 0.15s ease; }
+.ubo__wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ubo__wires path { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
+.ubo-node { position: absolute; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--spacing-8, 8px); width: 180px; height: 94px; padding: var(--spacing-12, 12px); margin: 0; text-align: left; font: inherit; color: inherit; background-color: var(--surface-neutral-01); border: 1px solid var(--border-subtle); border-radius: 12px; box-shadow: none; box-sizing: border-box; overflow: hidden; cursor: pointer; transition: opacity .3s ease, border-color .15s ease, background-color .15s ease; }
+.ubo-node:hover:not([aria-pressed="true"]) { background-color: var(--surface-hover); }
+.ubo-node:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--border-focus); }
+.ubo-node[aria-pressed="true"] { border: 2px solid var(--border-interactive); padding: calc(var(--spacing-12, 12px) - 1px); }
+.ubo-node__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-8, 8px); width: 100%; min-width: 0; }
+.ubo-node__icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; height: 15px; color: var(--icon-faint, #617269); }
+.ubo-node__icon svg { width: auto; height: 15px; display: block; }
+.ubo-node__q { font-size: 12px; line-height: 15px; font-weight: var(--font-weight-medium); color: var(--text-default); }
+.ubo-node__copy { display: flex; flex-direction: column; gap: var(--spacing-4, 4px); min-width: 0; width: 100%; }
+.ubo-node__name { font-size: 14px; line-height: 18px; font-weight: var(--font-weight-figma, 500); font-variation-settings: var(--font-variation-figma-medium); color: var(--text-default, #172d2d); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ubo-node__meta { display: flex; justify-content: space-between; gap: var(--spacing-8, 8px); font-size: 12px; line-height: 18px; font-weight: var(--font-weight-regular, 400); color: var(--text-caption, #617269); white-space: nowrap; overflow: hidden; }
+.ubo-node__meta span:last-child { overflow: hidden; text-overflow: ellipsis; }
+
+.ubo__zoom { position: absolute; right: var(--spacing-12, 12px); bottom: var(--spacing-12, 12px); z-index: 4; display: inline-flex; align-items: center; gap: var(--spacing-4, 4px); padding: var(--spacing-4, 4px); border: 1px solid var(--border-subtle, #dde2de); border-radius: var(--radius-full, 9999px); background: var(--surface-neutral-01, #fff); box-shadow: var(--elevation-sm, 0 2px 8px rgba(23, 45, 45, 0.1)); }
+.ubo__zbtn, .ubo__zpct { display: inline-flex; align-items: center; justify-content: center; height: 28px; margin: 0; padding: 0; border: 0; background: transparent; color: var(--text-default, #172d2d); font: inherit; cursor: pointer; }
+.ubo__zbtn { width: 28px; border-radius: 50%; }
+.ubo__zbtn svg { width: 16px; height: 16px; }
+.ubo__zbtn:hover { background: var(--surface-neutral-02, #f4f6f4); }
+.ubo__zbtn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--border-focus); }
+.ubo__zpct { cursor: default; min-width: 48px; padding: 0 var(--spacing-8, 8px); border-radius: var(--radius-full, 9999px); font-size: var(--font-size-sm, 14px); font-variant-numeric: tabular-nums; color: var(--text-description, #526660); }
+.ubo__zsep { width: 1px; height: 16px; margin: 0 var(--spacing-2, 2px); background: var(--border-subtle, #dde2de); }
+
+/* table view — ported from demo-3 (d3-kyb-ubo-graph.css, ownership table) */
+.ubo__table[hidden], .ubo__stage[hidden] { display: none; }
+.ubo__table { width: 100%; min-width: 0; }
+.ubo .tds-data-table { min-width: 0; }
+.ubo__table .tds-data-table thead th { background: var(--surface-neutral-02, #f4f6f4); font-size: 12px; font-weight: 500; line-height: 16px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-description, #526660); }
+.ubo-row { cursor: pointer; }
+.ubo-row:hover td { background: var(--surface-neutral-02, #f4f6f4); }
+.ubo-row:focus-visible { outline: 2px solid var(--border-focus, #0e8a78); outline-offset: -2px; }
+.ubo-chev { width: 48px; text-align: right; }
+.ubo-chev__icon { display: inline-grid; place-items: center; width: 20px; height: 20px; color: var(--icon-faint, #617269); transition: transform 160ms ease; }
+.ubo-chev__icon svg { width: 16px; height: 16px; }
+.ubo-row[aria-expanded="true"] .ubo-chev__icon { transform: rotate(180deg); }
+.ubo-detail[hidden] { display: none; }
+.ubo-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 48px; padding: var(--spacing-16, 16px) var(--spacing-16, 16px) var(--spacing-24, 24px); }
+.ubo-list { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+.ubo-list__item { display: grid; grid-template-columns: 160px 1fr; gap: 16px; align-items: baseline; }
+.ubo-list__item dt { margin: 0; color: var(--text-default, #172d2d); font-size: var(--font-size-sm, 14px); font-weight: var(--font-weight-semibold, 600); line-height: 20px; }
+.ubo-list__item dd { margin: 0; min-width: 0; color: var(--text-description, #526660); font-size: var(--font-size-sm, 14px); line-height: 20px; overflow-wrap: anywhere; }
+.ubo-info { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 4px; vertical-align: -3px; color: var(--icon-faint, #617269); cursor: help; }
+.ubo-info svg { width: 16px; height: 16px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (max-width: 900px) { .ubo-cols { grid-template-columns: 1fr; } .ubo-list__item { grid-template-columns: 120px 1fr; } }
+
+/* footer */
+.ubo__stats { margin: 0; padding: var(--padding-md) var(--padding-lg) 0; font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-caption); }
+.ubo__summary { margin: 0; padding: var(--padding-md) var(--padding-lg) var(--padding-lg); font-size: var(--font-size-sm); line-height: var(--line-height-md); color: var(--text-default); }
+.ubo__link { padding: 0; margin: 0; border: 0; background: none; font: inherit; color: var(--text-interactive, var(--interactive-default)); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.ubo__link:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--border-focus); border-radius: 2px; }
+
+/* detail popover — content styled exactly like the demo-3 UBO drawer (kyb-ubo-drawer) */
+.ubo-pop { position: absolute; z-index: 6; max-height: calc(100% - 16px); overflow: auto; width: 340px; padding: var(--padding-lg); background-color: var(--surface-neutral-01); border: 1px solid var(--border-subtle); border-radius: var(--radius-2xl); box-shadow: var(--elevation-md); box-sizing: border-box; }
+.ubo-pop[hidden] { display: none; }
+.ubo-pop__head { display: flex; align-items: center; gap: var(--gap-sm); margin-bottom: var(--gap-sm); }
+.ubo-pop__head .ubo-node__icon { width: 20px; height: 20px; color: var(--icon-default); }
+.ubo-pop__head .ubo-node__icon svg { width: auto; height: 20px; }
+.ubo-pop__close { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 28px; height: 28px; padding: 0; border: none; border-radius: var(--radius-button); background: transparent; color: var(--icon-default); cursor: pointer; }
+.ubo-pop__close:hover { background-color: var(--surface-neutral-03); }
+.ubo-pop__close:focus-visible { outline: 2px solid var(--border-interactive); outline-offset: 2px; }
+.ubo-pop__close svg { width: 16px; height: 16px; }
+.ubo-pop__titles { margin-bottom: var(--gap-xl); }
+.ubo-pop__name { margin: 0; font-size: var(--font-size-md); line-height: var(--line-height-sm); font-weight: var(--font-weight-semibold); color: #262933; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ubo-pop__sub { margin: 0; font-size: var(--font-size-sm); line-height: var(--line-height-sm); color: var(--text-caption); }
+.ubo-pop__rows { display: flex; flex-direction: column; margin: 0 0 var(--gap-xl); }
+.ubo-pop__field { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-md); margin: 0; }
+.ubo-pop__field dt { margin: 0; font-size: 14px; line-height: var(--line-height-sm, 22px); font-weight: var(--font-weight-figma); font-variation-settings: var(--font-variation-figma-medium); letter-spacing: normal; text-transform: none; color: var(--text-caption); }
+.ubo-pop__field dd { margin: 0; font-size: var(--font-size-sm); line-height: var(--line-height-sm); font-weight: var(--font-weight-figma); font-variation-settings: var(--font-variation-figma-medium); color: var(--text-default); text-align: right; }
+.ubo-pop__divider { height: 0; margin: var(--gap-lg) 0; border: none; border-top: 1px solid var(--border-subtle); }
+.ubo-pop__foot { padding: var(--gap-lg) 0 0; border-top: 1px solid var(--border-subtle); }
+.ubo-pop__copy { gap: var(--gap-xs); }
+.ubo-pop__copy svg { flex: none; }
+#pop-copy.is-done { color: var(--text-positive); border-color: var(--border-positive); }
+
+/* dimming — same as demo-3 (.kyb-ubo-node--dimmed, wires fade) */
+.ubo-node--dimmed { opacity: 0.25; }
+.ubo__wires path { transition: opacity 0.3s ease; stroke-linecap: round; stroke-linejoin: round; }
+
+/* page chrome: variant switcher */
+.ubo-switch { display: flex; flex-wrap: wrap; gap: var(--gap-sm); align-items: center; justify-content: center; margin-bottom: var(--margin-sm); font-family: var(--font-family); }
+.ubo-switch__label { font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); text-transform: uppercase; letter-spacing: .5px; color: var(--text-caption); margin-right: var(--gap-sm); }
+.ubo-switch button { font: inherit; font-size: var(--font-size-sm); padding: 6px 12px; border-radius: var(--radius-badge); border: 1px solid var(--border-strong); background: var(--surface-neutral-01); color: var(--text-description); cursor: pointer; }
+.ubo-switch button[aria-pressed="true"] { background: var(--interactive-default); border-color: var(--interactive-default); color: var(--text-inverse); }
+
+/* Side panel variant — the demo-3 drawer (kyb-ubo-drawer): full height, flush right, 400px, left border */
+.ubo[data-mode="panel"] .ubo-pop { top: 0 !important; right: 0; left: auto !important; width: 400px; height: 100%; max-height: none; border: none; border-left: 1px solid var(--border-subtle); border-radius: 0; box-shadow: var(--elevation-md); }
+.ubo[data-mode="panel"] .ubo__zoom { right: calc(var(--spacing-12, 12px) + var(--drawer, 0px)); }
+.ubo[data-mode="panel"] .ubo__stage { min-height: 520px; }
+.ubo__stage { transition: none; }
+.ubo[data-mode="hover"] .ubo-pop { box-shadow: var(--elevation-md); }
+/* hover card is a lighter, more compact take on the same content */
+.ubo[data-mode="hover"] .ubo-pop__divider { margin: var(--gap-sm) 0; }
+.ubo[data-mode="hover"] .ubo-pop__titles { margin-bottom: var(--gap-lg); }
+.ubo[data-mode="hover"] .ubo-pop__rows { margin-bottom: var(--gap-lg); }
