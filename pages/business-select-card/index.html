@@ -36,7 +36,6 @@
   <span class="tds-tag tds-tag--md tds-tag--intermediate" id="prompt">Selection required</span>
   <span class="tds-tag tds-tag--md tds-tag--positive" id="result" hidden></span>
   </header>
-  <div class="bsc__filters" id="filters" role="group" aria-label="Filter by city"></div>
   <div class="tds-data-table-container">
     <div class="tds-data-table__wrapper">
       <table class="tds-data-table tds-data-table--comfort">
@@ -48,27 +47,20 @@
 </article>
 <script>
 (function () {
-  /* Filter by city (chips with counts, click again to clear) — same pattern as the demo-3 AI-panel selector. */
   var BIZ = [
     { id: "5489231", name: "Meridian Logistics LLC", cc: "US", city: "Wilmington", status: "Active", kind: "positive" },
     { id: "C3817402", name: "Meridian Logistics Group Inc.", cc: "US", city: "San Francisco", status: "Active", kind: "positive" },
     { id: "0954127", name: "Meridian Logistics Holdings Inc.", cc: "US", city: "Wilmington", status: "Dissolved", kind: "negative" },
-    { id: "13026558", name: "Meridian Logistics Ltd", cc: "GB", city: "London", status: "Active", kind: "positive" },
-    { id: "09417263", name: "Meridian Logistics Services Ltd", cc: "GB", city: "London", status: "Active", kind: "positive" }
+    { id: "4172086", name: "Meridian Logistics Services Inc.", cc: "US", city: "Austin", status: "Active", kind: "positive" },
+    { id: "0627315", name: "Meridian Logistics Partners LP", cc: "US", city: "Chicago", status: "Active", kind: "positive" }
   ];
   var COUNTRY = { US: "United States", GB: "United Kingdom", CA: "Canada", DE: "Germany" };
   var ARROW = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M3 8h10M9 4l4 4-4 4"/></svg>';
   var card = document.querySelector(".bsc");
-  var picked = "", city = "", fEl = document.getElementById("filters"), rEl = document.getElementById("rows");
+  var picked = "", city = "", rEl = document.getElementById("rows");
   function esc(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
   function render() {
-    var counts = {}; BIZ.forEach(function (b) { counts[b.city] = (counts[b.city] || 0) + 1; });
-    var chips = Object.keys(counts).sort(function (x, y) { return counts[y] - counts[x] || x.localeCompare(y); });
-    fEl.innerHTML = '' + chips.map(function (c) {
-      var on = c === city;
-      return '<button type="button" class="tds-tag tds-tag--xl tds-tag--default bsc__filter' + (on ? " is-on" : "") + '" data-city="' + esc(c) + '" aria-pressed="' + on + '">' + esc(c) + ' <span class="bsc__filter-count">' + counts[c] + "</span></button>";
-    }).join("");
-    var list = BIZ.filter(function (b) { return !city || b.city === city; });
+    var list = BIZ.slice();
     rEl.innerHTML = list.map(function (b) {
       return '<tr class="bsc__row' + (picked === b.id ? " is-picked" : "") + (b.kind === "negative" ? " bsc__row--inactive" : "") + '" data-id="' + b.id + '">' +
         '<td><div class="bsc__entity"><button type="button" class="bsc__name bsc__link" tabindex="-1">' + esc(b.name) + '</button><span class="bsc__brn">' + b.id + "</span></div></td>" +
@@ -93,7 +85,6 @@
     this.querySelectorAll("button[data-v]").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
     card.dataset.variant = b.dataset.v; document.getElementById("reset").click();
   };
-  fEl.onclick = function (e) { var b = e.target.closest("[data-city]"); if (!b) return; city = city === b.dataset.city ? "" : b.dataset.city; render(); };
   render();
 })();
 </script>
