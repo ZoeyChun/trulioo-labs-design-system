@@ -81,3 +81,30 @@
   text-align: center;
   white-space: nowrap;
 }
+
+/* ── Size variants (Figma Risk Gauge: Large | Medium | Small) ──────────────────
+   Large is the default above and is unchanged. The arc is the same artwork
+   scaled by frame width (Medium 122/196 = .622, Small 80/196 = .408); the
+   number and tag use their own type styles, not scaled ones.
+   Medium: Numbers/md 32/40 · Small: Numbers/sm 24/32 · tag 12/16, gap 4. */
+
+.score-gauge--md,
+.score-gauge--md .score-gauge__chart { width: 141.3px; height: 112px; }
+
+.score-gauge--sm,
+.score-gauge--sm .score-gauge__chart { width: 92.7px; height: 73.5px; }
+
+.score-gauge--md .score-gauge__center,
+.score-gauge--sm .score-gauge__center { gap: var(--gap-xs, 4px); }
+
+.score-gauge--md .score-gauge__center { top: 40px; }
+.score-gauge--sm .score-gauge__center { top: 26px; }
+
+.score-gauge--md .score-gauge__value { font-size: 2rem; line-height: 2.5rem; }   /* 32 / 40 */
+.score-gauge--sm .score-gauge__value { font-size: 1.5rem; line-height: 2rem; }   /* 24 / 32 */
+
+.score-gauge--md .score-gauge__percent { font-size: 1rem; line-height: 1.5rem; }
+.score-gauge--sm .score-gauge__percent { font-size: 0.75rem; line-height: 1rem; }
+
+.score-gauge--md .score-gauge__badge,
+.score-gauge--sm .score-gauge__badge { padding: 2px var(--padding-sm, 8px); }

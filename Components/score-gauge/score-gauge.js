@@ -1,7 +1,7 @@
 /**
  * ScoreGauge — vanilla JS port of Components/score-gauge (ScoreGauge.tsx).
  * Score + badge render as HTML overlays (Safari-safe); arc stays in SVG.
- * Renders into elements with data-score, data-risk, data-label (optional data-max, data-show-percent).
+ * Renders into elements with data-score, data-risk, data-label (optional data-max, data-show-percent, data-size=lg|md|sm).
  */
 (function (global) {
   "use strict";
@@ -20,6 +20,9 @@
   var TRACK = "#f4f6f4";
   var POINTER = "#004c45";
   var DURATION = 1400;
+  // Size variants (Figma Risk Gauge). Large = default 227x180 canvas; the arc
+  // scales by frame width: Medium 122/196, Small 80/196.
+  var SCALE = { lg: 1, md: 122 / 196, sm: 80 / 196 };
 
   var PAL = {
     high: { fill: "#fff1f1", border: "#db2b2b", tag: "#ba151d" },
@@ -65,18 +68,24 @@
     var label = container.getAttribute("data-label") || "";
     var showPercent = container.getAttribute("data-show-percent") !== "false";
     var hideScore = container.getAttribute("data-hide-score") === "true";
+    var size = container.getAttribute("data-size") || "lg";
+    if (!SCALE[size]) size = "lg";
+    var k = SCALE[size];
     container.innerHTML = "";
 
     var root = document.createElement("div");
-    root.className = "score-gauge" + (hideScore ? " score-gauge--label-only" : "");
+    root.className =
+      "score-gauge" +
+      (size !== "lg" ? " score-gauge--" + size : "") +
+      (hideScore ? " score-gauge--label-only" : "");
     container.appendChild(root);
 
     var svg = mk(
       "svg",
       {
         class: "score-gauge__chart",
-        width: SVG_W,
-        height: SVG_H,
+        width: SVG_W * k,
+        height: SVG_H * k,
         viewBox: "0 0 " + SVG_W + " " + SVG_H,
         overflow: "visible",
         "aria-hidden": "true"

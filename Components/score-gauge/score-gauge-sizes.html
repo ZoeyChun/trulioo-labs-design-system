@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScoreGauge — sizes</title>
+  <link rel="stylesheet" href="../../tokens/fonts.css" />
+  <link rel="stylesheet" href="../../tokens/tokens.css" />
+  <link rel="stylesheet" href="score-gauge.css" />
+  <style>
+    body { margin: 0; padding: 40px; font-family: var(--font-family, Inter, sans-serif); color: var(--text-default); }
+    .grid { display: grid; grid-template-columns: auto repeat(3, 1fr); gap: 24px 32px; align-items: end; }
+    .h { font-size: 12px; font-weight: 500; color: var(--text-description); }
+  </style>
+</head>
+<body>
+  <div class="grid">
+    <span></span><span class="h">Large (default)</span><span class="h">Medium</span><span class="h">Small</span>
+    <span class="h">Low</span>
+    <div class="score-gauge-host" data-score="18" data-risk="low" data-label="Low Risk" data-size="lg"></div>
+    <div class="score-gauge-host" data-score="18" data-risk="low" data-label="Low Risk" data-size="md"></div>
+    <div class="score-gauge-host" data-score="18" data-risk="low" data-label="Low Risk" data-size="sm"></div>
+    <span class="h">Medium</span>
+    <div class="score-gauge-host" data-score="50" data-risk="medium" data-label="Medium Risk" data-size="lg"></div>
+    <div class="score-gauge-host" data-score="50" data-risk="medium" data-label="Medium Risk" data-size="md"></div>
+    <div class="score-gauge-host" data-score="50" data-risk="medium" data-label="Medium Risk" data-size="sm"></div>
+    <span class="h">High</span>
+    <div class="score-gauge-host" data-score="82" data-risk="high" data-label="High Risk" data-size="lg"></div>
+    <div class="score-gauge-host" data-score="82" data-risk="high" data-label="High Risk" data-size="md"></div>
+    <div class="score-gauge-host" data-score="82" data-risk="high" data-label="High Risk" data-size="sm"></div>
+  </div>
+  <script src="score-gauge.js"></script>
+  <script>ScoreGauge.renderAll(document);</script>
+</body>
+</html>
