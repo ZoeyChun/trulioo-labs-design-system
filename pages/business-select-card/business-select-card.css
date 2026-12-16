@@ -107,3 +107,7 @@
 .bsc[data-variant="d"] .bsc__link:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--border-focus); border-radius: var(--radius-sm, 4px); }
 
 #result[hidden], #prompt[hidden] { display: none; }
+
+/* header: status tag sits next to the title */
+.bsc__titles { flex: 0 1 auto; }
+.bsc__header { justify-content: flex-start; }
