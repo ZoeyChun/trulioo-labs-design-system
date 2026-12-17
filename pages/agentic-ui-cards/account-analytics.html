@@ -61,6 +61,11 @@
     .tds-filter-tab { display: inline-flex; align-items: center; gap: var(--gap-sm); }
 
     /* Date range: the portal's Transactions date picker (tds-date-picker-range) */
+    .an-datewrap { position: relative; display: flex; align-self: stretch; flex-shrink: 0; }
+    .an-clear { position: absolute; top: 50%; right: var(--spacing-4); transform: translateY(-50%); z-index: 31; min-width: 0; padding: var(--spacing-4); }
+    .an-clear[hidden] { display: none; }
+    .an-date__label--empty { color: var(--text-placeholder); }
+    .an-datewrap .an-date__label { padding-right: var(--spacing-24); }
     .an-date { position: relative; width: calc(var(--spacing-200) + var(--spacing-40)); max-width: 100%; flex-shrink: 0; isolation: isolate; }
     .an-date.tds-date-picker-range--open { z-index: 30; }
     .an-date .tds-date-picker-range__fields { width: 100%; gap: 0; flex: 1 1 auto; align-items: stretch; }
@@ -201,6 +206,7 @@
       <button type="button" class="tds-filter-tab" aria-pressed="false" data-series="ca"><span class="an-dot an-dot--ca" aria-hidden="true"></span>CA</button>
     </div>
     <div class="an-toolbar__right">
+      <div class="an-datewrap">
       <div class="tds-date-picker-range tds-date-picker-range--interactive an-date" data-date-picker-range data-size="md" data-view="12/01/2026" id="an-date">
         <div class="tds-date-picker-range__fields">
           <div class="tds-date-picker" data-date-picker-part="start">
@@ -216,6 +222,8 @@
             </button>
           </div>
         </div>
+      </div>
+      <button type="button" class="tds-btn tds-btn--invisible tds-btn--sm an-clear" id="an-clear" aria-label="Clear dates"><i class="fa7 fa7-regular" aria-hidden="true">xmark</i></button>
       </div>
       <div class="tds-segmented-control tds-segmented-control--sm tds-segmented-control--icon-only" role="group" aria-label="Chart view">
         <button type="button" class="tds-segmented-control__item tds-segmented-control__item--selected" aria-pressed="true" data-view="bars" aria-label="Bar chart"><i class="fa7 fa7-regular" aria-hidden="true">chart-column</i></button>
@@ -297,6 +305,7 @@
   var range = function (a) { return a.length === 1 ? a[0].date : a[0].date + '-' + (a[0].date.split(' ')[0] === a[a.length - 1].date.split(' ')[0] ? a[a.length - 1].date.split(' ')[1] : a[a.length - 1].date); };
 
   function pickDays() {
+    if (!state.from) { DAYS = []; return; }
     var a = toTime(state.from), b = toTime(state.to);
     DAYS = ALL.filter(function (r) { return r.t >= a && r.t <= b; });
   }
@@ -398,6 +407,7 @@
     pickDays(); stats(); bars(); line(); table();
     var empty = !DAYS.length;
     $('an-empty').hidden = !empty;
+    $('an-empty').textContent = state.from ? 'No data in the selected date range.' : 'Select a date range of up to 7 days.';
     ['bars', 'line', 'table'].forEach(function (v) { $('v-' + v).hidden = empty || state.view !== v; });
     document.querySelectorAll('[data-series]').forEach(function (b) {
       var on = b.dataset.series === state.series; b.setAttribute('aria-pressed', on); b.classList.toggle('tds-filter-tab--selected', on);
@@ -420,20 +430,26 @@
     $('an-insights-body').hidden = open;
   });
 
-  /* Data exists for Dec 1-7, 2026 only: every other day in the calendar is disabled.
-     date-picker.js has no min/max option and re-renders the day buttons on every change, so mark them as they appear. */
-  var DATA_FROM = '2026-12-01', DATA_TO = '2026-12-07';
-  function lockDays(root) {
+  /* Range limit: at most 7 days. date-picker.js has no min/max option and re-renders the day buttons on every change,
+     so once a start day is picked (end still empty) every day more than 6 days away is disabled as the calendar redraws. */
+  var MAX_DAYS = 7, DAY_MS = 86400000;
+  var isDate = function (t) { return /^\d\d\/\d\d\/\d{4}$/.test(t); };
+  function limitDays(root) {
+    var sv = rangeEl.querySelector('[data-date-picker-part="start"] .tds-date-picker__value');
+    var ev = rangeEl.querySelector('[data-date-picker-part="end"] .tds-date-picker__value');
+    if (!sv || !ev || !isDate(sv.textContent.trim()) || isDate(ev.textContent.trim())) return;
+    var start = toTime(sv.textContent.trim());
     root.querySelectorAll('[data-date]').forEach(function (b) {
-      var k = b.getAttribute('data-date');
-      if (k < DATA_FROM || k > DATA_TO) {
+      var p = b.getAttribute('data-date').split('-');
+      var d = Math.abs(new Date(+p[0], +p[1] - 1, +p[2]).getTime() - start) / DAY_MS;
+      if (d > MAX_DAYS - 1) {
         b.disabled = true;
         b.setAttribute('aria-disabled', 'true');
         b.classList.add('tds-date-picker__day--disabled');
       }
     });
   }
-  new MutationObserver(function () { lockDays(document.body); }).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(function () { limitDays(document.body); }).observe(document.body, { childList: true, subtree: true });
   ['mousedown', 'click'].forEach(function (t) {
     document.addEventListener(t, function (e) {
       var b = e.target.closest && e.target.closest('[data-date].tds-date-picker__day--disabled');
@@ -454,15 +470,42 @@
   hits.addEventListener('focusout', function (e) { lineHl(e, false); });
 
   var rangeEl = $('an-date');
+  /* Pristine copy of the picker (no calendar, empty values) used to rebuild it after "Clear" — date-picker.js keeps its range in a closure */
+  var pickerTpl = rangeEl.cloneNode(true);
+  pickerTpl.removeAttribute('data-date-picker-range-bound');
+  pickerTpl.removeAttribute('data-start'); pickerTpl.removeAttribute('data-end');
+  pickerTpl.classList.remove('tds-date-picker-range--open');
+  pickerTpl.querySelectorAll('.tds-date-picker__calendar').forEach(function (c) { c.remove(); });
+  pickerTpl.querySelectorAll('.tds-date-picker__value').forEach(function (v) { v.textContent = 'mm/dd/yyyy'; v.classList.add('tds-date-picker__placeholder'); });
+  pickerTpl.querySelector('#an-date-label').textContent = 'Select dates';
+  pickerTpl.querySelector('#an-date-label').classList.add('an-date__label--empty');
+
   function readPicker() {
     var s = rangeEl.querySelector('[data-date-picker-part="start"] .tds-date-picker__value').textContent.trim();
     var e = rangeEl.querySelector('[data-date-picker-part="end"] .tds-date-picker__value').textContent.trim();
-    if (!/^\d\d\/\d\d\/\d{4}$/.test(s) || !/^\d\d\/\d\d\/\d{4}$/.test(e)) return;
+    if (!isDate(s) || !isDate(e)) return;
     state.from = s; state.to = e;
     $('an-date-label').textContent = s === e ? s : s + ' - ' + e;
+    $('an-date-label').classList.remove('an-date__label--empty');
+    $('an-clear').hidden = false;
     render();
   }
-  rangeEl.addEventListener('change', function () { window.setTimeout(readPicker, 0); });
+  function bindPicker() { rangeEl.addEventListener('change', function () { window.setTimeout(readPicker, 0); }); }
+  bindPicker();
+
+  /* Clear: drop the range, rebuild a fresh picker, show the prompt */
+  $('an-clear').addEventListener('click', function () {
+    document.querySelectorAll('body > .tds-date-picker__calendar').forEach(function (c) { c.remove(); });
+    var fresh = pickerTpl.cloneNode(true);
+    rangeEl.replaceWith(fresh);
+    rangeEl = fresh;
+    window.initDatePickers(document);
+    bindPicker();
+    state.from = state.to = null;
+    $('an-clear').hidden = true;
+    render();
+    rangeEl.querySelector('.tds-date-picker__field').focus();
+  });
 
   render();
 })();
