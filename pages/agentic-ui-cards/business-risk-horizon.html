@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Risk Horizon card — ADS / Portal 2.0 report structure</title>
+
+  <!-- ADS tokens + fonts (source of truth: the design system repo root) -->
+  <link rel="stylesheet" href="../../tokens/fonts.css" />
+  <link rel="stylesheet" href="../../tokens/tokens.css" />
+  <link rel="stylesheet" href="../shared/tds-shared-atoms.css" />
+
+  <!-- ADS components used by this card -->
+  <link rel="stylesheet" href="../../Components/score-gauge/score-gauge.css" />
+  <link rel="stylesheet" href="../../Components/tabs/tabs.css" />
+  <link rel="stylesheet" href="../../Components/data-table/data-table.css" />
+  <link rel="stylesheet" href="../../Components/data-field/data-field.css" />
+  <link rel="stylesheet" href="../../Components/accordion/accordion.css" />
+  <link rel="stylesheet" href="../../Components/announcement/announcement.css" />
+  <link rel="stylesheet" href="../../Components/text-input/text-input.css" />
+  <link rel="stylesheet" href="../../Components/button/button.css" />
+  <link rel="stylesheet" href="../../Components/button-menu/button-menu.css" />
+  <link rel="stylesheet" href="../../Components/_shared/dropdown-panel/dropdown-panel.css" />
+  <link rel="stylesheet" href="../../Components/action-list-item/action-list-item.css" />
+  <link rel="stylesheet" href="../../Components/icon-button/icon-button.css" />
+  <link rel="stylesheet" href="../../Components/tooltip/tooltip.css" />
+  <link rel="stylesheet" href="../../Components/filter-tab/filter-tab.css" />
+  <link rel="stylesheet" href="../../Components/segmented-control/segmented-control.css" />
+  <link rel="stylesheet" href="../../Components/counter-label/counter-label.css" />
+  <link rel="stylesheet" href="../../assets/font-awesome7-pro/fa7-pro.css" />
+
+  <style>
+    /* ------------------------------------------------------------
+       Layout glue ONLY — mirrors the Portal 2.0 report panel
+       (portal-2.0/demo-3/single-panel, right-hand report).
+       Every value is an ADS token. No hex, no rgb, no local aliases.
+       The 760px canvas width is the only literal (chat canvas width).
+       ------------------------------------------------------------ */
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: var(--padding-xl); background: var(--surface-neutral-02); font-family: var(--font-family); color: var(--text-default); }
+    p, h2, h3, dl, dd, ul { margin: 0; padding: 0; }
+    ul { list-style: none; }
+
+    /* Card shell — report card: 16px surface radius, strong border, 24px body */
+    .brc { width: 100%; max-width: 760px; margin: 0 auto; background: var(--surface-neutral-01); border: 1px solid var(--border-strong); border-radius: var(--radius-2xl); }
+    .brc__body { display: flex; flex-direction: column; gap: var(--gap-xl); padding: var(--padding-md) var(--padding-xl) var(--padding-xl); }
+
+    /* Identity row: name + status tag left, actions right */
+    .brc__biz-row { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-lg); }
+    .brc__biz { display: flex; align-items: center; gap: var(--gap-md); min-width: 0; flex-wrap: wrap; }
+    .brc__biz-name { font-size: var(--font-size-2xl); line-height: var(--line-height-2xl); font-weight: var(--font-weight-semibold); color: var(--text-default); }
+    .brc__actions { display: flex; align-items: center; gap: var(--gap-sm); }
+    .brc .tds-btn__leading-icon { display: inline-flex; width: var(--spacing-16); height: var(--spacing-16); }
+    .brc .tds-btn__leading-icon svg { width: 100%; height: 100%; }
+
+    /* Tabs: bottom rule + 16px between items, as in the portal report */
+    /* Tabs bleed to the card's right edge (no right padding) and scroll horizontally when they overflow */
+    .brc__tabs { border-bottom: 1px solid var(--border-strong); width: calc(100% + 2 * var(--padding-xl)); margin-inline: calc(-1 * var(--padding-xl)); }
+    .brc__tabs .tds-tabs__list { gap: var(--gap-lg); flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -ms-overflow-style: none; }
+    .brc__tabs .tds-tabs__list::-webkit-scrollbar { display: none; }
+    /* Start and end padding live inside the scroll area, so it scrolls with the tabs instead of clipping them early */
+    .brc__tabs .tds-tabs__list::before, .brc__tabs .tds-tabs__list::after { content: ""; flex: 0 0 calc(var(--padding-xl) - var(--gap-lg)); }
+    .brc__tabs .tds-tab-item { flex-shrink: 0; white-space: nowrap; }
+    .brc__tabs .tds-tab-item { padding-top: 0; }
+
+    .brc__panel { display: flex; flex-direction: column; gap: var(--gap-xl); }
+    .brc__panel[hidden] { display: none; }
+
+    /* Overview hero — tinted 8px frame, 16px inner pad, summary left / facts right */
+    .brc__hero { background: var(--surface-neutral-01); border: var(--spacing-8) solid var(--surface-intermediate); border-radius: var(--radius-2xl); }
+    .brc__hero-inner { display: flex; align-items: center; gap: var(--gap-lg); padding: var(--padding-lg); }
+    .brc__hero-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gap-md); }
+    .brc__eyebrow { color: var(--text-caption); }
+    .brc__gauge-wrap { display: flex; justify-content: flex-start; }
+    .brc__facts { flex: 0 0 var(--spacing-280); align-self: flex-start; background: var(--surface-neutral-01); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); overflow: hidden; }
+    .brc__hero--positive { border-color: var(--surface-positive); }
+    .vs-main { gap: var(--gap-lg); }
+    .vs-verdict { display: flex; flex-direction: column; gap: var(--gap-sm); }
+    .vs-verdict__title { margin: 0; font-size: var(--font-size-xl); line-height: var(--line-height-xl); font-weight: var(--font-weight-semibold); color: var(--text-positive); }
+    .vs-facts { display: flex; flex-direction: column; }
+    .vs-fact { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-md); padding: var(--spacing-12); border-bottom: 1px solid var(--border-subtle); min-width: 0; }
+    .vs-fact:last-child { border-bottom: 0; }
+    .vs-fact__text { display: flex; flex-direction: column; gap: var(--spacing-2); min-width: 0; flex: 1 1 auto; }
+    .vs-fact__label { color: var(--text-caption); font-size: var(--font-size-xs); line-height: var(--line-height-xs); }
+    .vs-fact__value { display: inline-flex; align-items: center; gap: var(--gap-sm); color: var(--text-default); font-size: var(--font-size-xs); line-height: var(--line-height-xs); font-weight: var(--font-weight-medium); overflow-wrap: anywhere; }
+    .vs-fact__check { color: var(--icon-positive); font-size: var(--font-size-sm); line-height: 1; }
+    .vs-fact__flag { display: inline-flex; flex-shrink: 0; line-height: 0; }
+    .vs-fact__flag img { display: block; border-radius: var(--radius-xs); }
+    .brc__fact { padding: var(--padding-md) var(--padding-lg); border-bottom: 1px solid var(--border-divider); }
+    .brc__fact:last-child { border-bottom: 0; }
+    .brc__fact .tds-data-field__label { text-transform: none; letter-spacing: 0; }
+    /* DS data-field values are nowrap; long values (Industry) must wrap, not clip */
+    .brc__fact .tds-data-field__value { white-space: normal; overflow-wrap: anywhere; }
+
+    /* Registration status dot (portal hero fact: green dot + "Active") */
+    .brc__dot { flex-shrink: 0; width: var(--spacing-8); height: var(--spacing-8); border-radius: var(--radius-full); background: var(--icon-positive); }
+
+    /* Highlight cards — portal Overview → Highlights (.dv-summary-card): white, 1px subtle border,
+       12px radius, 24px padding, 56px icon tile, caption + 16/22 Medium metric */
+    .brc__section.brc__section--tight { gap: var(--gap-md); }
+    .brc__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-md); }
+    .brc__card { display: flex; flex-direction: column; gap: var(--gap-lg); padding: var(--padding-xl); background: var(--surface-neutral-01); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); }
+    .brc__card-icon { display: flex; align-items: center; justify-content: center; width: var(--spacing-48); height: var(--spacing-48); background: var(--surface-neutral-02); border-radius: var(--radius-lg); color: var(--icon-faint); }
+    .brc__card-icon svg { width: var(--spacing-24); height: var(--spacing-24); }
+    .brc__card-body { display: flex; flex-direction: column; gap: var(--gap-xs); }
+    .brc__card-metric { font-size: var(--font-size-md); line-height: var(--line-height-lg); font-weight: var(--font-weight-medium); color: var(--text-default); }
+
+    /* Business Details pattern: section title, field row, stacked rows, rules */
+    .brc__section { display: flex; flex-direction: column; gap: var(--gap-xl); }
+    .brc__section--ruled { padding-bottom: var(--padding-lg); border-bottom: 1px solid var(--border-subtle); }
+    .brc__fields { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--gap-lg) var(--gap-xl); }
+    .brc__fields > div { flex: 1 1 var(--spacing-200); min-width: 0; display: flex; flex-direction: column; gap: var(--gap-xs); }
+    .brc__rows { display: flex; flex-direction: column; gap: var(--gap-2xl); }
+    .brc__row { display: flex; flex-direction: column; gap: var(--gap-xl); }
+    .brc__label { color: var(--text-caption); }
+    .brc__value { display: flex; align-items: center; gap: var(--gap-sm); font-size: var(--font-size-sm); line-height: var(--line-height-lg); font-weight: var(--font-weight-regular); color: var(--text-default); overflow-wrap: anywhere; }
+    .brc__value svg { width: var(--spacing-16); height: var(--spacing-16); color: var(--icon-positive); }
+    .brc__muted { color: var(--text-description); }
+    .brc__list { display: flex; flex-direction: column; gap: var(--gap-xl); }
+    .brc__rule { border: 0; border-top: 1px solid var(--border-subtle); margin: 0; }
+
+    /* Tabs content: links, ordered list, table text */
+    .brc__link { color: var(--text-link); text-decoration: underline; overflow-wrap: anywhere; }
+    .brc__ol { list-style: none; padding: 0; margin: 0; }
+    .brc .tds-data-table__text-cell { overflow-wrap: anywhere; }
+    /* DS data-table has min-width 720px; this card's content column is 710px, so it would scroll */
+    .brc .tds-data-table { min-width: 0; }
+    /* Accordion type=invisible (Figma 9003:6691). Not yet in Components/accordion —
+       candidate to graduate into the DS as .tds-accordion--invisible. */
+    /* Matches the existing KYC report component exactly
+       (pages/unified-kyc-report → .ukr-group / .ukr-group__head, "Match Signals"):
+       12/16 Medium uppercase 0.5px label, 12px/4px padding, 8px gap, 16px caret,
+       caret points right when closed and down when open, 1px rule underneath. */
+
+    /* Collapsed section accordion: chevron left, title, muted count, tag right */
+    .acc { border-bottom: 1px solid var(--border-subtle); }
+    .brc__panel > .acc + .acc { margin-top: calc(-1 * var(--gap-xl)); }
+    .acc.rh-acc { gap: 0; }
+    .bv-group .tds-data-table { table-layout: fixed; width: 100%; }
+    .bv-group .tds-data-table th:nth-child(1) { width: 30%; }
+    .bv-group .tds-data-table th:nth-child(2) { width: 25%; }
+    .bv-group .tds-data-table th:nth-child(3) { width: 25%; }
+    .bv-group .tds-data-table th:nth-child(4) { width: 20%; }
+    .bv-groups { display: flex; flex-direction: column; }
+    .acc[hidden] { display: none; }
+    .acc__title { margin: 0; }
+    .tds-data-table tr.acc-last td { border-bottom: 0; }
+    .acc__head { display: flex; align-items: center; gap: var(--gap-sm); width: 100%; padding: var(--spacing-16) 0; border: 0; background: transparent; font-family: var(--font-family); color: var(--text-primary); cursor: pointer; text-align: left; }
+    .acc__head:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+    .acc__chev { flex-shrink: 0; color: var(--icon-muted); transition: transform 0.15s ease; }
+    .acc__head[aria-expanded="true"] .acc__chev { transform: rotate(90deg); }
+    .acc__name { font-size: var(--font-size-sm); line-height: var(--line-height-sm); font-weight: var(--font-weight-medium); }
+    .acc__count { font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-description); }
+    .acc__head .tds-tag { margin-left: auto; }
+    .acc__body { padding: 0; }
+    .acc__body[hidden] { display: none; }
+    .acc--group > .acc__body > .acc-stack { display: flex; flex-direction: column; }
+    /* UBO discovery (from ubo-discovery-card) */
+    .ubo__stage { position: relative; height: 440px; border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); background-color: var(--surface-neutral-02); background-image: radial-gradient(circle, color-mix(in srgb, var(--border-subtle) 65%, transparent) 1px, transparent 1px); background-size: 16px 16px; overflow: hidden; }
+    .ubo__canvas { position: absolute; left: calc((100% - var(--drawer, 0px)) / 2); top: 32px; width: 680px; height: 346px; transform-origin: top center; transform: translate(calc(-50% + var(--px, 0px)), var(--py, 0px)) scale(var(--z, 1)); transition: transform 0.15s ease; }
+    .ubo__wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .ubo__wires path { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
+    .ubo-node { position: absolute; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--spacing-8, 8px); width: 180px; height: 94px; padding: var(--spacing-12, 12px); margin: 0; text-align: left; font: inherit; color: inherit; background-color: var(--surface-neutral-01); border: 1px solid var(--border-subtle); border-radius: 12px; box-shadow: none; box-sizing: border-box; overflow: hidden; cursor: pointer; transition: opacity .3s ease, border-color .15s ease, background-color .15s ease; }
+    .ubo-node:hover:not([aria-pressed="true"]) { background-color: var(--surface-hover); }
+    .ubo-node:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--border-focus); }
+    .ubo-node[aria-pressed="true"] { border: 2px solid var(--border-interactive); padding: calc(var(--spacing-12, 12px) - 1px); }
+    .ubo-node__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-8, 8px); width: 100%; min-width: 0; }
+    .ubo-node__icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; height: 15px; color: var(--icon-faint); }
+    .ubo-node__icon svg { width: auto; height: 15px; display: block; }
+    .ubo-node__q { font-size: 12px; line-height: 15px; font-weight: var(--font-weight-medium); color: var(--text-default); }
+    .ubo-node__copy { display: flex; flex-direction: column; gap: var(--spacing-4, 4px); min-width: 0; width: 100%; }
+    .ubo-node__name { font-size: 14px; line-height: 18px; font-weight: var(--font-weight-figma, 500); font-variation-settings: var(--font-variation-figma-medium); color: var(--text-default); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ubo-node__meta { display: flex; justify-content: space-between; gap: var(--spacing-8, 8px); font-size: 12px; line-height: 18px; font-weight: var(--font-weight-regular, 400); color: var(--text-caption); white-space: nowrap; overflow: hidden; }
+    .ubo-node__meta span:last-child { overflow: hidden; text-overflow: ellipsis; }
+    .ubo__zoom { position: absolute; right: var(--spacing-12, 12px); bottom: var(--spacing-12, 12px); z-index: 4; display: inline-flex; align-items: center; gap: var(--spacing-4, 4px); padding: var(--spacing-4, 4px); border: 1px solid var(--border-subtle); border-radius: var(--radius-full, 9999px); background: var(--surface-neutral-01); box-shadow: var(--elevation-sm); }
+    .ubo__zbtn, .ubo__zpct { display: inline-flex; align-items: center; justify-content: center; height: 28px; margin: 0; padding: 0; border: 0; background: transparent; color: var(--text-default); font: inherit; cursor: pointer; }
+    .ubo__zbtn { width: 28px; border-radius: 50%; }
+    .ubo__zbtn svg { width: 16px; height: 16px; }
+    .ubo__zbtn:hover { background: var(--surface-neutral-02); }
+    .ubo__zbtn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--border-focus); }
+    .ubo__zpct { cursor: default; min-width: 48px; padding: 0 var(--spacing-8, 8px); border-radius: var(--radius-full, 9999px); font-size: var(--font-size-sm, 14px); font-variant-numeric: tabular-nums; color: var(--text-description); }
+    .ubo__zsep { width: 1px; height: 16px; margin: 0 var(--spacing-2, 2px); background: var(--border-subtle); }
+    .ubo__table[hidden], .ubo__stage[hidden] { display: none; }
+    .ubo-row { cursor: pointer; }
+    .ubo-row:hover td { background: var(--surface-neutral-02); }
+    .ubo-row:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+    .ubo-chev { width: 48px; text-align: right; }
+    .ubo-chev__icon { display: inline-grid; place-items: center; width: 20px; height: 20px; color: var(--icon-faint); transition: transform 160ms ease; }
+    .ubo-chev__icon svg { width: 16px; height: 16px; }
+    .ubo-row[aria-expanded="true"] .ubo-chev__icon { transform: rotate(180deg); }
+    .ubo-detail[hidden] { display: none; }
+    .ubo-list { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+    .ubo-list__item { display: grid; grid-template-columns: 160px 1fr; gap: 16px; align-items: baseline; }
+    .ubo-list__item dt { margin: 0; color: var(--text-default); font-size: var(--font-size-sm, 14px); font-weight: var(--font-weight-semibold, 600); line-height: 20px; }
+    .ubo-list__item dd { margin: 0; min-width: 0; color: var(--text-description); font-size: var(--font-size-sm, 14px); line-height: 20px; overflow-wrap: anywhere; }
+    .ubo-info { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 4px; vertical-align: -3px; color: var(--icon-faint); cursor: help; }
+    .ubo-info svg { width: 16px; height: 16px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 900px) { .ubo-cols { grid-template-columns: 1fr; } .ubo-list__item { grid-template-columns: 120px 1fr; } }
+    .ubo__link { padding: 0; margin: 0; border: 0; background: none; font: inherit; color: var(--text-interactive); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+    .ubo__link:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--border-focus); border-radius: 2px; }
+    .ubo-pop { position: absolute; z-index: 6; max-height: calc(100% - 16px); overflow: auto; width: 340px; padding: var(--padding-lg); background-color: var(--surface-neutral-01); border: 1px solid var(--border-subtle); border-radius: var(--radius-2xl); box-shadow: var(--elevation-md); box-sizing: border-box; }
+    .ubo-pop[hidden] { display: none; }
+    .ubo-pop__head { display: flex; align-items: center; gap: var(--gap-sm); margin-bottom: var(--gap-sm); }
+    .ubo-pop__head .ubo-node__icon { width: 20px; height: 20px; color: var(--icon-default); }
+    .ubo-pop__head .ubo-node__icon svg { width: auto; height: 20px; }
+    .ubo-pop__close { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 28px; height: 28px; padding: 0; border: none; border-radius: var(--radius-button); background: transparent; color: var(--icon-default); cursor: pointer; }
+    .ubo-pop__close:hover { background-color: var(--surface-neutral-03); }
+    .ubo-pop__close:focus-visible { outline: 2px solid var(--border-interactive); outline-offset: 2px; }
+    .ubo-pop__close svg { width: 16px; height: 16px; }
+    .ubo-pop__titles { margin-bottom: var(--gap-xl); }
+    .ubo-pop__name { margin: 0; font-size: var(--font-size-md); line-height: var(--line-height-sm); font-weight: var(--font-weight-semibold); color: var(--text-default); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ubo-pop__sub { margin: 0; font-size: var(--font-size-sm); line-height: var(--line-height-sm); color: var(--text-caption); }
+    .ubo-pop__rows { display: flex; flex-direction: column; margin: 0 0 var(--gap-xl); }
+    .ubo-pop__field { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-md); margin: 0; }
+    .ubo-pop__field dt { margin: 0; font-size: 14px; line-height: var(--line-height-sm, 22px); font-weight: var(--font-weight-figma); font-variation-settings: var(--font-variation-figma-medium); letter-spacing: normal; text-transform: none; color: var(--text-caption); }
+    .ubo-pop__field dd { margin: 0; font-size: var(--font-size-sm); line-height: var(--line-height-sm); font-weight: var(--font-weight-figma); font-variation-settings: var(--font-variation-figma-medium); color: var(--text-default); text-align: right; }
+    .ubo-pop__divider { height: 0; margin: var(--gap-lg) 0; border: none; border-top: 1px solid var(--border-subtle); }
+    .ubo-pop__foot { padding: var(--gap-lg) 0 0; border-top: 1px solid var(--border-subtle); }
+    .ubo-pop__copy { gap: var(--gap-xs); }
+    .ubo-pop__copy svg { flex: none; }
+    #pop-copy.is-done { color: var(--text-positive); border-color: var(--border-positive); }
+    .ubo-node--dimmed { opacity: 0.25; }
+    .ubo__wires path { transition: opacity 0.3s ease; stroke-linecap: round; stroke-linejoin: round; }
+    .ubo[data-mode="hover"] .ubo-pop__divider { margin: var(--gap-sm) 0; }
+    .ubo[data-mode="hover"] .ubo-pop__titles { margin-bottom: var(--gap-lg); }
+    .ubo[data-mode="hover"] .ubo-pop__rows { margin-bottom: var(--gap-lg); }
+    .ubo__table .tds-data-table__cell-text-stack { gap: 2px; }
+    .ubo__table .tds-data-table__cell-text-stack > span:first-child { font-weight: var(--font-weight-medium); color: var(--text-default); }
+    .ubo__table .tds-data-table__cell-subtext { font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-caption); }
+    .ubo__table .ubo-chev { width: auto; }
+    .ubo__table .tds-data-table { table-layout: fixed; width: 100%; }
+    .ubo__table .tds-data-table th:nth-child(1), .ubo__table .tds-data-table td:nth-child(1) { width: 26%; }
+    .ubo__table .tds-data-table th:nth-child(2), .ubo__table .tds-data-table td:nth-child(2) { width: 13%; }
+    .ubo__table .tds-data-table th:nth-child(3), .ubo__table .tds-data-table td:nth-child(3) { width: 16%; }
+    .ubo__table .tds-data-table th:nth-child(4), .ubo__table .tds-data-table td:nth-child(4) { width: 19%; }
+    .ubo__table .tds-data-table th:nth-child(5), .ubo__table .tds-data-table td:nth-child(5) { width: 20%; }
+    .ubo__table .tds-data-table th:nth-child(6), .ubo__table .tds-data-table td:nth-child(6) { width: 6%; }
+    .ubo__table .tds-data-table tr.ubo-detail > td, .ubo__table .tds-data-table tr.ubo-detail > td:first-child, .ubo__table .tds-data-table tr.ubo-detail > td:last-child { padding: 0; background: var(--surface-neutral-02); border-bottom: 1px solid var(--border-divider); }
+    .ubo-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-24, 24px); margin: 0; padding: var(--padding-xl); }
+    .ubo-fields__item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .ubo-fields__item dt { margin: 0; color: var(--text-caption); font-size: var(--font-size-xs, 12px); font-weight: var(--font-weight-medium, 500); line-height: 16px; letter-spacing: 0.5px; text-transform: uppercase; }
+    .ubo-fields__item dd { margin: 0; color: var(--text-default); font-size: var(--font-size-sm, 14px); line-height: 20px; overflow-wrap: anywhere; }
+    @media (max-width: 700px) { .ubo-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .ubo-fields { padding-left: var(--padding-lg); padding-right: var(--padding-lg); }
+    .ubo-fields__item dt { overflow-wrap: anywhere; }
+    .ubo__table .tds-data-table__cell-text-stack > span:first-child { font-weight: var(--font-weight-regular); }
+    .ubo__stage { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .ubo__stage.is-panning { cursor: grabbing; }
+    .ubo__stage.is-panning .ubo__canvas { transition: none; }
+    .ubo-node { cursor: pointer; }
+    .ubo { display: flex; flex-direction: column; gap: var(--gap-lg); }
+    .ubo__toolbar { display: flex; justify-content: flex-end; }
+    .ubo__table .tds-data-table__cell-text-stack > span:first-child { font-weight: var(--font-weight-regular); }
+    .ubo__table .tds-data-table thead th { white-space: normal; vertical-align: middle; }
+    .ubo__table .tds-data-table th, .ubo__table .tds-data-table td { vertical-align: middle; }
+    .ubo__table { border-bottom: 0; }
+    .ubo__summary { margin: 0; padding: 0; font-size: var(--font-size-sm); line-height: var(--line-height-md); color: var(--text-default); }
+    .ubo-fields { padding: var(--padding-lg); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    /* Table spec shared by every table (from the Owners & UBOs table): grey caption header, 16px edge padding, row hover */
+    .brc .tds-data-table:not(.ms-src) > thead > tr > th { background: var(--surface-neutral-02); color: var(--text-caption); white-space: normal; vertical-align: middle; }
+    .brc .tds-data-table:not(.ms-src) > thead > tr > th:first-child, .brc .tds-data-table:not(.ms-src) > tbody > tr:not([class*="-detail"]) > td:first-child { padding-left: var(--padding-lg); }
+    .brc .tds-data-table:not(.ms-src) > thead > tr > th:last-child, .brc .tds-data-table:not(.ms-src) > tbody > tr:not([class*="-detail"]) > td:last-child { padding-right: var(--padding-lg); }
+    .brc .tds-data-table:not(.ms-src) > tbody > tr:not([class*="-detail"]) > td { height: auto; padding-top: var(--spacing-16); padding-bottom: var(--spacing-16); }
+    .brc .tds-data-table tbody tr:has(.rh-toggle), .brc .tds-data-table tbody tr:has(.ms-toggle) { cursor: pointer; }
+    .brc .tds-data-table tbody tr:has(.rh-toggle):hover td, .brc .tds-data-table tbody tr:has(.ms-toggle):hover td, .ubo-row:hover td { background: var(--surface-neutral-02); }
+    .brc__acc { border-bottom: 1px solid var(--border-subtle); }
+    .brc__acc-header { display: flex; align-items: center; gap: var(--spacing-8); width: 100%; padding: var(--spacing-12) var(--spacing-4); border: 0; background: transparent; font-family: var(--font-family); color: var(--text-description); cursor: pointer; text-align: left; }
+    .brc__acc-caret { flex-shrink: 0; width: var(--spacing-16); height: var(--spacing-16); color: var(--icon-muted); transform: rotate(-90deg); transition: transform 0.15s ease; }
+    .brc__acc-header[aria-expanded="true"] .brc__acc-caret { transform: rotate(0deg); }
+    .brc__acc-header:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+    .brc__acc-content { padding: 0 var(--spacing-4) var(--spacing-12); }
+    .brc__acc-content[hidden] { display: none; }
+
+
+    /* ---- Business Details tab: the Portal report's Addresses group ---- */
+    .bd { display: flex; flex-direction: column; gap: 0; }
+    .bd-grid { display: grid; gap: var(--gap-lg) var(--gap-xl); margin: 0; }
+    .bd-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .bd-grid > div { min-width: 0; display: flex; flex-direction: column; gap: var(--gap-xs); }
+    .bd-grid dd { margin: 0; flex-wrap: wrap; }
+    .bd-sub { display: flex; flex-direction: column; gap: var(--gap-md); }
+
+    /* ---- Business Risk Horizon tab: Portal report content, DS components + tokens ---- */
+    .rh { display: flex; flex-direction: column; gap: var(--gap-xl); }
+    .rh-top { display: grid; grid-template-columns: minmax(0, 240px) 1fr; border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); background: var(--surface-neutral-01); }
+    .rh-top__score { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--gap-lg); padding: var(--padding-md); border-right: 1px solid var(--border-subtle); }
+    .rh-top__find { display: flex; flex-direction: column; gap: var(--gap-md); padding: var(--padding-md); min-width: 0; }
+    .rh-gauge { display: flex; flex-direction: column; align-items: center; }
+    .rh-gauge .score-gauge-host { margin-top: -10px; }
+    .rh tr.rh-last td { border-bottom: 0; }
+    .rh-find__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+    .rh-find__item { display: flex; align-items: flex-start; gap: var(--gap-sm); padding: var(--padding-sm) 0; border-bottom: 1px solid var(--border-subtle); font-size: var(--font-size-sm); line-height: var(--line-height-lg); color: var(--text-default); }
+    .rh-find__item:last-child { border-bottom: 0; }
+    .rh-find__icon { flex-shrink: 0; font-size: var(--font-size-md); line-height: var(--line-height-lg); font-style: normal; }
+    .rh-find__icon--negative { color: var(--icon-negative); }
+    .rh-find__icon--intermediate { color: var(--icon-intermediate); }
+    .rh-find__icon--positive { color: var(--icon-positive); }
+    .rh-main { display: flex; flex-direction: column; gap: 0; }
+    .rh-main > .tds-filter-tabs { margin-bottom: var(--gap-md); }
+    .rh-acc { display: flex; flex-direction: column; gap: var(--gap-md); }
+    .rh-sec-head { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-md); }
+    .rh-sec-head__text { display: flex; flex-direction: column; gap: var(--gap-xs); min-width: 0; }
+    .rh .tds-data-table td:nth-child(n+3) { white-space: nowrap; }
+    .rh .tds-data-table th:nth-child(1) { width: 20%; }
+    .rh .tds-data-table th:nth-child(2) { width: 44%; }
+    .rh .tds-data-table th:nth-child(3), .rh .tds-data-table th:nth-child(4) { width: 20%; }
+    .rh-toggle i { transition: transform 0.15s ease; }
+    .rh-toggle[aria-expanded="true"] i { transform: rotate(180deg); }
+    .rh .tds-data-table > tbody > tr.rh-detail > td { padding: var(--padding-lg); background: var(--surface-neutral-02); }
+    .rh-detail__text { margin: 0 0 var(--gap-sm); font-size: var(--font-size-sm); line-height: var(--line-height-lg); color: var(--text-default); white-space: normal; }
+    .rh-detail__meta { margin: 0; display: flex; gap: var(--gap-xl); }
+    .rh-detail__meta > div { display: flex; flex-direction: column; gap: var(--gap-xs); }
+    .rh-acc[hidden], .rh tr[hidden], .rh-empty[hidden] { display: none; }
+    .rh-empty { margin: 0; font-size: var(--font-size-sm); line-height: var(--line-height-lg); color: var(--text-description); }
+
+    /* ---- Match Signals tab: Portal report content, DS components + tokens ---- */
+    .ms { display: flex; flex-direction: column; gap: 0; }
+    .ms > .ms-verdict { margin-bottom: var(--gap-xl); }
+    .ms-verdict { display: flex; flex-direction: column; gap: var(--gap-lg); padding: var(--padding-md); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); background: var(--surface-positive); }
+    .ms-verdict__head { display: flex; align-items: center; gap: var(--gap-md); flex-wrap: wrap; }
+    .ms-verdict__rule { margin: 0; font-size: var(--font-size-sm); line-height: var(--line-height-lg); color: var(--text-default); }
+    .ms-verdict__fields { margin: 0; display: flex; gap: var(--gap-xl); }
+    .ms-verdict__fields > div { display: flex; flex-direction: column; gap: var(--gap-xs); }
+    .ms-verdict__fields dd { margin: 0; }
+    .ms-legend__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-lg); }
+    .ms-legend__title { margin: 0 0 var(--gap-xs); font-size: var(--font-size-sm); line-height: var(--line-height-lg); font-weight: var(--font-weight-medium); color: var(--text-default); }
+    .ms-legend__copy { margin: 0; font-size: var(--font-size-sm); line-height: var(--line-height-lg); color: var(--text-description); }
+    /* Same column grid in both Match Signals tables */
+    .ms .bd-sub .tds-data-table { table-layout: fixed; width: 100%; }
+    .ms .bd-sub .tds-data-table th:nth-child(1) { width: 34%; }
+    .ms .bd-sub .tds-data-table th:nth-child(2) { width: 32%; }
+    .ms .bd-sub .tds-data-table th:nth-child(3) { width: 26%; }
+    .ms .bd-sub .tds-data-table th:nth-child(4) { width: 8%; }
+    .ms-field { font-weight: var(--font-weight-medium); }
+    .ms-toggle i { transition: transform 0.15s ease; }
+    .ms-toggle[aria-expanded="true"] i { transform: rotate(180deg); }
+    .ms-legend { background: var(--surface-neutral-01); }
+    .ms-legend__chips { display: flex; align-items: center; gap: var(--gap-md); flex-wrap: wrap; }
+    .ms-detail td { padding: 0; background: var(--surface-neutral-02); }
+    .ms-detail[hidden] { display: none; }
+    .ms-src { table-layout: fixed; min-width: 0; width: 100%; }
+    .ms-src td { padding: var(--spacing-12) var(--spacing-24); background: transparent; }
+    .ms-src td:first-child { width: 74%; padding-left: var(--padding-lg); }
+    .ms-src td:last-child { width: auto; padding-left: 0; text-align: left; }
+    .ms-src tr:last-child td { border-bottom: 0; }
+
+    /* ---- Web Insights tab: one DS accordion ---- */
+    .wi { display: flex; flex-direction: column; gap: var(--gap-md); }
+    .wi__empty { font-size: var(--font-size-sm); line-height: var(--line-height-lg); color: var(--text-default); }
+
+    /* ---------- Summary option exploration (layout glue only, DS tokens) ---------- */
+
+    /* shared building blocks */
+    .s-stack { display: flex; flex-direction: column; gap: var(--gap-md); min-width: 0; }
+    .s-col { flex: 1 1 0; min-width: 0; }
+    .s-title { font-size: var(--font-size-md); line-height: var(--line-height-lg); font-weight: var(--font-weight-semibold); color: var(--text-default); }
+    .s-text { font-size: var(--font-size-sm); line-height: var(--line-height-lg); color: var(--text-default); }
+    .s-fields { display: grid; gap: var(--gap-lg) var(--gap-xl); }
+    .s-fields--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .s-fields--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .s-fields--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .s-fields--1 { grid-template-columns: minmax(0, 1fr); }
+    .s-field .tds-data-field__label { text-transform: none; letter-spacing: 0; }
+    .s-field .tds-data-field__value { white-space: normal; overflow-wrap: anywhere; }
+    .s-strip { overflow: hidden; background: var(--surface-neutral-01); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); }
+    .s-divider-v { align-self: stretch; width: 1px; background: var(--border-divider); }
+
+    /* inline highlight (icon + label/value), no card chrome */
+    .s-hl { display: flex; align-items: center; gap: var(--gap-md); min-width: 0; }
+    .s-hl__icon { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: var(--spacing-40); height: var(--spacing-40); background: var(--surface-neutral-02); border-radius: var(--radius-lg); color: var(--icon-faint); }
+    .s-hl__icon svg { width: var(--spacing-24); height: var(--spacing-24); }
+    .s-hl__body { display: flex; flex-direction: column; gap: var(--gap-xs); min-width: 0; }
+    .s-hl__value { font-size: var(--font-size-sm); line-height: var(--line-height-lg); font-weight: var(--font-weight-medium); color: var(--text-default); }
+    .s-hls { display: grid; gap: var(--gap-md); }
+    .s-hls--row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .s-hls--col { grid-template-columns: minmax(0, 1fr); }
+    .s-hls--ruled > .s-hl { padding-bottom: var(--padding-md); border-bottom: 1px solid var(--border-divider); }
+    .s-hls--ruled > .s-hl:last-child { padding-bottom: 0; border-bottom: 0; }
+
+    /* compact highlight card (horizontal) */
+    .s-hcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-md); }
+    .s-hcard { padding: var(--padding-lg); background: var(--surface-neutral-01); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); }
+
+    /* plain two-column hero: gauge | content */
+    .s-hero-row { display: flex; gap: var(--gap-lg); align-items: center; }
+    .s-gauge { flex: 0 0 auto; display: flex; flex-direction: column; gap: var(--gap-xs); align-items: center; }
+    .s-pane { background: var(--surface-neutral-01); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: var(--padding-lg); }
+
+    .brc__hero-summary { align-items: flex-start; }
+    .s-bullets--icons { list-style: none; padding-inline-start: 0; gap: var(--gap-sm); }
+    .s-find { display: flex; align-items: flex-start; gap: var(--gap-sm); }
+    .s-find__icon { flex: none; display: inline-flex; width: var(--spacing-16); height: var(--spacing-16); margin-top: 2px; color: var(--icon-negative); }
+    .s-find__icon svg { width: 100%; height: 100%; }
+    .s-find__icon--int { color: var(--icon-intermediate); }
+    .s-find__icon--pos { color: var(--icon-positive); }
+    .s-bullets { list-style: disc; padding-inline-start: var(--spacing-16); display: flex; flex-direction: column; gap: var(--gap-xs); }
+    .s-fields--div { gap: 0; }
+    /* same as Ecem's stats strip: cells fill the container, dividers run edge to edge
+       and use the container's own 1px --border-subtle */
+    .s-fields--div > .s-field { padding: var(--padding-md) var(--padding-lg); border-left: 1px solid var(--border-subtle); }
+    .s-fields--div > .s-field:first-child { border-left: 0; }
+    /* ---- Report header / footer / gauge: taken from Ecem's Business Risk card ---- */
+    .brc { border-color: var(--border-divider); box-shadow: var(--elevation-sm); }
+    .brc__header { display: flex; align-items: center; gap: var(--gap-md); padding: var(--padding-md) var(--padding-lg); background: var(--surface-neutral-01); border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; border-bottom: 1px solid var(--border-divider); }
+    .brc__icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: var(--radius-xl); background: var(--surface-neutral-02); color: var(--icon-default); flex-shrink: 0; }
+    .brc__icon .fa7 { font-size: 24px; line-height: 1; } /* 24px glyph in a 42px tile, as in the business select card */
+    .brc__titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+    .brc__sub { margin: 0; font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-caption); }
+    .brc__title { min-width: 0; margin: 0; font-size: var(--font-size-md); line-height: var(--line-height-md); font-weight: var(--font-weight-medium); }
+    .brc__header-actions { display: flex; align-items: center; gap: var(--gap-sm); flex-shrink: 0; }
+    .brc__icon-only { width: var(--spacing-24); padding-left: 0; padding-right: 0; justify-content: center; }
+    /* optical centring: the gauge canvas has dead space above the arc */
+    .brc__hero-inner > .s-gauge { margin-top: calc(-1 * var(--spacing-16)); }
+    .brc__gauge { display: flex; flex-direction: column; align-items: center; }
+    .brc .score-gauge-host { margin-top: -10px; }
+    /* gauge is the DS Medium size (data-size="md"); the tag sits just under the number */
+    .brc__help { position: relative; margin-top: -14px; display: flex; justify-content: center; }
+    .brc__risk-tag { cursor: help; gap: var(--gap-xs); outline: none; }
+    .brc__risk-tag:focus-visible { box-shadow: 0 0 0 2px var(--border-focus); }
+    .brc__tag-help { display: inline-flex; color: var(--icon-intermediate); }
+    .brc__tip { position: absolute; top: calc(100% + var(--gap-xs)); left: 0; width: 320px; z-index: 5; opacity: 0; visibility: hidden; transition: opacity .12s; pointer-events: none; }
+    .brc__tip .tds-tooltip__body { width: 100%; }
+    /* card is not masked, so the tooltip opens from the gauge's left edge (stays inside the card);
+       the caret is moved back under the tag (gauge is 141px wide, caret box 36px: 70.5 - 18) */
+    .brc__tip .tds-tooltip__caret { align-self: flex-start; margin-left: 52px; }
+    .brc__help:hover .brc__tip, .brc__help:focus-within .brc__tip { opacity: 1; visibility: visible; }
+    .brc__hero .s-col.s-stack { gap: var(--spacing-24); }
+    /* Section titles: 14px */
+    .brc h3.text-heading-sm { font-size: var(--font-size-sm); line-height: var(--line-height-sm); }
+    /* Table cell content is regular weight everywhere (chips/tags keep their own style) */
+    .brc .tds-data-table td, .brc .tds-data-table td :not(.tds-tag):not(.tds-tag *) { font-weight: var(--font-weight-regular); }
+    .ms-field { font-weight: var(--font-weight-regular); }
+    /* Field | Value tables */
+    .bd-kv { table-layout: fixed; width: 100%; }
+    .bd-kv th:first-child { width: 34%; }
+    .bd-quick .tds-data-table th:nth-child(1) { width: 35%; }
+  .bd-quick .tds-data-table th, .bd-quick .tds-data-table td { text-align: left; }
+  </style>
+</head>
+<body>
+
+<article class="brc" aria-labelledby="brc-report-title">
+  <!-- Report header (Ecem's version) -->
+  <header class="brc__header">
+    <span class="brc__icon" aria-hidden="true"><i class="fa7 fa7-regular">gauge</i></span>
+    <div class="brc__titles"><h3 class="brc__title" id="brc-report-title">Business Risk Horizon</h3><p class="brc__sub">Business risk horizon · Completed · US</p></div>
+    <div class="brc__header-actions">
+      <button type="button" class="tds-btn tds-btn--secondary tds-btn--sm">Download PDF</button>
+      <div class="tds-button-menu" data-dropdown-align="end">
+        <button type="button" class="tds-btn tds-btn--secondary tds-btn--sm brc__icon-only" aria-label="More actions" aria-expanded="false" aria-haspopup="menu"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="3" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="13" cy="8" r="1.4"/></svg></button>
+        <div class="tds-dropdown-panel" role="menu" hidden>
+          <button type="button" class="tds-action-list-item" role="menuitem">Copy summary</button>
+          <button type="button" class="tds-action-list-item" role="menuitem">Copy report</button>
+          <button type="button" class="tds-action-list-item" role="menuitem" data-copy-txid="8c2f4e7a-19bd-4f02-a6c1-77de42915b3a">Copy Transaction ID</button>
+          <button type="button" class="tds-action-list-item" role="menuitem">Download .md</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="brc__body">
+
+    <!-- Tabs -->
+    <div class="tds-tabs brc__tabs">
+      <div class="tds-tabs__row">
+        <div class="tds-tabs__list" role="tablist" aria-label="Report sections">
+          <button class="tds-tab-item tds-tab-item--active" type="button" role="tab" aria-selected="true"  id="t-overview"  aria-controls="p-overview"  ><span class="tds-tab-item__content">Overview</span><span class="tds-tab-item__indicator" aria-hidden="true"></span></button>
+          <button class="tds-tab-item" type="button" role="tab" aria-selected="false" id="t-horizon" aria-controls="p-horizon" ><span class="tds-tab-item__content">Business Risk Horizon</span><span class="tds-tab-item__indicator" aria-hidden="true"></span></button>
+          <button class="tds-tab-item" type="button" role="tab" aria-selected="false" id="t-details" aria-controls="p-details" ><span class="tds-tab-item__content">Business Details</span><span class="tds-tab-item__indicator" aria-hidden="true"></span></button>
+          <button class="tds-tab-item" type="button" role="tab" aria-selected="false" id="t-people"    aria-controls="p-people"    ><span class="tds-tab-item__content">Owners &amp; UBOs</span><span class="tds-tab-item__indicator" aria-hidden="true"></span></button>
+          <button class="tds-tab-item" type="button" role="tab" aria-selected="false" id="t-web" aria-controls="p-web" ><span class="tds-tab-item__content">Web Insights</span><span class="tds-tab-item__indicator" aria-hidden="true"></span></button>
+          <button class="tds-tab-item" type="button" role="tab" aria-selected="false" id="t-sources"   aria-controls="p-sources"   ><span class="tds-tab-item__content">Sources</span><span class="tds-tab-item__indicator" aria-hidden="true"></span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== BUSINESS RISK HORIZON ===================== -->
+    <!-- Source: Portal demo-3 report, Meridian Capital LLC, Business Risk Horizon tab (14 signals); gauge matches Overview (38, Medium) -->
+<!-- ===================== OVERVIEW ===================== -->
+    <div class="brc__panel" role="tabpanel" id="p-overview" aria-labelledby="t-overview">
+
+        <section class="brc__hero" aria-label="Risk score and summary"><div class="brc__hero-inner"><div class="s-gauge"><div class="brc__gauge"><div class="score-gauge-host" data-score="38" data-risk="medium" data-size="md" data-show-percent="false"></div><div class="brc__help"><span class="tds-tag tds-tag--sm tds-tag--intermediate brc__risk-tag" tabindex="0" aria-describedby="score-tip-rh">Medium Risk<span class="brc__tag-help" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.3"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.7 1.7c-.5.3-.9.6-.9 1.2M8 11.4v.1"/></svg></span></span><div class="tds-tooltip tds-tooltip--rich tds-tooltip--dark tds-tooltip--top brc__tip" role="tooltip" id="score-tip-rh"><div class="tds-tooltip__body"><p class="tds-tooltip__text">How the score is read</p><p class="tds-tooltip__description">Higher scores indicate higher business risk. Suspicion and confidence are scored separately and combined with registry and web evidence.</p></div><div class="tds-tooltip__caret"></div></div></div></div></div><div class="s-divider-v"></div><div class="s-col s-stack"><ul class="s-bullets"><li class="s-text">Example Business LLC holds an active registration with consistent registry and web evidence.</li><li class="s-text">A short trading history and one unverified officer increase the risk score.</li></ul><div class="s-hls s-hls--row"><div class="s-hl"><div class="s-hl__body"><p class="text-label-sm-uppercase brc__label">Red flags</p><p class="s-hl__value">None significant</p></div></div><div class="s-hl"><div class="s-hl__body"><p class="text-label-sm-uppercase brc__label">Suspicion</p><p class="s-hl__value">Low</p></div></div><div class="s-hl"><div class="s-hl__body"><p class="text-label-sm-uppercase brc__label">Confidence</p><p class="s-hl__value">Medium</p></div></div></div></div></div></section>
+
+      <section class="acc bd-quick" aria-label="Business Details"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="true"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Business Details</span><span class="acc__count">4 fields</span></button></h3><div class="acc__body"><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+        <tr><td class="tds-data-table__text-cell">Registration status</td><td class="tds-data-table__text-cell"><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Active</span></td></tr>
+        <tr><td class="tds-data-table__text-cell">Registration number</td><td class="tds-data-table__text-cell">EX-0000001</td></tr>
+        <tr><td class="tds-data-table__text-cell">Registration date</td><td class="tds-data-table__text-cell">2019-04-02</td></tr>
+        <tr><td class="tds-data-table__text-cell">Industry</td><td class="tds-data-table__text-cell">Holding company, financial services sector.</td></tr>
+      </tbody></table></div></div></div></section>
+    </div>
+
+    <div class="brc__panel" role="tabpanel" id="p-horizon" aria-labelledby="t-horizon" hidden>
+      <div class="rh">
+        <section class="brc__hero" aria-label="Risk score and summary"><div class="brc__hero-inner"><div class="s-gauge"><div class="brc__gauge"><div class="score-gauge-host" data-score="38" data-risk="medium" data-size="md" data-show-percent="false"></div><div class="brc__help"><span class="tds-tag tds-tag--sm tds-tag--intermediate brc__risk-tag" tabindex="0" aria-describedby="score-tip-rh2">Medium Risk<span class="brc__tag-help" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.3"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.7 1.7c-.5.3-.9.6-.9 1.2M8 11.4v.1"/></svg></span></span><div class="tds-tooltip tds-tooltip--rich tds-tooltip--dark tds-tooltip--top brc__tip" role="tooltip" id="score-tip-rh2"><div class="tds-tooltip__body"><p class="tds-tooltip__text">How the score is read</p><p class="tds-tooltip__description">Higher scores indicate higher business risk. Suspicion and confidence are scored separately and combined with registry and web evidence.</p></div><div class="tds-tooltip__caret"></div></div></div></div></div><div class="s-divider-v"></div><div class="s-col s-stack"><ul class="s-bullets s-bullets--icons"><li class="s-text s-find"><span class="s-find__icon s-find__icon--neg" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M8 2.5 14 13.5H2L8 2.5z"/><path d="M8 6.5v3.5" stroke-linecap="round"/><circle cx="8" cy="11.75" r=".6" fill="currentColor"/></svg></span><span>Business Model 84/100: credit default risk + payment delinquencies</span></li><li class="s-text s-find"><span class="s-find__icon s-find__icon--neg" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M8 2.5 14 13.5H2L8 2.5z"/><path d="M8 6.5v3.5" stroke-linecap="round"/><circle cx="8" cy="11.75" r=".6" fill="currentColor"/></svg></span><span>Financial Health 68/100: recent payment delinquencies reported</span></li><li class="s-text s-find"><span class="s-find__icon s-find__icon--int" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.5" stroke-linecap="round"/><circle cx="8" cy="11.25" r=".6" fill="currentColor"/></svg></span><span>Governance &amp; Compliance 52/100: offshore ownership with limited transparency</span></li><li class="s-text s-find"><span class="s-find__icon s-find__icon--pos" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m5.5 8.1 1.85 1.85 3.65-3.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Fraud &amp; Financial Crimes: no sanctions or watchlist matches</span></li><li class="s-text s-find"><span class="s-find__icon s-find__icon--pos" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m5.5 8.1 1.85 1.85 3.65-3.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Third-Party &amp; Market: no supplier or customer dispute records</span></li></ul></div></div></section>
+        <section class="rh-main" aria-label="Signals">
+          <div class="tds-filter-tabs" role="group" aria-label="Filter signals by impact">
+            <button type="button" class="tds-filter-tab tds-filter-tab--selected" aria-pressed="true" data-rh="all">All Impact <span class="tds-counter tds-counter--secondary tds-counter--sm">14</span></button>
+            <button type="button" class="tds-filter-tab" aria-pressed="false" data-rh="increased">Increased <span class="tds-counter tds-counter--secondary tds-counter--negative tds-counter--sm">7</span></button>
+            <button type="button" class="tds-filter-tab" aria-pressed="false" data-rh="decreased">Decreased <span class="tds-counter tds-counter--secondary tds-counter--positive tds-counter--sm">7</span></button>
+          </div>
+          <p class="rh-empty" hidden>No signals match this filter.</p>
+
+          <section class="acc rh-acc" aria-label="Business Model: 84/100"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Business Model: 84/100</span><span class="acc__count">2 signals</span><span class="tds-tag tds-tag--sm tds-tag--negative">High Risk</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Impact</th><th>Signal</th><th>Applicable</th><th>Data</th><th></th></tr></thead><tbody><tr data-imp="increased"><td><span class="tds-data-table__signals tds-data-table__signals--negative"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">arrow-trend-up</i></span>Increased</span></td><td class="tds-data-table__text-cell">The business has an elevated risk of default based on its credit profile.</td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Yes</span></td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Present</span></td><td data-align="right"><span class="tds-data-table__actions-cell"><button type="button" class="tds-data-table__action-icon rh-toggle" aria-label="Show signal details" aria-expanded="false" aria-controls="rh-d1"><i class="fa7 fa7-regular">chevron-down</i></button></span></td></tr><tr class="rh-detail" id="rh-d1" hidden><td colspan="5"><p class="rh-detail__text">The business has an elevated risk of default based on its credit profile.</p><dl class="rh-detail__meta"><div><dt class="text-label-sm-uppercase brc__label">Value</dt><dd class="brc__value">True</dd></div></dl></td></tr><tr data-imp="increased"><td><span class="tds-data-table__signals tds-data-table__signals--negative"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">arrow-trend-up</i></span>Increased</span></td><td class="tds-data-table__text-cell">No physical presence or facility information available</td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Yes</span></td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Present</span></td><td data-align="right"><span class="tds-data-table__actions-cell"><button type="button" class="tds-data-table__action-icon rh-toggle" aria-label="Show signal details" aria-expanded="false" aria-controls="rh-d2"><i class="fa7 fa7-regular">chevron-down</i></button></span></td></tr><tr class="rh-detail" id="rh-d2" hidden><td colspan="5"><p class="rh-detail__text">No confirmed physical address of type primary, operational, or registered was found for this business.</p><dl class="rh-detail__meta"><div><dt class="text-label-sm-uppercase brc__label">Value</dt><dd class="brc__value">Increased the risk score</dd></div><div><dt class="text-label-sm-uppercase brc__label">Source</dt><dd class="brc__value">DRA</dd></div></dl></td></tr></tbody></table></div></div></div></section>
+          <section class="acc rh-acc" aria-label="Financial Health: 68/100"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Financial Health: 68/100</span><span class="acc__count">3 signals</span><span class="tds-tag tds-tag--sm tds-tag--negative">High Risk</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Impact</th><th>Signal</th><th>Applicable</th><th>Data</th><th></th></tr></thead><tbody><tr data-imp="increased"><td><span class="tds-data-table__signals tds-data-table__signals--negative"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">arrow-trend-up</i></span>Increased</span></td><td class="tds-data-table__text-cell">The business has an elevated risk of default based on its credit profile.</td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Yes</span></td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Present</span></td><td data-align="right"><span class="tds-data-table__actions-cell"><button type="button" class="tds-data-table__action-icon rh-toggle" aria-label="Show signal details" aria-expanded="false" aria-controls="rh-d3"><i class="fa7 fa7-regular">chevron-down</i></button></span></td></tr><tr class="rh-detail" id="rh-d3" hidden><td colspan="5"><p class="rh-detail__text">The business has an elevated risk of default based on its credit profile.</p><dl class="rh-detail__meta"><div><dt class="text-label-sm-uppercase brc__label">Value</dt><dd class="brc__value">True</dd></div></dl></td></tr><tr data-imp="increased"><td><span class="tds-data-table__signals tds-data-table__signals--negative"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">arrow-trend-up</i></span>Increased</span></td><td class="tds-data-table__text-cell">Recent payment delinquencies reported against the entity.</td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Yes</span></td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Present</span></td><td data-align="right"><span class="tds-data-table__actions-cell"><button type="button" class="tds-data-table__action-icon rh-toggle" aria-label="Show signal details" aria-expanded="false" aria-controls="rh-d4"><i class="fa7 fa7-regular">chevron-down</i></button></span></td></tr><tr class="rh-detail" id="rh-d4" hidden><td colspan="5"><p class="rh-detail__text">Recent payment delinquencies reported against the entity.</p><dl class="rh-detail__meta"><div><dt class="text-label-sm-uppercase brc__label">Value</dt><dd class="brc__value">True</dd></div></dl></td></tr><tr data-imp="increased"><td><span class="tds-data-table__signals tds-data-table__signals--negative"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">arrow-trend-up</i></span>Increased</span></td><td class="tds-data-table__text-cell">Zero-activity annual reports filed with negligible revenue relative to stated business scope.</td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Yes</span></td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Present</span></td><td data-align="right"><span class="tds-data-table__actions-cell"><button type="button" class="tds-data-table__action-icon rh-toggle" aria-label="Show signal details" aria-expanded="false" aria-controls="rh-d5"><i class="fa7 fa7-regular">chevron-down</i></button></span></td></tr><tr class="rh-detail" id="rh-d5" hidden><td colspan="5"><p class="rh-detail__text">Zero-activity annual reports filed with negligible revenue relative to stated business scope.</p><dl class="rh-detail__meta"><div><dt class="text-label-sm-uppercase brc__label">Value</dt><dd class="brc__value">True</dd></div></dl></td></tr></tbody></table></div></div></div></section>
+          <section class="acc rh-acc" aria-label="Fraud &amp; Financial Crimes: 63/100"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Fraud &amp; Financial Crimes: 63/100</span><span class="acc__count">3 signals</span><span class="tds-tag tds-tag--sm tds-tag--negative">High Risk</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Impact</th><th>Signal</th><th>Applicable</th><th>Data</th><th></th></tr></thead><tbody><tr data-imp="decreased"><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">arrow-trend-down</i></span>Decreased</span></td><td class="tds-data-table__text-cell">No sanctions or watchlist matches found for the entity or associated persons.</td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Yes</span></td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-minus</i></span>—</span></td><td data-align="right"><span class="tds-data-table__actions-cell"><button type="button" class="tds-data-table__action-icon rh-toggle" aria-label="Show signal details" aria-expanded="false" aria-controls="rh-d6"><i class="fa7 fa7-regular">chevron-down</i></button></span></td></tr><tr class="rh-detail" id="rh-d6" hidden><td colspan="5"><p class="rh-detail__text">No sanctions or watchlist matches found for the entity or associated persons.</p><dl class="rh-detail__meta"><div><dt class="text-label-sm-uppercase brc__label">Value</dt><dd class="brc__value">True</dd></div></dl></td></tr><tr data-imp="decreased"><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">arrow-trend-down</i></span>Decreased</span></td><td class="tds-data-table__text-cell">No adverse media related to fraud, money laundering, or financial crime detected.</td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Yes</span></td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-minus</i></span>—</span></td><td data-align="right"><span class="tds-data-table__actions-cell"><button type="button" class="tds-data-table__action-icon rh-toggle" aria-label="Show signal details" aria-expanded="false" aria-controls="rh-d7"><i class="fa7 fa7-regular">chevron-down</i></button></span></td></tr><tr class="rh-detail" id="rh-d7" hidden><td colspan="5"><p class="rh-detail__text">No adverse media related to fraud, money laundering, or financial crime detected.</p><dl class="rh-detail__meta"><div><dt class="text-label-sm-uppercase brc__label">Value</dt><dd class="brc__value">True</dd></div></dl></td></tr><tr data-imp="decreased"><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">arrow-trend-down</i></span>Decreased</span></td><td class="tds-data-table__text-cell">No politically exposed person (PEP) links identified for directors or beneficial owners.</td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Yes</span></td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-minus</i></span>—</span></td><td data-align="right"><span class="tds-data-table__actions-cell"><button type="button" class="tds-data-table__action-icon rh-toggle" aria-label="Show signal details" aria-expanded="false" aria-controls="rh-d8"><i class="fa7 fa7-regular">chevron-down</i></button></span></td></tr><tr class="rh-detail" id="rh-d8" hidden><td colspan="5"><p class="rh-detail__text">No politically exposed person (PEP) links identified for directors or beneficial owners.</p><dl class="rh-detail__meta"><div><dt class="text-label-sm-uppercase brc__label">Value</dt><dd class="brc__value">True</dd></div></dl></td></tr></tbody></table></div></div></div></section>
+          <section class="acc rh-acc" aria-label="Governance &amp; Compliance: 52/100"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Governance &amp; Compliance: 52/100</span><span class="acc__count">3 signals</span><span class="tds-tag tds-tag--sm tds-tag--intermediate">Medium Risk</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Impact</th><th>Signal</th><th>Applicable</th><th>Data</th><th></th></tr></thead><tbody><tr data-imp="increased"><td><span class="tds-data-table__signals tds-data-table__signals--negative"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">arrow-trend-up</i></span>Increased</span></td><td class="tds-data-table__text-cell">Beneficial ownership resolves through an offshore holding company with limited transparency.</td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Yes</span></td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Present</span></td><td data-align="right"><span class="tds-data-table__actions-cell"><button type="button" class="tds-data-table__action-icon rh-toggle" aria-label="Show signal details" aria-expanded="false" aria-controls="rh-d9"><i class="fa7 fa7-regular">chevron-down</i></button></span></td></tr><tr class="rh-detail" id="rh-d9" hidden><td colspan="5"><p class="rh-detail__text">Beneficial ownership resolves through an offshore holding company with limited transparency.</p><dl class="rh-detail__meta"><div><dt class="text-label-sm-uppercase brc__label">Value</dt><dd class="brc__value">True</dd></div></dl></td></tr><tr data-imp="decreased"><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">arrow-trend-down</i></span>Decreased</span></td><td class="tds-data-table__text-cell">Company is active on registry with current annual filings submitted.</td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Yes</span></td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Present</span></td><td data-align="right"><span class="tds-data-table__actions-cell"><button type="button" class="tds-data-table__action-icon rh-toggle" aria-label="Show signal details" aria-expanded="false" aria-controls="rh-d10"><i class="fa7 fa7-regular">chevron-down</i></button></span></td></tr><tr class="rh-detail" id="rh-d10" hidden><td colspan="5"><p class="rh-detail__text">Company is active on registry with current annual filings submitted.</p><dl class="rh-detail__meta"><div><dt class="text-label-sm-uppercase brc__label">Value</dt><dd class="brc__value">True</dd></div></dl></td></tr><tr data-imp="decreased"><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">arrow-trend-down</i></span>Decreased</span></td><td class="tds-data-table__text-cell">Registered office address confirmed and matches Delaware Division of Corporations records.</td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Yes</span></td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Present</span></td><td data-align="right"><span class="tds-data-table__actions-cell"><button type="button" class="tds-data-table__action-icon rh-toggle" aria-label="Show signal details" aria-expanded="false" aria-controls="rh-d11"><i class="fa7 fa7-regular">chevron-down</i></button></span></td></tr><tr class="rh-detail" id="rh-d11" hidden><td colspan="5"><p class="rh-detail__text">Registered office address confirmed and matches Delaware Division of Corporations records.</p><dl class="rh-detail__meta"><div><dt class="text-label-sm-uppercase brc__label">Value</dt><dd class="brc__value">True</dd></div></dl></td></tr></tbody></table></div></div></div></section>
+          <section class="acc rh-acc" aria-label="Third-Party &amp; Market: 57/100"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Third-Party &amp; Market: 57/100</span><span class="acc__count">3 signals</span><span class="tds-tag tds-tag--sm tds-tag--intermediate">Medium Risk</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort"><thead><tr><th>Impact</th><th>Signal</th><th>Applicable</th><th>Data</th><th></th></tr></thead><tbody><tr data-imp="increased"><td><span class="tds-data-table__signals tds-data-table__signals--negative"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">arrow-trend-up</i></span>Increased</span></td><td class="tds-data-table__text-cell">Registered address is shared with multiple unrelated entities at the same location.</td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Yes</span></td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Present</span></td><td data-align="right"><span class="tds-data-table__actions-cell"><button type="button" class="tds-data-table__action-icon rh-toggle" aria-label="Show signal details" aria-expanded="false" aria-controls="rh-d12"><i class="fa7 fa7-regular">chevron-down</i></button></span></td></tr><tr class="rh-detail" id="rh-d12" hidden><td colspan="5"><p class="rh-detail__text">Registered address is shared with multiple unrelated entities at the same location.</p><dl class="rh-detail__meta"><div><dt class="text-label-sm-uppercase brc__label">Value</dt><dd class="brc__value">True</dd></div></dl></td></tr><tr data-imp="decreased"><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">arrow-trend-down</i></span>Decreased</span></td><td class="tds-data-table__text-cell">No supplier or customer dispute records found in available commercial databases.</td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Yes</span></td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-minus</i></span>—</span></td><td data-align="right"><span class="tds-data-table__actions-cell"><button type="button" class="tds-data-table__action-icon rh-toggle" aria-label="Show signal details" aria-expanded="false" aria-controls="rh-d13"><i class="fa7 fa7-regular">chevron-down</i></button></span></td></tr><tr class="rh-detail" id="rh-d13" hidden><td colspan="5"><p class="rh-detail__text">No supplier or customer dispute records found in available commercial databases.</p><dl class="rh-detail__meta"><div><dt class="text-label-sm-uppercase brc__label">Value</dt><dd class="brc__value">True</dd></div></dl></td></tr><tr data-imp="decreased"><td><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">arrow-trend-down</i></span>Decreased</span></td><td class="tds-data-table__text-cell">Domain registration aligns with the legal entity name and jurisdiction.</td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Yes</span></td><td><span class="tds-data-table__signals"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Present</span></td><td data-align="right"><span class="tds-data-table__actions-cell"><button type="button" class="tds-data-table__action-icon rh-toggle" aria-label="Show signal details" aria-expanded="false" aria-controls="rh-d14"><i class="fa7 fa7-regular">chevron-down</i></button></span></td></tr><tr class="rh-detail" id="rh-d14" hidden><td colspan="5"><p class="rh-detail__text">Domain registration aligns with the legal entity name and jurisdiction.</p><dl class="rh-detail__meta"><div><dt class="text-label-sm-uppercase brc__label">Value</dt><dd class="brc__value">True</dd></div></dl></td></tr></tbody></table></div></div></div></section>
+        </section>
+      </div>
+    </div>
+
+
+    <!-- ===================== ADDRESSES ===================== -->
+    <!-- Portal pattern: Business Details → label/value field stacks -->
+    <div class="brc__panel" role="tabpanel" id="p-details" aria-labelledby="t-details" hidden>
+      <div class="bd">
+        <section class="acc" aria-label="Business Details"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Business Details</span><span class="acc__count">3 fields</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort bd-kv"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Country / Jurisdiction</td><td class="tds-data-table__text-cell">United States</td></tr><tr><td class="tds-data-table__text-cell">Transaction ID</td><td class="tds-data-table__text-cell">8c2f4e7a-19bd-4f02-a6c1-77de42915b3a</td></tr><tr><td class="tds-data-table__text-cell">Date</td><td class="tds-data-table__text-cell">17 Jun 2026, 2:14 PM</td></tr></tbody></table></div></div></div></section>
+        <section class="acc" aria-label="Company Overview"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Company Overview</span><span class="acc__count">8 fields</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort bd-kv"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Registration number</td><td class="tds-data-table__text-cell">NY DOS 4417762</td></tr><tr><td class="tds-data-table__text-cell">Tax ID</td><td class="tds-data-table__text-cell">EIN 13-4417762</td></tr><tr><td class="tds-data-table__text-cell">Registration status</td><td class="tds-data-table__text-cell"><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Active</span></td></tr><tr><td class="tds-data-table__text-cell">Sizing</td><td class="tds-data-table__text-cell">42 employees; authorized capital filed.</td></tr><tr><td class="tds-data-table__text-cell">Legal form</td><td class="tds-data-table__text-cell">Limited liability company</td></tr><tr><td class="tds-data-table__text-cell">Business address</td><td class="tds-data-table__text-cell">200 Vesey Street, New York, NY 10281</td></tr><tr><td class="tds-data-table__text-cell">Operations and industry</td><td class="tds-data-table__text-cell">Securities and investment activities (NAICS 523930). Registered investment firm with an active New York DOS filing.</td></tr><tr><td class="tds-data-table__text-cell">Registration date</td><td class="tds-data-table__text-cell">Incorporated 2013 (New York)</td></tr></tbody></table></div></div></div></section>
+        <section class="acc" aria-label="Communication Records"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Communication Records</span><span class="acc__count">2 fields</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort bd-kv"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Telephone</td><td class="tds-data-table__text-cell">+1 (212) 946-2100</td></tr><tr><td class="tds-data-table__text-cell">Email</td><td class="tds-data-table__text-cell"><a class="brc__link" href="mailto:compliance@meridiancapital.example">compliance@meridiancapital.example</a></td></tr></tbody></table></div></div></div></section>
+        
+        <section class="acc" aria-label="Business profile"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Business profile</span><span class="acc__count">4 fields</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort bd-kv"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Business status</td><td class="tds-data-table__text-cell">Active</td></tr><tr><td class="tds-data-table__text-cell">Business legal name</td><td class="tds-data-table__text-cell">Meridian Capital LLC</td></tr><tr><td class="tds-data-table__text-cell">Legal form</td><td class="tds-data-table__text-cell">Limited liability company</td></tr><tr><td class="tds-data-table__text-cell">Reference ID</td><td class="tds-data-table__text-cell">NY DOS 4417762</td></tr></tbody></table></div></div></div></section>
+        <section class="acc" aria-label="Registration &amp; filings"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Registration &amp; filings</span><span class="acc__count">4 fields</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort bd-kv"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Registration number</td><td class="tds-data-table__text-cell">NY DOS 4417762</td></tr><tr><td class="tds-data-table__text-cell">State of incorporation file number</td><td class="tds-data-table__text-cell">DE File 3257278</td></tr><tr><td class="tds-data-table__text-cell">Incorporation date</td><td class="tds-data-table__text-cell">Feb 1, 2019</td></tr><tr><td class="tds-data-table__text-cell">Filings</td><td class="tds-data-table__text-cell">Annual report filed; franchise / confirmation statement current</td></tr></tbody></table></div></div></div></section>
+        <section class="acc" aria-label="Ownership &amp; key people"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Ownership &amp; key people</span><span class="acc__count">2 fields</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort bd-kv"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Ownership returned</td><td class="tds-data-table__text-cell">Meridian Capital GP LLC (parent); Helen Cho (55%); Meridian Capital GP LLC (45%)</td></tr><tr><td class="tds-data-table__text-cell">Significant control</td><td class="tds-data-table__text-cell">Helen Cho (Managing Member)</td></tr></tbody></table></div></div></div></section>
+        <section class="acc" aria-label="Addresses"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Addresses</span><span class="acc__count">14 fields</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort bd-kv"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Registered address line 1</td><td class="tds-data-table__text-cell">200 Vesey Street</td></tr><tr><td class="tds-data-table__text-cell">Registered building number</td><td class="tds-data-table__text-cell">200</td></tr><tr><td class="tds-data-table__text-cell">Registered street name</td><td class="tds-data-table__text-cell">Vesey</td></tr><tr><td class="tds-data-table__text-cell">Registered street type</td><td class="tds-data-table__text-cell">Street</td></tr><tr><td class="tds-data-table__text-cell">Registered city</td><td class="tds-data-table__text-cell">New York</td></tr><tr><td class="tds-data-table__text-cell">Registered state / province</td><td class="tds-data-table__text-cell">NY</td></tr><tr><td class="tds-data-table__text-cell">Registered postal code</td><td class="tds-data-table__text-cell">10281</td></tr><tr><td class="tds-data-table__text-cell">Mailing address line 1</td><td class="tds-data-table__text-cell">P.O. Box 7762</td></tr><tr><td class="tds-data-table__text-cell">Mailing building number</td><td class="tds-data-table__text-cell">—</td></tr><tr><td class="tds-data-table__text-cell">Mailing street name</td><td class="tds-data-table__text-cell">—</td></tr><tr><td class="tds-data-table__text-cell">Mailing street type</td><td class="tds-data-table__text-cell">—</td></tr><tr><td class="tds-data-table__text-cell">Mailing city</td><td class="tds-data-table__text-cell">New York</td></tr><tr><td class="tds-data-table__text-cell">Mailing state</td><td class="tds-data-table__text-cell">NY</td></tr><tr><td class="tds-data-table__text-cell">Mailing postal code</td><td class="tds-data-table__text-cell">10281</td></tr></tbody></table></div></div></div></section>
+        <section class="acc" aria-label="Risk &amp; assessment"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Risk &amp; assessment</span><span class="acc__count">1 field</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort bd-kv"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Risk values</td><td class="tds-data-table__text-cell">Overall 32/100; Legitimacy 72; Suspicion 12; Confidence 78</td></tr></tbody></table></div></div></div></section>
+        <section class="acc" aria-label="Data quality &amp; metadata"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Data quality &amp; metadata</span><span class="acc__count">3 fields</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort bd-kv"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Matching scores</td><td class="tds-data-table__text-cell">100% field match rate (4 of 4 fields)</td></tr><tr><td class="tds-data-table__text-cell">Warnings</td><td class="tds-data-table__text-cell">None</td></tr><tr><td class="tds-data-table__text-cell">Comprehensive view</td><td class="tds-data-table__text-cell">7 of 7 datasources responded</td></tr></tbody></table></div></div></div></section>
+      </div>
+    </div>
+
+
+    <!-- ===================== PEOPLE ===================== -->
+    <!-- Portal pattern: Owners & UBOs → "Directors, Officers & PSCs" (tds-data-table--comfort) -->
+    <div class="brc__panel" role="tabpanel" id="p-people" aria-labelledby="t-people" hidden>
+      <div class="ubo" data-mode="hover" aria-label="UBO Discovery">
+        <div class="ubo__toolbar"><div class="tds-segmented-control tds-segmented-control--sm" role="group" aria-label="Ownership view" id="view">
+      <button type="button" class="tds-segmented-control__item tds-segmented-control__item--selected" data-view="graph" aria-pressed="true">Graph</button>
+      <button type="button" class="tds-segmented-control__item" data-view="table" aria-pressed="false">Table</button>
+    </div></div>
+        <div class="ubo__stage" id="stage">
+    <div class="ubo__canvas" id="canvas"><svg class="ubo__wires" id="wires" aria-hidden="true"></svg></div>
+    <aside class="ubo-pop" id="pop" role="dialog" aria-label="Holder details" hidden>
+      <div class="ubo-pop__head">
+        <span class="ubo-node__icon" id="pop-icon" aria-hidden="true"></span>
+        <button type="button" class="ubo-pop__close" id="pop-close" aria-label="Close details"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+      </div>
+      <div class="ubo-pop__titles"><h4 class="ubo-pop__name" id="pop-name"></h4><p class="ubo-pop__sub" id="pop-sub"></p></div>
+      <div class="ubo-pop__rows" id="pop-rows"></div>
+      <div class="ubo-pop__foot"><button type="button" class="tds-btn tds-btn--secondary tds-btn--sm ubo-pop__copy" id="pop-copy"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg><span id="pop-copy-label">Copy details</span></button></div>
+    </aside>
+    <div class="ubo__zoom" role="group" aria-label="Graph zoom">
+      <button type="button" class="ubo__zbtn" data-z="out" aria-label="Zoom out"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M3.5 8h9"/></svg></button>
+      <span class="ubo__zpct" id="zpct">100%</span>
+      <button type="button" class="ubo__zbtn" data-z="in" aria-label="Zoom in"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M8 3.5v9M3.5 8h9"/></svg></button>
+      <span class="ubo__zsep" aria-hidden="true"></span>
+      <button type="button" class="ubo__zbtn" data-z="fit" aria-label="Fit to page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3"/></svg></button>
+    </div>
+  </div>
+
+  <div class="tds-data-table-container ubo__table" id="table" hidden>
+    <div class="tds-data-table__wrapper">
+      <table class="tds-data-table tds-data-table--comfort">
+        <thead><tr>
+          <th aria-sort="none">Name</th>
+          <th aria-sort="none">Entity Type</th>
+          <th aria-sort="none">Degree of Separation</th>
+          <th aria-sort="none">Direct Ownership&nbsp;%&nbsp;<span class="ubo-info" title="Share of the entity held directly, not through another entity" aria-label="Share of the entity held directly, not through another entity"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.25"/><path d="M8 7.25v3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><circle cx="8" cy="5.25" r=".6" fill="currentColor"/></svg></span></th>
+          <th aria-sort="none">Indirect Ownership&nbsp;%&nbsp;<span class="ubo-info" title="Share of the root business held through intermediate entities (not directly)" aria-label="Share of the root business held through intermediate entities (not directly)"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.25"/><path d="M8 7.25v3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><circle cx="8" cy="5.25" r=".6" fill="currentColor"/></svg></span></th>
+          <th class="ubo-chev"><span class="sr-only">Details</span></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="ubo__summary">Ownership resolves to 4 holders across 2 layers. 1 individual holder clears the 25% threshold on effective ownership: <button type="button" class="ubo__link" data-pick="alex">Alex Example</button> at 60%. Needs a second look: <button type="button" class="ubo__link" data-pick="owner4">Owner 4</button> exists on the register with no published name.</p>
+      </div>
+    </div>
+
+
+    <!-- ===================== WEB INSIGHTS ===================== -->
+    <div class="brc__panel" role="tabpanel" id="p-web" aria-labelledby="t-web" hidden>
+      <!-- Source: Portal demo-3 report, Harbor Point Capital LLC, Web Insights tab -->
+      <div class="bd">
+        <section class="acc" aria-label="Digital Presence"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Digital Presence</span><span class="acc__count">9 fields</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort bd-kv"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Website</td><td class="tds-data-table__text-cell"><a class="brc__link" href="https://harborpointcapitalllc.com">harborpointcapitalllc.com</a></td></tr><tr><td class="tds-data-table__text-cell">Website status</td><td class="tds-data-table__text-cell"><span class="tds-data-table__signals tds-data-table__signals--positive"><span class="tds-data-table__signals-icon" aria-hidden="true"><i class="fa7 fa7-regular">circle-check</i></span>Active — live site responding</span></td></tr><tr><td class="tds-data-table__text-cell">Domain registered</td><td class="tds-data-table__text-cell">12 Mar 2014</td></tr><tr><td class="tds-data-table__text-cell">Domain expires</td><td class="tds-data-table__text-cell">12 Mar 2028</td></tr><tr><td class="tds-data-table__text-cell">Domain registrar</td><td class="tds-data-table__text-cell">Namecheap, Inc.</td></tr><tr><td class="tds-data-table__text-cell">LinkedIn</td><td class="tds-data-table__text-cell"><a class="brc__link" href="https://linkedin.com/company/harborpointcapit">linkedin.com/company/harborpointcapit</a></td></tr><tr><td class="tds-data-table__text-cell">Instagram</td><td class="tds-data-table__text-cell"><a class="brc__link" href="https://instagram.com/harborpointcapit">instagram.com/harborpointcapit</a></td></tr><tr><td class="tds-data-table__text-cell">TikTok</td><td class="tds-data-table__text-cell"><a class="brc__link" href="https://tiktok.com/@harborpointcapit">tiktok.com/@harborpointcapit</a></td></tr><tr><td class="tds-data-table__text-cell">Twitter / X</td><td class="tds-data-table__text-cell"><a class="brc__link" href="https://x.com/harborpointcapit">x.com/harborpointcapit</a></td></tr></tbody></table></div></div></div></section>
+        <section class="acc" aria-label="LinkedIn"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">LinkedIn</span><span class="acc__count">13 fields</span><span class="tds-tag tds-tag--sm tds-tag--default">2,140 followers</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort bd-kv"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Profile name</td><td class="tds-data-table__text-cell">Harbor Point Capital LLC</td></tr><tr><td class="tds-data-table__text-cell">About</td><td class="tds-data-table__text-cell">Management consultancy services for enterprise clients.</td></tr><tr><td class="tds-data-table__text-cell">Industries</td><td class="tds-data-table__text-cell">Management Consulting; Professional Services</td></tr><tr><td class="tds-data-table__text-cell">Specialities</td><td class="tds-data-table__text-cell">Business advisory; Corporate governance; Risk consulting</td></tr><tr><td class="tds-data-table__text-cell">Website</td><td class="tds-data-table__text-cell"><a class="brc__link" href="https://harborpointcapitalllc.com">harborpointcapitalllc.com</a></td></tr><tr><td class="tds-data-table__text-cell">Followers</td><td class="tds-data-table__text-cell">2,140</td></tr><tr><td class="tds-data-table__text-cell">Founded</td><td class="tds-data-table__text-cell">2019</td></tr><tr><td class="tds-data-table__text-cell">Organization type</td><td class="tds-data-table__text-cell">Private company</td></tr><tr><td class="tds-data-table__text-cell">Company size</td><td class="tds-data-table__text-cell">11–50 employees</td></tr><tr><td class="tds-data-table__text-cell">Locations</td><td class="tds-data-table__text-cell">London, United Kingdom</td></tr><tr><td class="tds-data-table__text-cell">Headquarters</td><td class="tds-data-table__text-cell">London, United Kingdom</td></tr><tr><td class="tds-data-table__text-cell">Country codes</td><td class="tds-data-table__text-cell">GBR</td></tr><tr><td class="tds-data-table__text-cell">Employees</td><td class="tds-data-table__text-cell">24</td></tr></tbody></table></div></div></div></section>
+        <section class="acc" aria-label="Instagram"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Instagram</span><span class="acc__count">18 fields</span><span class="tds-tag tds-tag--sm tds-tag--default">612 followers</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort bd-kv"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Profile name</td><td class="tds-data-table__text-cell">harborpointcapit</td></tr><tr><td class="tds-data-table__text-cell">Name</td><td class="tds-data-table__text-cell">Harbor Point Capital LLC</td></tr><tr><td class="tds-data-table__text-cell">About</td><td class="tds-data-table__text-cell">Professional services.</td></tr><tr><td class="tds-data-table__text-cell">Business category</td><td class="tds-data-table__text-cell">Management Consulting</td></tr><tr><td class="tds-data-table__text-cell">Category</td><td class="tds-data-table__text-cell">Professional Services</td></tr><tr><td class="tds-data-table__text-cell">Website</td><td class="tds-data-table__text-cell"><a class="brc__link" href="https://harborpointcapitalllc.com">harborpointcapitalllc.com</a></td></tr><tr><td class="tds-data-table__text-cell">Business account</td><td class="tds-data-table__text-cell">Yes</td></tr><tr><td class="tds-data-table__text-cell">Professional account</td><td class="tds-data-table__text-cell">No</td></tr><tr><td class="tds-data-table__text-cell">Verified</td><td class="tds-data-table__text-cell">Yes</td></tr><tr><td class="tds-data-table__text-cell">Private</td><td class="tds-data-table__text-cell">No</td></tr><tr><td class="tds-data-table__text-cell">Joined recently</td><td class="tds-data-table__text-cell">No</td></tr><tr><td class="tds-data-table__text-cell">Locations</td><td class="tds-data-table__text-cell">London, United Kingdom</td></tr><tr><td class="tds-data-table__text-cell">Email</td><td class="tds-data-table__text-cell"><a class="brc__link" href="mailto:info@harborpointcapitalllc.com">info@harborpointcapitalllc.com</a></td></tr><tr><td class="tds-data-table__text-cell">Followers</td><td class="tds-data-table__text-cell">612</td></tr><tr><td class="tds-data-table__text-cell">Following</td><td class="tds-data-table__text-cell">3</td></tr><tr><td class="tds-data-table__text-cell">Post count</td><td class="tds-data-table__text-cell">0</td></tr><tr><td class="tds-data-table__text-cell">Highlights count</td><td class="tds-data-table__text-cell">0</td></tr><tr><td class="tds-data-table__text-cell">Avg engagement</td><td class="tds-data-table__text-cell">0%</td></tr></tbody></table></div></div></div></section>
+        <section class="acc" aria-label="TikTok"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">TikTok</span><span class="acc__count">12 fields</span><span class="tds-tag tds-tag--sm tds-tag--default">230 followers</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort bd-kv"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Nickname</td><td class="tds-data-table__text-cell">harborpointcapit</td></tr><tr><td class="tds-data-table__text-cell">Biography</td><td class="tds-data-table__text-cell">Professional services</td></tr><tr><td class="tds-data-table__text-cell">Verified</td><td class="tds-data-table__text-cell">Yes</td></tr><tr><td class="tds-data-table__text-cell">Followers</td><td class="tds-data-table__text-cell">230</td></tr><tr><td class="tds-data-table__text-cell">Following</td><td class="tds-data-table__text-cell">0</td></tr><tr><td class="tds-data-table__text-cell">Like count</td><td class="tds-data-table__text-cell">0</td></tr><tr><td class="tds-data-table__text-cell">Likes</td><td class="tds-data-table__text-cell">0</td></tr><tr><td class="tds-data-table__text-cell">Post count</td><td class="tds-data-table__text-cell">0</td></tr><tr><td class="tds-data-table__text-cell">Date joined</td><td class="tds-data-table__text-cell">Not Available</td></tr><tr><td class="tds-data-table__text-cell">Website</td><td class="tds-data-table__text-cell"><a class="brc__link" href="https://harborpointcapitalllc.com">harborpointcapitalllc.com</a></td></tr><tr><td class="tds-data-table__text-cell">Private</td><td class="tds-data-table__text-cell">No</td></tr><tr><td class="tds-data-table__text-cell">Commerce user</td><td class="tds-data-table__text-cell">No</td></tr></tbody></table></div></div></div></section>
+        <section class="acc" aria-label="Twitter/X"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Twitter/X</span><span class="acc__count">13 fields</span><span class="tds-tag tds-tag--sm tds-tag--default">96 followers</span></button></h3><div class="acc__body" hidden><div class="tds-data-table-container"><div class="tds-data-table__wrapper"><table class="tds-data-table tds-data-table--comfort bd-kv"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td class="tds-data-table__text-cell">Profile name</td><td class="tds-data-table__text-cell">Harbor Point Capital</td></tr><tr><td class="tds-data-table__text-cell">Name</td><td class="tds-data-table__text-cell">Harbor Point Capital LLC</td></tr><tr><td class="tds-data-table__text-cell">Category</td><td class="tds-data-table__text-cell">Management Consulting</td></tr><tr><td class="tds-data-table__text-cell">Website</td><td class="tds-data-table__text-cell"><a class="brc__link" href="https://harborpointcapitalllc.com">harborpointcapitalllc.com</a></td></tr><tr><td class="tds-data-table__text-cell">Verified</td><td class="tds-data-table__text-cell">Yes</td></tr><tr><td class="tds-data-table__text-cell">Business account</td><td class="tds-data-table__text-cell">Yes</td></tr><tr><td class="tds-data-table__text-cell">Government account</td><td class="tds-data-table__text-cell">No</td></tr><tr><td class="tds-data-table__text-cell">Locations</td><td class="tds-data-table__text-cell">London, United Kingdom</td></tr><tr><td class="tds-data-table__text-cell">Followers</td><td class="tds-data-table__text-cell">96</td></tr><tr><td class="tds-data-table__text-cell">Following</td><td class="tds-data-table__text-cell">2</td></tr><tr><td class="tds-data-table__text-cell">Subscriptions</td><td class="tds-data-table__text-cell">0</td></tr><tr><td class="tds-data-table__text-cell">Date joined</td><td class="tds-data-table__text-cell">March 2019</td></tr><tr><td class="tds-data-table__text-cell">Post count</td><td class="tds-data-table__text-cell">3</td></tr></tbody></table></div></div></div></section>
+      </div>
+    </div>
+
+
+    <!-- ===================== SOURCES ===================== -->
+    <div class="brc__panel" role="tabpanel" id="p-sources" aria-labelledby="t-sources" hidden>
+      <section class="acc" aria-label="Sources"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Sources</span><span class="acc__count">2 rows</span></button></h3><div class="acc__body" hidden>
+        <div class="tds-data-table-container">
+          <div class="tds-data-table__wrapper">
+            <table class="tds-data-table tds-data-table--comfort">
+              <thead><tr><th>#</th><th>Source</th><th>Type</th><th>Link</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="tds-data-table__text-cell">1</td>
+                  <td class="tds-data-table__text-cell">Example registry record</td>
+                  <td class="tds-data-table__text-cell">Registry</td>
+                  <td class="tds-data-table__text-cell"><a class="brc__link" href="https://example.invalid/registry/EX-0000001">example.invalid/registry/EX-0000001</a></td>
+                </tr>
+                <tr>
+                  <td class="tds-data-table__text-cell">2</td>
+                  <td class="tds-data-table__text-cell">Example News</td>
+                  <td class="tds-data-table__text-cell">News</td>
+                  <td class="tds-data-table__text-cell"><a class="brc__link" href="https://example.invalid/news/example-business">example.invalid/news/example-business</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div></section>
+    </div>
+
+
+  </div>
+
+  <!-- Report footer (Ecem's version) -->
+</article>
+
+<script src="../../Components/score-gauge/score-gauge.js"></script>
+<script>
+  ScoreGauge.renderAll(document);
+  // Web Insights accordions (DS accordion: toggle --expanded + aria-expanded)
+  document.querySelectorAll('.wi-acc .tds-accordion__header').forEach(function (h) {
+    h.addEventListener('click', function () {
+      var open = h.closest('.tds-accordion').classList.toggle('tds-accordion--expanded');
+      h.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+
+
+  // Business Risk Horizon: impact filter, signal detail rows, expand-all
+  const rhBtns = document.querySelectorAll('[data-rh]');
+  rhBtns.forEach(b => b.addEventListener('click', () => {
+    rhBtns.forEach(x => { const on = x === b; x.classList.toggle('tds-filter-tab--selected', on); x.setAttribute('aria-pressed', String(on)); });
+    const f = b.dataset.rh; let any = false;
+    document.querySelectorAll('.rh-acc').forEach(a => {
+      let n = 0;
+      a.querySelectorAll('tbody tr[data-imp]').forEach(r => {
+        const on = f === 'all' || r.dataset.imp === f; r.hidden = !on; if (on) n++;
+        const d = r.nextElementSibling; if (d && d.classList.contains('rh-detail') && !on) d.hidden = true;
+        if (!on) r.querySelector('.rh-toggle').setAttribute('aria-expanded', 'false');
+      });
+      a.hidden = n === 0; if (n) any = true;
+    });
+    document.querySelector('.rh-empty').hidden = any;
+  }));
+  document.querySelectorAll('.rh-toggle').forEach(t => t.addEventListener('click', () => {
+    const open = t.getAttribute('aria-expanded') !== 'true';
+    t.setAttribute('aria-expanded', String(open));
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !open;
+  }));
+  // The last visible row of each table has no bottom border
+  const rhLast = () => document.querySelectorAll('.rh-acc tbody').forEach(tb => {
+    const vis = [...tb.rows].filter(r => !r.hidden);
+    tb.querySelectorAll('.rh-last').forEach(r => r.classList.remove('rh-last'));
+    if (vis.length) vis[vis.length - 1].classList.add('rh-last');
+  });
+  rhLast();
+  rhBtns.forEach(b => b.addEventListener('click', rhLast));
+  document.querySelectorAll('.rh-toggle').forEach(t => t.addEventListener('click', rhLast));
+
+  // Whole expandable row toggles on click (Match Signals rows with a chevron button)
+  document.addEventListener('click', e => {
+    const r = e.target.closest('tr');
+    if (!r || e.target.closest('button, a, .tds-tooltip')) return;
+    const t = r.querySelector('.rh-toggle, .ms-toggle');
+    if (t) t.click();
+  });
+
+  // Match Signals: per-field source rows
+  document.querySelectorAll('.ms-toggle').forEach(t => t.addEventListener('click', () => {
+    const open = t.getAttribute('aria-expanded') !== 'true';
+    t.setAttribute('aria-expanded', String(open));
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !open;
+  }));
+
+  // Tabs
+  const tabs = document.querySelectorAll('[role="tab"]');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => {
+      const on = x === t;
+      x.classList.toggle('tds-tab-item--active', on);
+      x.setAttribute('aria-selected', String(on));
+      document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+    });
+  }));
+
+  // Accordion (invisible)
+  const vChips = document.querySelectorAll('[data-filter]');
+  vChips.forEach(c => c.addEventListener('click', () => {
+    vChips.forEach(x => { const on = x === c; x.classList.toggle('tds-filter-tab--selected', on); x.setAttribute('aria-pressed', String(on)); });
+    const f = c.dataset.filter;
+    document.querySelectorAll('[data-group]').forEach(g => {
+      let shown = 0;
+      g.querySelectorAll('tbody tr').forEach(r => { const show = f === 'all' || r.dataset.result === f; r.hidden = !show; if (show) shown++; });
+      g.hidden = shown === 0;
+      if (f !== 'all' && shown) { g.querySelector('.acc__head').setAttribute('aria-expanded', 'true'); g.querySelector('.acc__body').hidden = false; }
+    });
+  }));
+  const accLast = () => document.querySelectorAll('.acc__body tbody').forEach(tb => {
+    if (tb.closest('td')) return;
+    tb.querySelectorAll(':scope > tr.acc-last').forEach(r => r.classList.remove('acc-last'));
+    const vis = [...tb.querySelectorAll(':scope > tr')].filter(r => !r.hidden);
+    if (vis.length) vis[vis.length - 1].classList.add('acc-last');
+  });
+  accLast();
+  document.addEventListener('click', () => setTimeout(accLast, 0));
+  document.querySelectorAll('.acc__head').forEach(h => h.addEventListener('click', () => {
+    const open = h.getAttribute('aria-expanded') === 'true';
+    h.setAttribute('aria-expanded', String(!open));
+    h.closest('.acc').querySelector(':scope > .acc__body').hidden = open;
+  }));
+  document.querySelectorAll('.brc__acc-header').forEach(h => h.addEventListener('click', () => {
+    const open = h.getAttribute('aria-expanded') !== 'true';
+    h.setAttribute('aria-expanded', String(open));
+    h.parentElement.querySelector('.brc__acc-content').hidden = !open;
+  }));
+
+  document.querySelectorAll('[data-copy-txid]').forEach(b => b.addEventListener('click', () => { if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copyTxid).catch(() => {}); }));
+
+  // Button menus (Copy, Export): one open at a time, click-away closes
+  const menus = [...document.querySelectorAll('.tds-button-menu')].map(m => ({ trigger: m.querySelector('.tds-btn'), panel: m.querySelector('.tds-dropdown-panel') }));
+  const closeAll = except => menus.forEach(m => { if (m !== except) { m.trigger.setAttribute('aria-expanded', 'false'); m.panel.hidden = true; } });
+  menus.forEach(m => m.trigger.addEventListener('click', e => {
+    e.stopPropagation(); closeAll(m);
+    const open = m.panel.hidden; m.trigger.setAttribute('aria-expanded', String(open)); m.panel.hidden = !open;
+  }));
+  document.addEventListener('click', () => closeAll());
+</script>
+<script>
+(function () {
+  var W = 180, H = 94;
+  /* icons lifted from the demo-3 UBO graph bundle (business / person / UBO) */
+  var ICON = {"business": "<svg viewBox=\"0 0 11 15\" fill=\"none\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M1.86794 1.41349C1.61256 1.41349 1.41393 1.64049 1.41393 1.8675V12.7637C1.41393 13.0191 1.61256 13.2177 1.86794 13.2177H4.13798V11.4016C4.13798 10.6639 4.73386 10.0396 5.5 10.0396C6.23776 10.0396 6.86202 10.6639 6.86202 11.4016V13.2177H9.13206C9.35906 13.2177 9.58607 13.0191 9.58607 12.7637V1.8675C9.58607 1.64049 9.35906 1.41349 9.13206 1.41349H1.86794ZM0.0519123 1.8675C0.0519123 0.874356 0.846425 0.0514675 1.86794 0.0514675H9.13206C10.1252 0.0514675 10.9481 0.874356 10.9481 1.8675V12.7637C10.9481 13.7852 10.1252 14.5797 9.13206 14.5797H1.86794C0.846425 14.5797 0.0519123 13.7852 0.0519123 12.7637V1.8675ZM2.54895 3.00251C2.54895 2.77551 2.74758 2.54851 3.00296 2.54851H4.36498C4.59199 2.54851 4.81899 2.77551 4.81899 3.00251V4.36454C4.81899 4.61992 4.59199 4.81854 4.36498 4.81854H3.00296C2.74758 4.81854 2.54895 4.61992 2.54895 4.36454V3.00251ZM6.63502 2.54851H7.99704C8.22404 2.54851 8.45105 2.77551 8.45105 3.00251V4.36454C8.45105 4.61992 8.22404 4.81854 7.99704 4.81854H6.63502C6.37964 4.81854 6.18101 4.61992 6.18101 4.36454V3.00251C6.18101 2.77551 6.37964 2.54851 6.63502 2.54851ZM2.54895 6.63457C2.54895 6.40757 2.74758 6.18057 3.00296 6.18057H4.36498C4.59199 6.18057 4.81899 6.40757 4.81899 6.63457V7.9966C4.81899 8.25197 4.59199 8.4506 4.36498 8.4506H3.00296C2.74758 8.4506 2.54895 8.25197 2.54895 7.9966V6.63457ZM6.63502 6.18057H7.99704C8.22404 6.18057 8.45105 6.40757 8.45105 6.63457V7.9966C8.45105 8.25197 8.22404 8.4506 7.99704 8.4506H6.63502C6.37964 8.4506 6.18101 8.25197 6.18101 7.9966V6.63457C6.18101 6.40757 6.37964 6.18057 6.63502 6.18057Z\"/></svg>", "person": "<svg viewBox=\"0 0 13 15\" fill=\"none\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M8.77004 3.77435C8.77004 2.97983 8.31603 2.24207 7.63502 1.81644C6.92563 1.41918 6.04599 1.41918 5.36498 1.81644C4.6556 2.24207 4.22996 2.97983 4.22996 3.77435C4.22996 4.59723 4.6556 5.335 5.36498 5.76063C6.04599 6.15788 6.92563 6.15788 7.63502 5.76063C8.31603 5.335 8.77004 4.59723 8.77004 3.77435ZM2.86794 3.77435C2.86794 2.49745 3.54895 1.30568 4.68397 0.653046C5.79061 0.00041057 7.18101 0.00041057 8.31603 0.653046C9.42267 1.30568 10.1321 2.49745 10.1321 3.77435C10.1321 5.07962 9.42267 6.27139 8.31603 6.92402C7.18101 7.57666 5.79061 7.57666 4.68397 6.92402C3.54895 6.27139 2.86794 5.07962 2.86794 3.77435ZM1.5343 13.3085H11.4373C11.182 11.5208 9.64968 10.1304 7.7769 10.1304H5.19473C3.32195 10.1304 1.78967 11.5208 1.5343 13.3085ZM0.143898 13.8476C0.143898 11.0385 2.38556 8.76843 5.19473 8.76843H7.7769C10.5861 8.76843 12.8561 11.0385 12.8561 13.8476C12.8561 14.3016 12.4588 14.6705 12.0048 14.6705H0.966786C0.512779 14.6705 0.143898 14.3016 0.143898 13.8476Z\"/></svg>", "ubo": "<svg viewBox=\"0 0 19 15\" fill=\"none\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M0.44823 13.1666C0.618482 11.8897 1.27112 10.7547 2.23588 9.9602C3.11552 9.22243 4.25054 8.76843 5.47069 8.76843H6.77596H8.05285C9.30137 8.76843 10.408 9.22243 11.2877 9.9602C12.2524 10.7547 12.9051 11.8897 13.0753 13.1666C13.1037 13.3936 13.1037 13.6206 13.1037 13.8476C13.1037 14.3016 12.7348 14.6705 12.2808 14.6705H11.7133H1.81025H1.24274C0.788735 14.6705 0.419854 14.3016 0.419854 13.8476C0.419854 13.6206 0.419854 13.3936 0.44823 13.1666ZM3.1439 3.77435C3.1439 2.49745 3.82491 1.30568 4.95993 0.653046C6.06657 0.00041057 7.45697 0.00041057 8.59199 0.653046C9.69863 1.30568 10.408 2.49745 10.408 3.77435C10.408 5.07962 9.69863 6.27139 8.59199 6.92402C7.45697 7.57666 6.06657 7.57666 4.95993 6.92402C3.82491 6.27139 3.1439 5.07962 3.1439 3.77435ZM9.04599 3.77435C9.04599 2.97983 8.59199 2.24207 7.91097 1.81644C7.20159 1.41918 6.32195 1.41918 5.64094 1.81644C4.93155 2.24207 4.50592 2.97983 4.50592 3.77435C4.50592 4.59723 4.93155 5.335 5.64094 5.76063C6.32195 6.15788 7.20159 6.15788 7.91097 5.76063C8.59199 5.335 9.04599 4.59723 9.04599 3.77435ZM5.47069 10.1304C4.10866 10.1304 2.91689 10.8682 2.29263 11.9465C2.03726 12.3721 1.867 12.8261 1.81025 13.3085H3.20065H10.3513H11.7133C11.7133 13.2517 11.7133 13.1666 11.6849 13.0815C11.5998 12.6842 11.4579 12.3154 11.2309 11.9465C10.6066 10.8682 9.41487 10.1304 8.05285 10.1304H5.47069ZM17.7005 14.6705H13.8131C13.9549 14.4435 14.0401 14.1598 14.0401 13.8476C14.0401 12.0032 13.1888 10.3575 11.8835 9.25081C11.997 9.25081 12.1105 9.22243 12.2524 9.22243H13.9833C16.5087 9.22243 18.5801 11.2938 18.5801 13.8193C18.5801 14.3016 18.1829 14.6705 17.7005 14.6705ZM12.6781 7.4064C11.7984 7.4064 11.0039 7.0659 10.408 6.49839C10.9755 5.73225 11.316 4.79586 11.316 3.77435C11.316 3.03658 11.1174 2.29882 10.7769 1.67456C11.316 1.30568 11.9687 1.0503 12.6781 1.0503C14.409 1.0503 15.8561 2.49745 15.8561 4.22835C15.8561 5.98763 14.409 7.4064 12.6781 7.4064Z\"/></svg>"};
+  function iconFor(n) { return n.ubo ? ICON.ubo : n.type === "business" ? ICON.business : ICON.person; }
+
+  /* x / y are the node's top-left in a 680 x 300 canvas */
+  var N = [
+    { id: "root",   type: "business", name: "Example Business LLC", meta: ["Root business", ""], x: 210, y: 0,   layer: "Subject", direct: "—", eff: "100%", status: "Subject", sub: "Subject", d: ["Root business", "100%", "Not on register", "0", "Subject", "Not screened", "Resolved"] },
+    { id: "alex",   type: "person",   name: "Alex Example",         meta: ["60%", ""],                         x: 40,  y: 126, parent: "root", ubo: true, layer: "1", direct: "60%", eff: "60%", status: "UBO", sub: "Individual · UBO", d: ["60% direct", "60%", "United States", "1", "Beneficial owner", "Not screened", "Resolved"] },
+    { id: "hold",   type: "business", name: "Example Holdings Ltd", meta: ["40%", ""],                         x: 380, y: 126, parent: "root", layer: "1", direct: "40%", eff: "40%", status: "Holding company", sub: "Business", d: ["40% direct", "40%", "United States", "1", "Holding company", "Not screened", "Resolved"] },
+    { id: "jane",   type: "person",   name: "Jane Example",         meta: ["51.5% (20.6% effective)", ""],        x: 270, y: 252, parent: "hold", layer: "2", direct: "51.5%", eff: "20.6%", status: "Below 25% threshold", sub: "Individual", d: ["51.5% of Example Holdings Ltd", "20.6%", "United States", "2", "Shareholder", "Not screened", "Resolved"] },
+    { id: "owner4", type: "unknown",  name: "Owner 4",              meta: ["48.5% (19.4% effective)", ""],        x: 490, y: 252, parent: "hold", layer: "2", direct: "48.5%", eff: "19.4%", status: "Needs review", sub: "Unnamed holder", d: ["48.5% of Example Holdings Ltd", "19.4%", "Unknown", "2", "Shareholder", "Not screened", "Unresolved, no published name"] }
+  ];
+  /* Full record shown in the expanded table rows — same fields as the TDS ownership report (individual / business). */
+  var P_LABELS = ["Unique ID", "Vendor ID", "DUNS Number", "National ID Number", "Full Name", "Given Name", "Surname", "Beneficiary Type", "Business Entity Type", "Full Address", "City", "State Province Code", "Postal Code", "Country Code", "Nationality", "Date of Birth", "Residence Country", "Legal Authority", "Legal Form", "Is Out of Business", "Control Ownership Type", "Control Ownership Confidence Level", "Degree of Separation", "Shares", "Beneficial Ownership %", "Inferred Direct Ownership %", "Inferred Indirect Ownership %", "Inferred Beneficial Ownership %", "Ownership Notes", "Ownership Unavailable Reasons"];
+  var B_LABELS = ["Business Name", "Tradestyle Name", "Business Registration Number", "DUNS Number", "Tax ID Number", "Business Status", "Jurisdiction of Incorporation", "Year of Incorporation", "Month of Incorporation", "Day of Incorporation", "Business Legal Form", "Original Business Legal Form", "Address1", "City", "State Province", "Postal Code", "Country", "Watchlist State"];
+  var D = "\u2014";
+  var RICH = {
+    root: ["Example Business LLC", "Example Business", "DE 5489231", "081726354", "47-2918364", "Active", "DE", "2016", "03", "09", "LLC", "Limited liability company", "200 Example Avenue", "Wilmington", "DE", "19801", "United States", "Clear"],
+    hold: ["Example Holdings Ltd", "Example Holdings", "DE 6120487", "094417203", "83-1675204", "Active", "DE", "2014", "11", "17", "LTD", "Limited company", "1209 Orange Street", "Wilmington", "DE", "19801", "United States", "Clear"],
+    alex: ["11", "crAlexExample01", "072918445", "22718441990301", "ALEX EXAMPLE", "ALEX", "EXAMPLE", "Common Stock", "person", "9 Asylum Street, Hartford, CT 06103", "Hartford", "CT", "06103", "US", "American", "1972-02-28", "US", "Connecticut Secretary of the State", "INC", "FALSE", "Direct", "High", "1", "6000.0", "60.0", D, D, D, "Owns 60% of voting rights; has right to appoint and remove directors", D],
+    jane: ["21", "crJaneExample01", "063381920", "31905528870412", "JANE EXAMPLE", "JANE", "EXAMPLE", "Common Stock", "person", "455 Market Street, San Francisco, CA 94105", "San Francisco", "CA", "94105", "US", "American", "1981-06-14", "US", "California Secretary of State", "INC", "FALSE", "Indirect", "Medium", "2", "5150.0", "20.6", D, D, D, "Holds 51.5% of Example Holdings Ltd, which holds 40% of the root business", D],
+    owner4: ["31", D, D, D, D, D, D, "Common Stock", "unknown", D, D, D, D, D, D, D, D, D, D, D, "Indirect", "Low", "2", "4850.0", "19.4", D, D, D, "Holder of 48.5% of Example Holdings Ltd; no name published on the register", "Name not published"]
+  };
+  var byId = {}; N.forEach(function (n) { byId[n.id] = n; });
+  var canvas = document.getElementById("canvas"), wires = document.getElementById("wires"), stage = document.getElementById("stage");
+  var picked = "";
+
+  /* nodes */
+  N.forEach(function (n) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "ubo-node"; b.dataset.id = n.id; b.setAttribute("aria-pressed", "false");
+    b.style.left = n.x + "px"; b.style.top = n.y + "px";
+    b.innerHTML = '<span class="ubo-node__head"><span class="ubo-node__icon" aria-hidden="true">' + iconFor(n) + '</span>' +
+      (n.ubo ? '<span class="tds-tag tds-tag--sm tds-tag--intermediate">UBO</span>' : "") + '</span>' +
+      '<span class="ubo-node__copy"><span class="ubo-node__name">' + n.name + '</span><span class="ubo-node__meta"><span>' + n.meta.filter(Boolean).join(" ") + '</span></span></span>';
+    canvas.appendChild(b);
+  });
+
+  /* wires: parent bottom-centre → elbow → child top-centre */
+  N.forEach(function (n) {
+    if (!n.parent) return;
+    var p = byId[n.parent], x1 = p.x + W / 2, y1 = p.y + H, x2 = n.x + W / 2, y2 = n.y, my = (y1 + y2) / 2, r = 10, d;
+    if (Math.abs(x2 - x1) < 1) d = "M" + x1 + " " + y1 + "V" + y2;
+    else { var s = x2 > x1 ? 1 : -1; d = "M" + x1 + " " + y1 + "V" + (my - r) + "q0 " + r + " " + (s * r) + " " + r + "H" + (x2 - s * r) + "q" + (s * r) + " 0 " + (s * r) + " " + r + "V" + y2; }
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path"); path.setAttribute("d", d); path.dataset.child = n.id; wires.appendChild(path);
+  });
+
+  /* zoom */
+  var zoom = 1, zp = document.getElementById("zpct");
+  var px = 0, py = 0;
+  function setZoom(z) { zoom = Math.min(1.5, Math.max(0.5, z)); canvas.style.setProperty("--z", zoom); zp.textContent = Math.round(zoom * 100) + "%"; }
+  function setPan(x, y) { px = x; py = y; canvas.style.setProperty("--px", x + "px"); canvas.style.setProperty("--py", y + "px"); }
+  function fit() { setPan(0, 0); var dw = (typeof drawerOpen === "function" && drawerOpen()) ? DRAWER : 0; setZoom(Math.min(1, (stage.clientWidth - dw - 48) / 680, (stage.clientHeight - 48) / 346)); }
+  document.querySelector(".ubo__zoom").onclick = function (e) {
+    var b = e.target.closest("[data-z]"); if (!b) return;
+    if (typeof pop !== "undefined" && !pop.hidden && mode === "hover") closePop();
+    if (b.dataset.z === "fit") fit(); else setZoom(zoom + (b.dataset.z === "in" ? 0.1 : -0.1));
+  };
+  window.addEventListener("resize", fit);
+
+  /* selection (graph node ↔ summary links ↔ table rows) */
+  function pick(id) {
+    picked = picked === id ? "" : id;
+    if (!picked) pop.hidden = true;
+    canvas.querySelectorAll(".ubo-node").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.id === picked); });
+    if (typeof applyDim === "function") applyDim();
+  }
+  /* hover / selection focus — same rules as the demo-3 graph: hovering a node keeps it, its parent and its children at full
+     opacity and dims the rest; with a node selected (and no hover) only it and its descendants stay. */
+  var hovered = "";
+  function kin(a, b) { return a === b || (byId[b] && byId[b].parent === a) || (byId[a] && byId[a].parent === b); }
+  function descendants(id) { var out = [id]; N.forEach(function (n) { if (n.parent === id) out = out.concat(descendants(n.id)); }); return out; }
+  function dimmed(id) {
+    if (picked === id) return false;
+    if (hovered) return !kin(id, hovered);
+    if (picked) return descendants(picked).indexOf(id) < 0;
+    return false;
+  }
+  function applyDim() {
+    canvas.querySelectorAll(".ubo-node").forEach(function (b) { b.classList.toggle("ubo-node--dimmed", dimmed(b.dataset.id)); });
+    wires.querySelectorAll("path").forEach(function (p) { p.setAttribute("opacity", dimmed(p.dataset.child) ? 0.35 : 1); });
+  }
+  canvas.addEventListener("mouseover", function (e) { var b = e.target.closest(".ubo-node"); var id = b ? b.dataset.id : ""; if (id !== hovered) { hovered = id; applyDim(); } });
+  canvas.addEventListener("mouseleave", function () { hovered = ""; applyDim(); });
+  canvas.addEventListener("focusin", function (e) { var b = e.target.closest(".ubo-node"); if (b) { hovered = b.dataset.id; applyDim(); } });
+  canvas.addEventListener("focusout", function () { hovered = ""; applyDim(); });
+
+  var pop = document.getElementById("pop"), LABELS = ["Ownership", "Effective ownership", "Country", "Degree of separation", "Role", "Screening", "Resolution"];
+  var mode = "hover", current = "", leaveTimer = 0, DRAWER = 400;
+  var article = document.querySelector(".ubo");
+  function drawerOpen() { return mode === "panel" && !pop.hidden; }
+  function closePop() {
+    pop.hidden = true; current = ""; clearTimeout(leaveTimer);
+    if (picked) pick(picked);
+    stage.style.setProperty("--drawer", "0px"); fit();
+  }
+  function fill(id) {
+    var n = byId[id]; current = id;
+    document.getElementById("pop-icon").innerHTML = iconFor(n);
+    document.getElementById("pop-name").textContent = n.name;
+    document.getElementById("pop-sub").textContent = n.sub;
+    document.getElementById("pop-rows").innerHTML = LABELS.map(function (l, i) { return (i ? '<hr class="ubo-pop__divider">' : "") + '<dl class="ubo-pop__field"><dt>' + l + "</dt><dd>" + n.d[i] + "</dd></dl>"; }).join("");
+  }
+  function openPop(id) {
+    fill(id); pop.hidden = false;
+    if (mode === "panel") { stage.style.setProperty("--drawer", DRAWER + "px"); fit(); return; }
+    var sr = stage.getBoundingClientRect(), nr = canvas.querySelector('[data-id="' + id + '"]').getBoundingClientRect();
+    var pw = pop.offsetWidth, ph = pop.offsetHeight, gap = 12;
+    var left = nr.right - sr.left + gap; if (left + pw > sr.width - 8) left = nr.left - sr.left - gap - pw;
+    left = Math.max(8, left);
+    var top = Math.min(Math.max(8, nr.top - sr.top - 4), Math.max(8, sr.height - ph - 8));
+    pop.style.left = left + "px"; pop.style.top = top + "px";
+  }
+  function select(id) { if (picked === id) { closePop(); return; } if (picked) pick(picked); pick(id); openPop(id); }
+  canvas.onclick = function (e) { var b = e.target.closest(".ubo-node"); if (b) select(b.dataset.id); };
+  stage.addEventListener("click", function (e) { if (!e.target.closest(".ubo-node, .ubo-pop, .ubo__zoom") && !pop.hidden) closePop(); });
+
+  /* drag the graph to pan it (a click that moves < 4px is still a click) */
+  (function () {
+    var start = null, moved = false;
+    stage.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0 || e.target.closest(".ubo-pop, .ubo__zoom")) return;
+      start = { x: e.clientX, y: e.clientY, px: px, py: py, id: e.pointerId }; moved = false;
+    });
+    stage.addEventListener("pointermove", function (e) {
+      if (!start || e.pointerId !== start.id) return;
+      var dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (!moved && Math.hypot(dx, dy) < 4) return;
+      if (!moved) { moved = true; try { stage.setPointerCapture(e.pointerId); } catch (_) {} stage.classList.add("is-panning"); if (!pop.hidden && mode === "hover") closePop(); }
+      var maxX = stage.clientWidth * 0.8, maxY = stage.clientHeight * 0.8;
+      setPan(Math.max(-maxX, Math.min(maxX, start.px + dx)), Math.max(-maxY, Math.min(maxY, start.py + dy)));
+    });
+    function end(e) { if (!start || (e && e.pointerId !== start.id)) return; start = null; stage.classList.remove("is-panning"); }
+    stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
+    stage.addEventListener("click", function (e) { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  })();
+  document.getElementById("pop-close").onclick = closePop;
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pop.hidden) closePop(); });
+  var modeSwitch = document.getElementById("mode") || document.createElement("div");
+  modeSwitch.onclick = function (e) {
+    var b = e.target.closest("[data-mode]"); if (!b) return;
+    this.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+    if (!pop.hidden || picked) closePop(); mode = b.dataset.mode; article.dataset.mode = mode;
+    pop.removeAttribute("style"); fit();
+  };
+  document.getElementById("pop-copy").onclick = function () {
+    var n = byId[current || picked]; if (!n) return;
+    var txt = n.name + " (" + n.sub + ")\n" + LABELS.map(function (l, i) { return l + ": " + n.d[i]; }).join("\n");
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function () {});
+    var b = this, l = document.getElementById("pop-copy-label"); b.classList.add("is-done"); l.textContent = "Copied"; setTimeout(function () { b.classList.remove("is-done"); l.textContent = "Copy details"; }, 1500);
+  };
+  document.querySelector(".ubo__summary").onclick = function (e) { var b = e.target.closest("[data-pick]"); if (!b) return; show("graph"); if (picked) { pick(picked); } select(b.dataset.pick); };
+
+  /* table — same columns and row-expand behaviour as the demo-3 ownership table */
+  var CHEV = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="m4 6 4 4 4-4"/></svg>';
+  var DEG = { root: "0", alex: "1", hold: "1", jane: "2", owner4: "2" };
+  function dl(items) { return '<dl class="ubo-list">' + items.map(function (f) { return '<div class="ubo-list__item"><dt>' + f[0] + "</dt><dd>" + f[1] + "</dd></div>"; }).join("") + "</dl>"; }
+  document.getElementById("rows").innerHTML = N.map(function (n, i) {
+    var isRoot = n.id === "root", lab = n.type === "business" ? B_LABELS : P_LABELS, fields = lab.map(function (l, k) { return [l, RICH[n.id][k]]; });
+    return '<tr class="ubo-row" tabindex="0" aria-expanded="false" data-row="' + i + '" data-id="' + n.id + '">' +
+      '<td class="tds-data-table__text-cell tds-data-table__text-cell--subtext"><span class="tds-data-table__cell-inner"><span class="tds-data-table__cell-text-stack"><span>' + n.name + "</span>" + ('<span class="tds-data-table__cell-subtext">' + (isRoot ? "Root business" : n.d[4]) + "</span>") + "</span></span></td>" +
+      '<td class="tds-data-table__text-cell">' + (n.type === "business" ? "Business" : "Individual") + "</td>" +
+      '<td class="tds-data-table__text-cell">' + DEG[n.id] + "</td>" +
+      '<td class="tds-data-table__text-cell">' + (isRoot ? "-" : n.direct) + "</td>" +
+      '<td class="tds-data-table__text-cell">' + (isRoot || n.type === "business" ? "\u2014" : n.eff) + "</td>" +
+      '<td class="ubo-chev"><span class="ubo-chev__icon" aria-hidden="true">' + CHEV + "</span></td></tr>" +
+      '<tr class="ubo-detail" data-detail="' + i + '" hidden><td colspan="6"><dl class="ubo-fields">' + fields.map(function (f) { return '<div class="ubo-fields__item"><dt>' + f[0] + "</dt><dd>" + f[1] + "</dd></div>"; }).join("") + "</dl></td></tr>";
+  }).join("");
+  document.getElementById("rows").onclick = function (e) {
+    var r = e.target.closest(".ubo-row"); if (!r) return;
+    var d = document.querySelector('[data-detail="' + r.dataset.row + '"]'), open = d.hidden;
+    d.hidden = !open; r.setAttribute("aria-expanded", open);
+  };
+  document.getElementById("rows").onkeydown = function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".ubo-row")) { e.preventDefault(); e.target.closest(".ubo-row").click(); } };
+
+  /* view toggle */
+  var view = document.getElementById("view");
+  function show(v) {
+    view.querySelectorAll("button").forEach(function (b) { var on = b.dataset.view === v; b.classList.toggle("tds-segmented-control__item--selected", on); b.setAttribute("aria-pressed", on); });
+    stage.hidden = v !== "graph"; document.getElementById("table").hidden = v !== "table";
+    if (v === "graph") fit();
+  }
+  view.onclick = function (e) { var b = e.target.closest("[data-view]"); if (b) show(b.dataset.view); };
+  fit();
+  var uboTab = document.getElementById("t-people");
+  if (uboTab) uboTab.addEventListener("click", function () { requestAnimationFrame(fit); });
+})();
+</script>
+</body>
+</html>
