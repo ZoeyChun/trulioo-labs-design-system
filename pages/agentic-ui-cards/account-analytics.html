@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account analytics card — ADS</title>
+
+  <!-- ADS tokens + fonts (source of truth: the design system repo root) -->
+  <link rel="stylesheet" href="../../tokens/fonts.css" />
+  <link rel="stylesheet" href="../../tokens/tokens.css" />
+  <link rel="stylesheet" href="../shared/tds-shared-atoms.css" />
+
+  <!-- ADS components used by this card -->
+  <link rel="stylesheet" href="../../Components/segmented-control/segmented-control.css" />
+  <link rel="stylesheet" href="../../Components/filter-tab/filter-tab.css" />
+  <link rel="stylesheet" href="../../Components/button/button.css" />
+  <link rel="stylesheet" href="../../Components/stat-card/stat-card.css" />
+  <link rel="stylesheet" href="../../Components/data-table/data-table.css" />
+  <link rel="stylesheet" href="../../Components/accordion/accordion.css" />
+  <link rel="stylesheet" href="../../Components/tooltip/tooltip.css" />
+  <link rel="stylesheet" href="../../Components/date-picker/date-picker.css" />
+  <link rel="stylesheet" href="../../assets/font-awesome7-pro/fa7-pro.css" />
+
+  <style>
+    /* ------------------------------------------------------------
+       Layout glue ONLY. Every value is an ADS token.
+       Allowed literals: 1px borders, the 760px canvas, 24px header
+       glyph, 42px icon tile (same as the other agentic cards).
+       ------------------------------------------------------------ */
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: var(--padding-xl); background: var(--surface-neutral-02); font-family: var(--font-family); color: var(--text-default); }
+    p, h2, h3, dl, dd, ul { margin: 0; padding: 0; }
+    ul { list-style: none; }
+
+    /* Card shell */
+    .brc { width: 100%; max-width: 760px; margin: 0 auto; background: var(--surface-neutral-01); border: 1px solid var(--border-strong); border-radius: var(--radius-2xl); overflow: hidden; }
+
+    /* Header — same spec as the Business Verification card, with the headline figure on the right */
+    .brc__header { display: flex; align-items: center; gap: var(--gap-md); padding: var(--padding-md) var(--padding-lg); background: var(--surface-neutral-01); border-bottom: 1px solid var(--border-divider); }
+    .brc__icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: var(--radius-xl); background: var(--surface-neutral-02); color: var(--icon-default); flex-shrink: 0; }
+    .brc__icon .fa7 { font-size: 24px; line-height: 1; }
+    .brc__titles { display: flex; flex-direction: column; gap: 0; min-width: 0; flex: 1; }
+    .brc__title { margin: 0; font-size: var(--font-size-md); line-height: var(--line-height-md); font-weight: var(--font-weight-medium); color: var(--text-default); }
+    .brc__sub { margin: 0; font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-caption); }
+    /* Header summary: label + value pairs with dividers (Figma C-Portal Unified KYC, Summary 219:35984) */
+    .brc__total { display: flex; align-items: center; gap: var(--spacing-16); flex-shrink: 0; }
+    .brc__pair { display: flex; align-items: center; gap: var(--spacing-4); white-space: nowrap; }
+    .brc__pair-label { font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-caption); padding-top: var(--spacing-2); } /* optical: uppercase caps sit high in their line box */
+    .brc__pair-value { font-size: var(--font-size-md); line-height: var(--line-height-md); font-weight: var(--font-weight-medium); color: var(--text-default); font-variant-numeric: tabular-nums; }
+    .brc__divider { align-self: stretch; width: 1px; background: var(--border-divider); }
+
+    /* Toolbar: series pills on the left, view switch on the right */
+    .an-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-md); padding: var(--padding-md) var(--padding-lg) 0; background: var(--surface-neutral-01); }
+    .an-toolbar__right { display: flex; align-items: stretch; gap: var(--gap-sm); }
+    .an-dot { display: inline-block; width: var(--spacing-8); height: var(--spacing-8); border-radius: var(--radius-xs); flex-shrink: 0; }
+    .an-dot--all { background: var(--surface-inverse); }
+    .tds-filter-tab--selected .an-dot--all { background: var(--icon-inverse); }
+    [hidden] { display: none !important; }
+    .an-dot--us { background: var(--icon-interactive); }
+    .an-dot--ca { background: var(--border-positive); }
+    .tds-filter-tab { display: inline-flex; align-items: center; gap: var(--gap-sm); }
+
+    /* Date range: the portal's Transactions date picker (tds-date-picker-range) */
+    .an-date { position: relative; width: calc(var(--spacing-200) + var(--spacing-40)); max-width: 100%; flex-shrink: 0; isolation: isolate; }
+    .an-date.tds-date-picker-range--open { z-index: 30; }
+    .an-date .tds-date-picker-range__fields { width: 100%; gap: 0; flex: 1 1 auto; align-items: stretch; }
+    .an-date .tds-date-picker[data-date-picker-part="start"] { width: 100%; flex: 1 1 auto; }
+    /* Stretch to the segmented control's height (picker wrappers ship with a fixed 32px) */
+    .an-date, .an-date .tds-date-picker-range__fields, .an-date .tds-date-picker, .an-date .tds-date-picker__field { height: auto; align-self: stretch; }
+    .an-date .tds-date-picker, .an-date .tds-date-picker__field { flex: 1 1 auto; }
+    .an-date .tds-date-picker__field { width: 100%; padding: 0 var(--padding-md); gap: var(--gap-sm); box-shadow: var(--shadow-inset); }
+    .an-date__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: var(--font-size-sm); line-height: var(--line-height-sm); font-weight: var(--font-weight-regular); color: var(--text-default); }
+    .an-date.tds-date-picker-range--open .tds-date-picker__field, .an-date .tds-date-picker__field:focus-visible, .an-date .tds-date-picker__field.tds-date-picker__field--focus { padding: 0 calc(var(--padding-md) - 1px); border-color: var(--border-focus); border-width: 2px; box-shadow: none; }
+    /* Range start/end days also carry --in-range, whose subtle fill (declared later in date-picker.css) hid the white text. The calendar is portaled to body, so this is not scoped to .an-date. */
+    .tds-date-picker__day--selected.tds-date-picker__day--in-range, .tds-date-picker__day--selected.tds-date-picker__day--in-range:hover { background-color: var(--interactive-default); color: var(--text-inverse); }
+    .an-date__end { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); pointer-events: none; }
+    .an-date > .tds-date-picker__calendar, .an-date > .tds-date-picker-range__calendar { position: absolute; top: calc(100% + var(--spacing-8)); right: 0; left: auto; width: 288px; max-width: 288px; z-index: 120; margin-top: 0; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+    .an-empty { padding: var(--padding-xl) 0; text-align: center; font-size: var(--font-size-sm); color: var(--text-description); }
+
+    /* Body */
+    .an-body { display: flex; flex-direction: column; gap: var(--gap-lg); padding: var(--padding-lg) var(--padding-lg) 0; }
+    .an-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; background: var(--surface-neutral-01); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); }
+    /* Stats strip: one container, vertical dividers between stats; cell content follows the portal Highlights card (dv-summary-card) */
+    .an-stat { display: flex; flex-direction: column; min-width: 0; padding: var(--spacing-16); }
+    .an-stat + .an-stat { border-left: 1px solid var(--border-subtle); }
+    .an-stat__copy { display: flex; flex-direction: column; gap: var(--spacing-4); }
+    .an-stat__body { display: flex; flex-direction: column; gap: var(--spacing-16); min-width: 0; }
+    .an-stat__label { margin: 0; overflow-wrap: break-word; font-size: var(--font-size-xs); line-height: var(--line-height-xs); font-weight: var(--font-weight-medium); letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-caption); }
+    .an-stat__value { margin: 0; overflow-wrap: break-word; font-size: var(--font-size-md); line-height: var(--line-height-lg); font-weight: var(--font-weight-medium); color: var(--text-default); font-variant-numeric: tabular-nums; }
+    .an-stat__value--negative { color: var(--text-negative); }
+    .an-stat__value--positive { color: var(--text-positive); }
+    .an-stat__sub { margin: 0; overflow-wrap: break-word; font-size: var(--font-size-sm); line-height: var(--line-height-sm); color: var(--text-description); }
+
+    /* Summary box: insights in two columns with a vertical divider */
+    .an-insights .acc__body { gap: var(--gap-lg); }
+    .an-summary__col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gap-sm); }
+    .an-summary__label { color: var(--text-caption); }
+    .an-insights .an-list { font-size: var(--font-size-sm); line-height: var(--line-height-lg); color: var(--text-default); }
+
+    /* Bar chart y axis + gridlines. --an-plot-top = column padding + total label + gap, so the grid lines up with the bar plots */
+    .an-chart { --an-plot-top: var(--padding-sm); display: flex; gap: var(--gap-sm); }
+    .an-yaxis { position: relative; flex-shrink: 0; width: var(--spacing-24); height: var(--spacing-160); margin-top: var(--an-plot-top); }
+    .an-yaxis span { position: absolute; right: 0; transform: translateY(50%); font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-caption); font-variant-numeric: tabular-nums; }
+    .an-plotarea { position: relative; isolation: isolate; flex: 1; min-width: 0; }
+    .an-grid { position: absolute; inset: var(--an-plot-top) 0 auto 0; height: var(--spacing-160); pointer-events: none; }
+    .an-grid i { position: absolute; left: 0; right: 0; border-top: 1px solid var(--border-divider); }
+    /* Bar chart */
+    .an-bars { justify-content: center; display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--gap-xs); }
+    .an-col { display: flex; flex-direction: column; align-items: center; gap: var(--gap-sm); padding: var(--padding-sm) 0; border: 0; border-radius: var(--radius-lg); background: transparent; font-family: var(--font-family); color: var(--text-default); cursor: pointer; }
+    /* Hover background sits behind the gridlines (z-index -1 inside the isolated plot area) so the axis lines stay visible */
+    .an-col::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--radius-lg); background: transparent; }
+    .an-col:hover::before, .an-col:focus-visible::before { background: var(--surface-hover); }
+    .an-col:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+    .an-col__plot { display: flex; flex-direction: column; justify-content: flex-end; width: var(--spacing-40); height: var(--spacing-160); }
+    .an-seg--us { background: var(--icon-interactive); }
+    .an-seg--ca { background: var(--border-positive); }
+    .an-seg:first-child { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+    .an-col { position: relative; }
+    .an-tip { position: absolute; bottom: calc(100% + var(--gap-xs)); left: 50%; transform: translateX(-50%); z-index: 5; opacity: 0; visibility: hidden; transition: opacity 0.12s; pointer-events: none; text-align: left; }
+    .an-tip .tds-tooltip__text { display: block; white-space: nowrap; }
+    .an-tip__title { font-weight: var(--font-weight-medium); }
+    .an-col:hover .an-tip, .an-col:focus-visible .an-tip { opacity: 1; visibility: visible; }
+    .an-col__label { display: flex; flex-wrap: wrap; justify-content: center; column-gap: var(--gap-xs); text-align: center; }
+    .an-col__day { font-size: var(--font-size-xs); line-height: var(--line-height-xs); }
+    .an-col__date { font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-caption); }
+
+    /* Legend key */
+    .an-readout__key { display: inline-flex; align-items: center; gap: var(--gap-xs); }
+
+    /* Line chart */
+    .an-line svg { display: block; width: 100%; height: auto; }
+    .an-line__plot { position: relative; }
+    .an-line__hits { position: absolute; inset: 0; }
+    .an-hit { position: absolute; top: 0; bottom: 0; padding: 0; border: 0; background: transparent; cursor: default; }
+    .an-hit:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; border-radius: var(--radius-lg); }
+    .an-hit:hover .an-tip, .an-hit:focus-visible .an-tip { opacity: 1; visibility: visible; }
+    .an-line__hl { fill: var(--surface-hover); rx: var(--radius-lg); opacity: 0; }
+    .an-line__hl--on { opacity: 1; }
+    .an-line__grid { stroke: var(--border-divider); stroke-width: 1; }
+    .an-line__axis { fill: var(--text-caption); font-family: var(--font-family); font-size: var(--font-size-xs); }
+    .an-line__day { fill: var(--text-default); }
+    .an-line__path { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .an-line__path--us { stroke: var(--icon-interactive); }
+    .an-line__path--ca { stroke: var(--border-positive); }
+    .an-line__pt--us { fill: var(--icon-interactive); }
+    .an-line__pt--ca { fill: var(--border-positive); }
+    .an-legend { display: flex; gap: var(--gap-md); margin-top: var(--gap-sm); font-size: var(--font-size-xs); line-height: var(--line-height-xs); }
+    .an-note { margin-top: var(--gap-xs); font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-description); }
+
+    /* Table view: the shared table spec used on every agentic card */
+    .an-table .tds-data-table { min-width: 0; }
+    .an-table .tds-data-table > thead > tr > th { background: var(--surface-neutral-02); color: var(--text-caption); white-space: normal; vertical-align: middle; text-align: left; }
+    .an-table .tds-data-table > thead > tr > th:first-child, .an-table .tds-data-table > tbody > tr > td:first-child { padding-left: var(--padding-lg); }
+    .an-table .tds-data-table > thead > tr > th:last-child, .an-table .tds-data-table > tbody > tr > td:last-child { padding-right: var(--padding-lg); }
+    .an-table .tds-data-table > tbody > tr > td { height: auto; padding-top: var(--spacing-16); padding-bottom: var(--spacing-16); text-align: left; font-weight: var(--font-weight-regular); }
+    .an-table .tds-data-table > tbody > tr:last-child > td { border-bottom: 0; }
+
+    /* Accordions (same pattern as the other agentic cards) */
+    .acc { border-top: 1px solid var(--border-subtle); }
+    .acc__title { margin: 0; }
+    .acc__head { display: flex; align-items: center; gap: var(--gap-sm); width: 100%; padding: var(--spacing-16) var(--padding-lg); border: 0; background: transparent; font-family: var(--font-family); color: var(--text-default); cursor: pointer; text-align: left; }
+    .acc__head:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+    .acc__chev { flex-shrink: 0; color: var(--icon-muted); transition: transform 0.15s ease; }
+    .acc__head[aria-expanded="true"] .acc__chev { transform: rotate(90deg); }
+    .acc__name { font-size: var(--font-size-sm); line-height: var(--line-height-sm); font-weight: var(--font-weight-medium); }
+    .acc__body { display: flex; flex-direction: column; gap: var(--gap-md); padding: 0 var(--padding-lg) var(--padding-lg); font-size: var(--font-size-sm); line-height: var(--line-height-lg); }
+    .acc__body[hidden] { display: none; }
+    .an-group { font-size: var(--font-size-xs); line-height: var(--line-height-xs); font-weight: var(--font-weight-medium); color: var(--text-description); }
+    .an-list { list-style: disc; padding-inline-start: var(--spacing-24); display: flex; flex-direction: column; gap: var(--gap-xs); }
+    .an-compare { display: flex; gap: var(--gap-md); }
+    .an-field { display: flex; flex-direction: column; gap: var(--gap-xs); font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-description); }
+    .an-select { min-width: var(--spacing-160); height: var(--spacing-32); padding: 0 var(--padding-md); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-neutral-01); font-family: var(--font-family); font-size: var(--font-size-sm); color: var(--text-default); }
+    .an-sub-acc { border-top: 0; }
+    .an-sub-acc .acc__head { padding-left: 0; padding-right: 0; }
+    .an-sub-acc .acc__body { padding: 0; }
+
+    /* Footer: provenance */
+    .an-foot { display: flex; flex-wrap: wrap; gap: var(--gap-md); padding: var(--padding-md) var(--padding-lg); background: var(--surface-neutral-02); border-top: 1px solid var(--border-subtle); font-size: var(--font-size-xs); line-height: var(--line-height-xs); color: var(--text-description); }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  </style>
+</head>
+<body>
+
+<article class="brc" aria-labelledby="an-title">
+  <header class="brc__header">
+    <span class="brc__icon" aria-hidden="true"><i class="fa7 fa7-regular">chart-column</i></span>
+    <div class="brc__titles"><h3 class="brc__title" id="an-title">Transaction volume</h3><p class="brc__sub">Daily · Dec 1-7, 2026 · US and CA</p></div>
+    <div class="brc__total">
+      <div class="brc__pair"><span class="text-label-sm-uppercase brc__pair-label">Checks</span><span class="text-heading-md brc__pair-value" id="an-total">96</span></div>
+      <span class="brc__divider" aria-hidden="true"></span>
+      <div class="brc__pair"><span class="text-label-sm-uppercase brc__pair-label">Days</span><span class="text-heading-md brc__pair-value" id="an-days">7</span></div>
+    </div>
+  </header>
+
+  <div class="an-toolbar">
+    <div class="tds-filter-tabs" role="group" aria-label="Country">
+      <button type="button" class="tds-filter-tab tds-filter-tab--selected" aria-pressed="true" data-series="all"><span class="an-dot an-dot--all" aria-hidden="true"></span>All</button>
+      <button type="button" class="tds-filter-tab" aria-pressed="false" data-series="us"><span class="an-dot an-dot--us" aria-hidden="true"></span>US</button>
+      <button type="button" class="tds-filter-tab" aria-pressed="false" data-series="ca"><span class="an-dot an-dot--ca" aria-hidden="true"></span>CA</button>
+    </div>
+    <div class="an-toolbar__right">
+      <div class="tds-date-picker-range tds-date-picker-range--interactive an-date" data-date-picker-range data-size="md" data-view="12/01/2026" id="an-date">
+        <div class="tds-date-picker-range__fields">
+          <div class="tds-date-picker" data-date-picker-part="start">
+            <button type="button" class="tds-date-picker__field tds-date-picker__field--md" aria-haspopup="dialog" aria-expanded="false" aria-label="Filter by date range">
+              <span class="tds-date-picker__icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M2 6.5h12M5.5 1.75V4M10.5 1.75V4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg></span>
+              <span class="tds-date-picker__value visually-hidden">12/01/2026</span>
+              <span class="an-date__label" id="an-date-label">12/01/2026 - 12/07/2026</span>
+            </button>
+          </div>
+          <div class="tds-date-picker an-date__end" data-date-picker-part="end">
+            <button type="button" class="tds-date-picker__field tds-date-picker__field--md" aria-haspopup="dialog" aria-expanded="false" tabindex="-1" aria-label="End date">
+              <span class="tds-date-picker__value">12/07/2026</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="tds-segmented-control tds-segmented-control--sm tds-segmented-control--icon-only" role="group" aria-label="Chart view">
+        <button type="button" class="tds-segmented-control__item tds-segmented-control__item--selected" aria-pressed="true" data-view="bars" aria-label="Bar chart"><i class="fa7 fa7-regular" aria-hidden="true">chart-column</i></button>
+        <button type="button" class="tds-segmented-control__item" aria-pressed="false" data-view="line" aria-label="Line chart"><i class="fa7 fa7-regular" aria-hidden="true">chart-line</i></button>
+        <button type="button" class="tds-segmented-control__item" aria-pressed="false" data-view="table" aria-label="Table"><i class="fa7 fa7-regular" aria-hidden="true">table</i></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="an-body">
+    <p class="an-empty" id="an-empty" hidden>No data in the selected date range.</p>
+    <div class="an-stats" id="an-stats" aria-label="Key figures"></div>
+
+    <section id="v-bars" aria-label="Daily volume, bar chart">
+      <div class="an-chart">
+        <div class="an-yaxis" id="an-yaxis" aria-hidden="true"></div>
+        <div class="an-plotarea"><div class="an-grid" id="an-grid" aria-hidden="true"></div><div class="an-bars" id="an-bars"></div></div>
+      </div>
+    </section>
+
+    <section id="v-line" class="an-line" aria-label="Daily volume, line chart" hidden>
+      <div class="an-line__plot"><svg viewBox="0 0 680 204" role="img" aria-label="Daily checks by country, Dec 1 to Dec 7" id="an-svg"></svg><div class="an-line__hits" id="an-line-hits"></div></div>
+      <div class="an-legend" id="an-legend"></div>
+      <p class="an-note" id="an-obs">All 14 selected observations. Gaps mean missing data.</p>
+    </section>
+
+    <section id="v-table" class="an-table" aria-label="Daily volume, table" hidden>
+      <div class="tds-data-table-container"><div class="tds-data-table__wrapper">
+        <table class="tds-data-table tds-data-table--comfort" id="an-tbl"></table>
+      </div></div>
+    </section>
+
+    <section class="acc an-insights" aria-label="Insights"><h3 class="acc__title"><button type="button" class="acc__head" aria-expanded="false" aria-controls="an-insights-body"><i class="fa7 fa7-regular acc__chev" aria-hidden="true">chevron-right</i><span class="acc__name">Insights</span></button></h3>
+      <div class="acc__body" id="an-insights-body" hidden>
+        <div class="an-summary__col">
+          <p class="text-label-sm-uppercase an-summary__label">Calculated from the loaded rows</p>
+          <ul class="an-list" id="an-calc"></ul>
+        </div>
+        <div class="an-summary__col">
+          <p class="text-label-sm-uppercase an-summary__label">Supplied with the result</p>
+          <ul class="an-list">
+            <li>Synthetic volume decreased 25.0% across the latest comparison window.</li>
+            <li id="an-supplied-us">US has the largest synthetic volume at 64 checks.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="an-foot">
+    <span>Source: synthetic sandbox data</span>
+    <span>Freshness not supplied</span>
+    <span id="an-rows">14 of 28 rows loaded</span>
+    <span>Source-reported change -25%</span>
+  </footer>
+</article>
+
+<script src="../../Components/date-picker/date-picker.js"></script>
+<script>
+(function () {
+  /* Synthetic sample: 14 days of checks by country (Dec 1-7 matches the showcase card). */
+  var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var US = [9, 11, 7, 5, 6, 10, 12, 8, 12, 6, 14, 10, 6, 8], CA = [4, 5, 3, 2, 3, 5, 6, 4, 6, 3, 7, 5, 3, 4];
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var ALL = US.map(function (u, i) {
+    var dt = new Date(2026, 10, 24 + i);
+    return { d: WD[dt.getDay()], date: MO[dt.getMonth()] + ' ' + dt.getDate(), mdy: pad(dt.getMonth() + 1) + '/' + pad(dt.getDate()) + '/' + dt.getFullYear(), t: dt.getTime(), us: u, ca: CA[i] };
+  });
+  var DEFAULT = ['12/01/2026', '12/07/2026'];
+  var state = { series: 'all', view: 'bars', sel: 0, from: DEFAULT[0], to: DEFAULT[1] };
+  var DAYS = [];
+  var $ = function (id) { return document.getElementById(id); };
+  var toTime = function (mdy) { var p = mdy.split('/'); return new Date(+p[2], +p[0] - 1, +p[1]).getTime(); };
+  var val = function (r) { return state.series === 'us' ? r.us : state.series === 'ca' ? r.ca : r.us + r.ca; };
+  var sum = function (a) { return a.reduce(function (s, n) { return s + n; }, 0); };
+  var plural = function (n) { return n + ' check' + (n === 1 ? '' : 's'); };
+  var label = { all: 'US and CA', us: 'US', ca: 'CA' };
+  var signed = function (n) { return (n > 0 ? '+' : n < 0 ? '-' : '') + Math.abs(n); };
+  var range = function (a) { return a.length === 1 ? a[0].date : a[0].date + '-' + (a[0].date.split(' ')[0] === a[a.length - 1].date.split(' ')[0] ? a[a.length - 1].date.split(' ')[1] : a[a.length - 1].date); };
+
+  function pickDays() {
+    var a = toTime(state.from), b = toTime(state.to);
+    DAYS = ALL.filter(function (r) { return r.t >= a && r.t <= b; });
+  }
+
+  function stats() {
+    var n = DAYS.length, vals = DAYS.map(val), total = sum(vals);
+    $('an-total').textContent = total; $('an-days').textContent = n;
+    document.querySelector('.brc__sub').textContent = 'Daily · ' + (n ? DAYS[0].date + (n > 1 ? ' - ' + DAYS[n - 1].date : '') + ', 2026' : 'no data') + ' · ' + label[state.series];
+    $('an-rows').textContent = n * 2 + ' of ' + ALL.length * 2 + ' rows loaded';
+    if (!n) { $('an-stats').innerHTML = ''; return; }
+    var max = Math.max.apply(null, vals), pk = DAYS[vals.indexOf(max)];
+    var k = Math.min(3, Math.floor(n / 2)), first = DAYS.slice(0, k), last = DAYS.slice(n - k);
+    var f = sum(first.map(val)), l = sum(last.map(val)), chg = k && f ? Math.round((l - f) / f * 100) : null;
+    var us = sum(DAYS.map(function (r) { return r.us; })), all = sum(DAYS.map(function (r) { return r.us + r.ca; }));
+    var cards = [
+      ['Peak day', pk.d + ' ' + pk.date, plural(max), ''],
+      ['Daily average', (total / n).toFixed(1), 'checks per day', ''],
+      ['US share', Math.round(us / all * 100) + '%', us + ' of ' + all, ''],
+      [k ? range(last) + ' vs ' + range(first) : 'Period change', chg === null ? '-' : signed(chg) + '%', k ? l + ' vs ' + f + ' checks' : 'Needs 2+ days', chg < 0 ? ' an-stat__value--negative' : chg > 0 ? ' an-stat__value--positive' : '']
+    ];
+    $('an-stats').innerHTML = cards.map(function (c) {
+      return '<div class="an-stat"><div class="an-stat__body"><p class="an-stat__label">' + c[0] + '</p><div class="an-stat__copy"><p class="an-stat__value' + c[3] + '">' + c[1] + '</p><p class="an-stat__sub">' + c[2] + '</p></div></div></div>';
+    }).join('');
+
+    var lo = Math.min.apply(null, vals), lw = DAYS[vals.indexOf(lo)], items = [];
+    items.push(n > 1 ? pk.d + ' ' + pk.date + ' was the peak day with ' + plural(max) + '; ' + lw.d + ' ' + lw.date + ' the lowest with ' + lo + '.' : pk.d + ' ' + pk.date + ' had ' + plural(max) + '.');
+    items.push('US is ' + Math.round(us / all * 100) + '% of loaded volume.');
+    if (k && f) items.push('The last ' + (k > 1 ? k + ' days' : 'day') + ' ran ' + Math.abs(chg) + '% ' + (chg < 0 ? 'below' : 'above') + ' the first ' + (k > 1 ? k : '') + (k > 1 ? '' : 'day').trim() + ' (' + l + ' vs ' + f + ' checks).');
+    $('an-calc').innerHTML = items.map(function (t) { return '<li>' + t + '</li>'; }).join('');
+    $('an-supplied-us').textContent = 'US has the largest synthetic volume at ' + us + ' checks.';
+  }
+
+  /* Axis scale from the data on screen: four integer ticks, 0 to a top that covers the maximum */
+  function scale(maxVal) { var step = Math.max(1, Math.ceil(maxVal / 3)); return { step: step, top: step * 3, ticks: [0, step, step * 2, step * 3] }; }
+
+  /* Tooltip shared by the bar columns and the line chart's hover boxes */
+  function tipHtml(r, noTotal) {
+    var title = r.d + ' ' + r.date + (noTotal ? '' : ': ' + plural(val(r)));
+    var detail = noTotal
+      ? (state.series !== 'ca' ? 'US ' + r.us : '') + (state.series === 'all' ? ' · ' : '') + (state.series !== 'us' ? 'CA ' + r.ca : '')
+      : (state.series === 'all' ? 'US ' + r.us + ' · CA ' + r.ca : '');
+    return '<span class="an-tip tds-tooltip tds-tooltip--dark tds-tooltip--bottom" role="tooltip"><span class="tds-tooltip__body"><span class="tds-tooltip__text an-tip__title">' + title + '</span>' +
+      (detail ? '<span class="tds-tooltip__text">' + detail + '</span>' : '') + '</span><span class="tds-tooltip__caret"></span></span>';
+  }
+
+  function bars() {
+    var n = DAYS.length, sc = scale(Math.max.apply(null, DAYS.map(val).concat([1]))), max = sc.top;
+    $('an-yaxis').innerHTML = sc.ticks.map(function (v) { return '<span style="bottom:' + (v / max * 100) + '%">' + v + '</span>'; }).join('');
+    $('an-grid').innerHTML = sc.ticks.map(function (v) { return '<i style="bottom:' + (v / max * 100) + '%"></i>'; }).join('');
+    $('an-bars').style.gridTemplateColumns = 'repeat(' + Math.max(n, 1) + ', minmax(0, var(--spacing-96)))';
+    $('an-bars').innerHTML = DAYS.map(function (r, i) {
+      var us = state.series !== 'ca' ? r.us : 0, ca = state.series !== 'us' ? r.ca : 0;
+      var segs = (ca ? '<span class="an-seg an-seg--ca" style="height:' + (ca / max * 100) + '%"></span>' : '') + (us ? '<span class="an-seg an-seg--us" style="height:' + (us / max * 100) + '%"></span>' : '');
+      return '<button type="button" class="an-col" data-i="' + i + '" aria-label="' + r.d + ' ' + r.date + ': ' + plural(val(r)) + '">' +
+        '<span class="an-col__plot">' + segs + '</span>' +
+        '<span class="an-col__label"><span class="an-col__day">' + r.d + '</span> <span class="an-col__date">' + r.date + '</span></span>' +
+        tipHtml(r) + '</button>';
+    }).join('');
+  }
+
+  function line() {
+    var n = DAYS.length, W = 680, H = n > 8 ? 204 : 190, L = 28, R = 12, T = 12, B = n > 8 ? 48 : 34, sc = scale(Math.max.apply(null, DAYS.map(function (r) { return state.series === 'us' ? r.us : state.series === 'ca' ? r.ca : Math.max(r.us, r.ca); }).concat([1]))), max = sc.top;
+    var x = function (i) { return L + (i + 0.5) * (W - L - R) / Math.max(n, 1); }, y = function (v) { return T + (1 - v / max) * (H - T - B); };
+    var g = sc.ticks.map(function (v) { return '<line class="an-line__grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text class="an-line__axis" x="0" y="' + (y(v) + 4) + '">' + v + '</text>'; }).join('');
+    /* One label per day, same as the bar chart: weekday over date, centred on the point */
+    var xl = DAYS.map(function (r, i) {
+      /* Same label as the bars: weekday in the primary colour, date in caption. Wraps to two lines when days are tight. */
+      var tight = n > 8;
+      return '<text class="an-line__axis" x="' + x(i) + '" y="' + (tight ? H - 24 : H - 8) + '" text-anchor="middle"><tspan class="an-line__day">' + r.d + '</tspan>' + (tight ? '</text><text class="an-line__axis" x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + r.date + '</text>' : '<tspan dx="4">' + r.date + '</tspan></text>');
+    }).join('');
+    var path = function (k) {
+      if (state.series !== 'all' && state.series !== k) return '';
+      var pts = DAYS.map(function (r, i) { return x(i) + ',' + y(r[k]); });
+      return (n > 1 ? '<polyline class="an-line__path an-line__path--' + k + '" points="' + pts.join(' ') + '"/>' : '') + DAYS.map(function (r, i) { return '<circle class="an-line__pt--' + k + '" cx="' + x(i) + '" cy="' + y(r[k]) + '" r="3"/>'; }).join('');
+    };
+    $('an-svg').setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var cw = (W - L - R) / Math.max(n, 1);
+    var hl = DAYS.map(function (r, i) { return '<rect class="an-line__hl" data-hl="' + i + '" x="' + (L + i * cw) + '" y="0" width="' + cw + '" height="' + H + '"/>'; }).join('');
+    $('an-svg').innerHTML = hl + g + path('us') + path('ca') + xl;
+    $('an-line-hits').innerHTML = DAYS.map(function (r, i) {
+      return '<button type="button" class="an-hit" data-i="' + i + '" aria-label="' + r.d + ' ' + r.date + (state.series !== 'ca' ? ', US ' + r.us : '') + (state.series !== 'us' ? ', CA ' + r.ca : '') + '" style="left:' + ((L + i * cw) / W * 100) + '%;width:' + (cw / W * 100) + '%">' + tipHtml(r, true) + '</button>';
+    }).join('');
+    $('an-legend').innerHTML = (state.series !== 'ca' ? '<span class="an-readout__key"><span class="an-dot an-dot--us"></span>US</span>' : '') + (state.series !== 'us' ? '<span class="an-readout__key"><span class="an-dot an-dot--ca"></span>CA</span>' : '');
+    $('an-obs').textContent = 'All ' + n * (state.series === 'all' ? 2 : 1) + ' selected observations. Gaps mean missing data.';
+  }
+
+  function table() {
+    var cols = (state.series !== 'ca' ? '<th>US</th>' : '') + (state.series !== 'us' ? '<th>CA</th>' : '');
+    var rows = DAYS.map(function (r, i) {
+      var d = i ? val(r) - val(DAYS[i - 1]) : null;
+      return '<tr><td class="tds-data-table__text-cell">' + r.d + ' ' + r.date + '</td>' +
+        (state.series !== 'ca' ? '<td class="tds-data-table__text-cell">' + r.us + '</td>' : '') + (state.series !== 'us' ? '<td class="tds-data-table__text-cell">' + r.ca + '</td>' : '') +
+        '<td class="tds-data-table__text-cell">' + val(r) + '</td><td class="tds-data-table__text-cell">' + (d === null ? '-' : signed(d)) + '</td></tr>';
+    }).join('');
+    $('an-tbl').innerHTML = '<thead><tr><th>Date</th>' + cols + '<th>Total</th><th>Change</th></tr></thead><tbody>' + rows + '</tbody>';
+  }
+
+  function render() {
+    pickDays(); stats(); bars(); line(); table();
+    var empty = !DAYS.length;
+    $('an-empty').hidden = !empty;
+    ['bars', 'line', 'table'].forEach(function (v) { $('v-' + v).hidden = empty || state.view !== v; });
+    document.querySelectorAll('[data-series]').forEach(function (b) {
+      var on = b.dataset.series === state.series; b.setAttribute('aria-pressed', on); b.classList.toggle('tds-filter-tab--selected', on);
+    });
+    document.querySelectorAll('[data-view]').forEach(function (b) {
+      var on = b.dataset.view === state.view; b.setAttribute('aria-pressed', on); b.classList.toggle('tds-segmented-control__item--selected', on);
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var t;
+    if ((t = e.target.closest('[data-series]'))) { state.series = t.dataset.series; render(); }
+    else if ((t = e.target.closest('[data-view]'))) { state.view = t.dataset.view; render(); }
+  });
+
+  /* Date range: the shared picker fires "change" on its range node once both ends are chosen */
+  document.querySelector('.an-insights .acc__head').addEventListener('click', function () {
+    var open = this.getAttribute('aria-expanded') === 'true';
+    this.setAttribute('aria-expanded', String(!open));
+    $('an-insights-body').hidden = open;
+  });
+
+  /* Data exists for Dec 1-7, 2026 only: every other day in the calendar is disabled.
+     date-picker.js has no min/max option and re-renders the day buttons on every change, so mark them as they appear. */
+  var DATA_FROM = '2026-12-01', DATA_TO = '2026-12-07';
+  function lockDays(root) {
+    root.querySelectorAll('[data-date]').forEach(function (b) {
+      var k = b.getAttribute('data-date');
+      if (k < DATA_FROM || k > DATA_TO) {
+        b.disabled = true;
+        b.setAttribute('aria-disabled', 'true');
+        b.classList.add('tds-date-picker__day--disabled');
+      }
+    });
+  }
+  new MutationObserver(function () { lockDays(document.body); }).observe(document.body, { childList: true, subtree: true });
+  ['mousedown', 'click'].forEach(function (t) {
+    document.addEventListener(t, function (e) {
+      var b = e.target.closest && e.target.closest('[data-date].tds-date-picker__day--disabled');
+      if (b) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  });
+
+  /* Line chart hover: highlight the day's column behind the gridlines, tooltip comes from CSS */
+  function lineHl(e, on) {
+    var b = e.target.closest && e.target.closest('.an-hit');
+    var r = b && $('an-svg').querySelector('[data-hl="' + b.dataset.i + '"]');
+    if (r) r.classList.toggle('an-line__hl--on', on);
+  }
+  var hits = $('an-line-hits');
+  hits.addEventListener('mouseover', function (e) { lineHl(e, true); });
+  hits.addEventListener('mouseout', function (e) { lineHl(e, false); });
+  hits.addEventListener('focusin', function (e) { lineHl(e, true); });
+  hits.addEventListener('focusout', function (e) { lineHl(e, false); });
+
+  var rangeEl = $('an-date');
+  function readPicker() {
+    var s = rangeEl.querySelector('[data-date-picker-part="start"] .tds-date-picker__value').textContent.trim();
+    var e = rangeEl.querySelector('[data-date-picker-part="end"] .tds-date-picker__value').textContent.trim();
+    if (!/^\d\d\/\d\d\/\d{4}$/.test(s) || !/^\d\d\/\d\d\/\d{4}$/.test(e)) return;
+    state.from = s; state.to = e;
+    $('an-date-label').textContent = s === e ? s : s + ' - ' + e;
+    render();
+  }
+  rangeEl.addEventListener('change', function () { window.setTimeout(readPicker, 0); });
+
+  render();
+})();
+</script>
+</body>
+</html>
